@@ -1,1488 +1,735 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Achyuth Enterprises - Live Admin</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achyuth Enterprises - Admin Muster & Payroll Portal (L&T Package 2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; margin: 0; padding: 12px; color: #1e293b; }
-    .login-screen { position: fixed; inset: 0; background: #1e3a8a; display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-    .login-box { background: #fff; padding: 24px; border-radius: 14px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
-    .login-box h2 { margin: 0 0 6px; color: #1e3a8a; }
-    .login-box p { margin: 0 0 16px; font-size: 13px; color: #64748b; }
-    .login-box input { width: 100%; padding: 12px; font-size: 18px; text-align: center; letter-spacing: 4px; border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; }
-    .login-box button { width: 100%; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    .err-msg { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 8px; display: none; }
-
-    .container { max-width: 920px; margin: auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden; display: none; }
-    .header { background: #1e3a8a; color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
-    .header h1 { margin: 0; font-size: 18px; }
-    .header p { margin: 2px 0 0; font-size: 12px; color: #93c5fd; }
-    .viewer-link { background: #f59e0b; color: #000; text-decoration: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    .tabs { display: flex; background: #e2e8f0; padding: 4px; gap: 4px; overflow-x: auto; }
-    .tab-btn { flex: 1; padding: 10px 8px; border: none; background: transparent; font-weight: 600; font-size: 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: #fff; color: #1e3a8a; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-    .content { padding: 16px; display: none; }
-    .content.active { display: block; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; color: #334155; }
-    input, select, textarea { width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .calc-badge { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; padding: 10px; border-radius: 8px; margin-top: 12px; font-weight: bold; font-size: 14px; text-align: center; }
-    .kyc-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 10px; margin-top: 12px; }
-    .kyc-box-title { font-size: 13px; font-weight: bold; color: #0f766e; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
-    .btn-primary { width: 100%; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: bold; margin-top: 14px; cursor: pointer; }
-    .btn-secondary { background: #2563eb; color: #fff; border: none; padding: 9px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px; }
-    .btn-del { background: #dc2626; color: #fff; border: none; padding: 5px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
-    .toast { background: #dcfce7; color: #166534; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; margin-top: 12px; display: none; position: sticky; bottom: 10px; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
-    th { background: #f8fafc; white-space: nowrap; }
-    td input, td select { padding: 5px; font-size: 12px; margin: 0; min-width: 75px; }
-    .status-pill { font-size: 12px; background: #e0f2fe; color: #0369a1; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-weight: 600; }
-
-    .search-input { border: 2px solid #2563eb; background: #eff6ff; font-size: 16px; font-weight: 600; padding: 12px; }
-    .search-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 150px; overflow-y: auto; padding: 4px 0; }
-    .chip { background: #e2e8f0; border: 1px solid #cbd5e1; padding: 6px 11px; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .chip.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
-    .summary-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #1e3a8a; color: #fff; padding: 10px; border-radius: 8px; margin-top: 12px; text-align: center; }
-    .summary-strip div span { font-size: 11px; color: #bfdbfe; display: block; }
-    .summary-strip div strong { font-size: 15px; }
-
-    .mat-item-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-top: 10px; }
-    .mat-item-row { display: grid; grid-template-columns: 2fr 0.9fr 1fr 1fr 1fr auto; gap: 6px; align-items: end; margin-bottom: 8px; background: #fff; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; }
-    .multi-preview-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .multi-preview-item { position: relative; border: 1px solid #94a3b8; border-radius: 6px; overflow: hidden; width: 90px; height: 90px; }
-    .multi-preview-item img { width: 100%; height: 100%; object-fit: cover; }
-    .multi-preview-item button { position: absolute; top: 2px; right: 2px; background: #dc2626; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer; }
-    @media (max-width: 650px) {
-      .mat-item-row { grid-template-columns: 1fr 1fr; }
-    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; }
+    .tab-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    /* Sticky columns for Excel-like horizontal scrolling */
+    .sticky-col-1 { position: sticky; left: 0; background: #fff; z-index: 10; }
+    .sticky-col-2 { position: sticky; left: 42px; background: #fff; z-index: 10; border-right: 2px solid #cbd5e1; }
+    thead .sticky-col-1, thead .sticky-col-2 { background: #f1f5f9; z-index: 20; }
+    .att-cell { appearance: none; text-align: center; font-weight: 700; cursor: pointer; border-radius: 4px; padding: 3px 2px; font-size: 11px; width: 48px; }
+    .code-P { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .code-A { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .code-P12 { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .code-PP { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+    .code-H { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .code-EMPTY { background: #f8fafc; color: #94a3b8; border: 1px solid #e2e8f0; }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
   </style>
 </head>
-<body>
+<body class="text-slate-800">
 
-<div id="loginScreen" class="login-screen">
-  <div class="login-box">
-    <h2>Achyuth Enterprises</h2>
-    <p>Admin Portal Login • Password Taka</p>
-    <input type="password" id="adminPassInput" inputmode="numeric" placeholder="••••" onkeyup="if(event.key==='Enter') checkAdminLogin()">
-    <button onclick="checkAdminLogin()">🔓 Login Kara</button>
-    <div id="loginErr" class="err-msg">❌ Chukicha Password! Punha prayatna kara.</div>
-  </div>
-</div>
-
-<div id="mainApp" class="container">
-  <div class="header">
-    <div>
-      <h1>Achyuth Enterprises 🟢 Live</h1>
-      <p>Daily Roz + Monthly Salary • 100% Synced Admin</p>
-    </div>
-    <a href="../Client/" class="viewer-link">📊 Owner Sheet</a>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="openTab('qSearch', this); initQuickSearch();">🔍 Quick Search</button>
-    <button class="tab-btn" onclick="openTab('att', this)">👷 Hajeri</button>
-    <button class="tab-btn" onclick="openTab('editAtt', this); loadAttendanceEditor();">✏️ Hajeri Edit</button>
-    <button class="tab-btn" onclick="openTab('mst', this)">🏦 Master Plan</button>
-    <button class="tab-btn" onclick="openTab('enr', this)">🆕 New Enrollment</button>
-    <button class="tab-btn" onclick="openTab('mat', this)">🧱 Material + Bills</button>
-    <button class="tab-btn" onclick="openTab('rep', this)">📋 Daily Report</button>
-  </div>
-
-  <!-- TAB 0: QUICK SEARCH -->
-  <div id="qSearch" class="content active">
-    <label style="margin-top:0; color:#1e3a8a;">🔍 Kamgarache Naav Type Kara (Search Worker):</label>
-    <input type="text" id="qs_input" class="search-input" placeholder="Ud. Mahesh, Akshat, Kamlesh, Karan..." oninput="filterSearchChips()">
-    <div id="qs_chips" class="search-chips"></div>
-
-    <div id="qs_panel" style="display:none; margin-top:14px;">
-      <div class="summary-strip" id="qs_summary"></div>
-
-      <div class="kyc-box" style="background:#f0fdf4; border-color:#86efac;">
-        <div class="kyc-box-title" style="color:#166534;">👷 1. Hajeri & Navin Advance (Hafta) Update / Add Kara</div>
-        <div class="grid-3">
-          <div><label style="margin-top:4px;">Tarikh (Date)</label><input type="date" id="qs_date" onchange="loadWorkerDateRecord()"></div>
-          <div>
-            <label style="margin-top:4px;">Vel (Out Time)</label>
-            <select id="qs_outTime">
-              <option value="1">6:00 PM (1.0x)</option>
-              <option value="1.5">8:00 PM (1.5x)</option>
-              <option value="2">9:00 PM+ (2.0x)</option>
-              <option value="0.5">Half Day (0.5x)</option>
-              <option value="0">Absent (0x)</option>
-            </select>
-          </div>
-          <div><label style="margin-top:4px;">Hafta / Advance (₹)</label><input type="number" id="qs_hafta" value="0" placeholder="0"></div>
-        </div>
-        <div id="qs_dateNote" style="font-size:11.5px; color:#15803d; margin-top:5px; font-weight:600;"></div>
-        <button class="btn-primary" style="margin-top:10px;" onclick="saveQuickAttendance()">✅ Ya Tarikhechi Hajeri / Advance Save Kara</button>
-      </div>
-
-      <div class="kyc-box">
-        <div class="kyc-box-title">🏦 2. Salary Type, Bank, IFSC & KYC Update</div>
-        <div class="grid-2">
-          <div><label style="margin-top:4px;">Kamgarache Naav</label><input type="text" id="qs_name"></div>
-          <div>
-            <label style="margin-top:4px;">Pad (Designation)</label>
-            <select id="qs_desig">
-              <option value="F">F (Fitter)</option>
-              <option value="L">L (Labour)</option>
-              <option value="SUP">SUP (Supervisor)</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label style="margin-top:6px;">Pagar Type (Salary Mode)</label>
-            <select id="qs_payType" onchange="onQsPayTypeChange()">
-              <option value="Daily">Daily Roz (Per Day ₹)</option>
-              <option value="Monthly">Monthly Fix Salary (Per Month ₹)</option>
-            </select>
-          </div>
-          <div><label id="qs_wageLbl" style="margin-top:6px;">Base Roz / Monthly Salary (₹)</label><input type="number" id="qs_wage"></div>
-        </div>
-        <div class="grid-3">
-          <div><label style="margin-top:6px;">Aadhaar Number</label><input type="text" id="qs_aadhaar" placeholder="Aadhaar"></div>
-          <div><label style="margin-top:6px;">PAN Number</label><input type="text" id="qs_pan" style="text-transform:uppercase;" placeholder="PAN"></div>
-          <div><label style="margin-top:6px;">UAN Number</label><input type="text" id="qs_uan" placeholder="UAN"></div>
-        </div>
-        <div class="grid-3">
-          <div><label style="margin-top:6px;">Bank Name</label><select id="qs_bank" onchange="onBankSelectChange('qs_bank','qs_ifsc','qs_ifsc_list')"></select></div>
-          <div><label style="margin-top:6px;">Account Number</label><input type="text" id="qs_acc" placeholder="Account No"></div>
-          <div>
-            <label style="margin-top:6px;">IFSC (Nivda / Type Kara)</label>
-            <input type="text" id="qs_ifsc" list="qs_ifsc_list" style="text-transform:uppercase;" placeholder="Select or Type IFSC">
-            <datalist id="qs_ifsc_list"></datalist>
-          </div>
-        </div>
-        <button class="btn-secondary" style="width:100%; margin-top:10px; padding:11px; font-size:14px;" onclick="saveQuickProfile()">💾 Profile & Salary Mode Save Kara (Auto-Sync)</button>
-      </div>
-
-      <div class="kyc-box">
-        <div class="kyc-box-title">📋 3. Ya Kamgarachi Hajeri & Advance Yadi</div>
-        <div style="overflow-x:auto; max-height:260px;">
-          <table id="qs_historyTable">
-            <thead><tr><th>Date</th><th>Vel</th><th>Rate ₹</th><th>Hafta ₹</th><th>Net ₹</th><th>Del</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 1: DAILY LABOUR ATTENDANCE -->
-  <div id="att" class="content">
-    <div class="grid-2">
-      <div><label>Tarikh (Date)</label><input type="date" id="a_date" onchange="fillWorkerBank()"></div>
+  <!-- Header -->
+  <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div>
-        <label>Kamgarache Naav (Worker Name)</label>
-        <select id="a_worker" onchange="fillWorkerBank()"></select>
+        <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN</h1>
+        <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Live Muster, Payroll & Bills</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button onclick="syncMasterAndClearOldAttendance()" class="bg-red-600 hover:bg-red-700 text-xs font-bold px-3 py-1.5 rounded shadow">
+          Reset & Load 36 Workers
+        </button>
+        <button onclick="exportCurrentTabExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold px-3 py-1.5 rounded">Export Excel</button>
+        <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
       </div>
     </div>
+  </header>
 
-    <div class="grid-2">
-      <div>
-        <label>Pad & Pagar Mode</label>
-        <input type="text" id="a_desig" readonly style="background:#f8fafc;">
-      </div>
-      <div>
-        <label>Kam Sutnyachi Vel (Out Time)</label>
-        <select id="a_outTime" onchange="updateWagePreview()">
-          <option value="1">Up to 6:00 PM (1.0x Hajeri)</option>
-          <option value="1.5">Up to 8:00 PM (1.5x Hajeri)</option>
-          <option value="2">After 9:00 PM (2.0x Double)</option>
-          <option value="0.5">Half Day (0.5x)</option>
-          <option value="0">Absent (0x)</option>
-        </select>
-      </div>
+  <!-- Navigation Tabs -->
+  <div class="max-w-[1600px] mx-auto px-4 pt-4 no-print">
+    <div class="flex flex-wrap gap-2 border-b border-slate-300 pb-3">
+      <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">1. Monthly Muster & Salary Sheet</button>
+      <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">2. Advance / उचल Register</button>
+      <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">3. Worker Master & KYC (36)</button>
+      <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">4. Hardware Bills Entry</button>
     </div>
+  </div>
 
-    <div class="grid-2">
-      <div><label id="a_wageLbl">Base Roz / Monthly Salary (₹)</label><input type="number" id="a_wage" value="700" oninput="updateWagePreview()"></div>
-      <div><label>Hafta / Uchal (Advance ₹)</label><input type="number" id="a_hafta" value="0" oninput="updateWagePreview()"></div>
-    </div>
+  <main class="max-w-[1600px] mx-auto px-4 py-4 space-y-5">
 
-    <div class="calc-badge" id="wagePreviewBox">Hajeri: 1.0x | Aajcha Pagar: ₹700 | Net Payable: ₹700</div>
-
-    <div class="kyc-box">
-      <div class="kyc-box-title">🪪 Master Plan KYC & Bank Details</div>
-      <div class="grid-3">
-        <div><label style="margin-top:4px;">Aadhaar No</label><input type="text" id="a_aadhaar" placeholder="Aadhaar"></div>
-        <div><label style="margin-top:4px;">PAN No</label><input type="text" id="a_pan" placeholder="PAN"></div>
-        <div><label style="margin-top:4px;">UAN No</label><input type="text" id="a_uan" placeholder="UAN"></div>
-      </div>
-      <div class="grid-3">
-        <div><label style="margin-top:6px;">Bank Name</label><select id="a_bank" onchange="onBankSelectChange('a_bank','a_ifsc','a_ifsc_list')"></select></div>
-        <div><label style="margin-top:6px;">Account No</label><input type="text" id="a_acc" placeholder="Account No"></div>
+    <!-- ==================== TAB 1: EXCEL-STYLE HORIZONTAL MUSTER SHEET ==================== -->
+    <section id="tab-muster" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <div>
-          <label style="margin-top:6px;">IFSC Code</label>
-          <input type="text" id="a_ifsc" list="a_ifsc_list" style="text-transform:uppercase;" placeholder="Select or Type IFSC">
-          <datalist id="a_ifsc_list"></datalist>
+          <h2 class="text-base font-bold text-blue-950">Monthly Horizontal Muster Card & Auto Salary Sheet</h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Codes: <span class="font-bold text-emerald-700">P</span> = Full Day (1.0) |
+            <span class="font-bold text-blue-700">P+1/2</span> = Night Shift 6–9 PM (1.5) |
+            <span class="font-bold text-purple-700">P+P</span> = Night After 9 PM (2.0) |
+            <span class="font-bold text-amber-700">1/2</span> = Half Day (0.5) |
+            <span class="font-bold text-red-700">A</span> = Absent (0)
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <label class="text-xs font-bold text-slate-700">Select Month:</label>
+          <input type="month" id="musterMonth" onchange="loadMonthlyMuster()" class="border rounded-lg px-3 py-1.5 text-sm font-bold text-blue-950" />
+          <button onclick="markTodayPresentAll()" class="bg-blue-100 text-blue-900 hover:bg-blue-200 text-xs font-bold px-3 py-2 rounded-lg">
+            Mark Today 'P' (All)
+          </button>
         </div>
       </div>
-    </div>
 
-    <button class="btn-primary" onclick="saveAttendance()">✅ Hajeri Live Save Kara</button>
-    <button class="btn-secondary" style="width:100%;" onclick="markAllBulk()">⚡ Sarva Kamgaranchi Ekach Velchi Hajeri Save Kara</button>
+      <!-- Summary Strip -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div class="bg-slate-50 p-3 rounded-lg border">
+          <span class="text-slate-500 font-semibold">Total Man-Days:</span>
+          <span id="sumTotalDays" class="text-base font-bold text-slate-900 ml-1">0</span>
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+          <span class="text-emerald-700 font-semibold">Gross Salary:</span>
+          <span id="sumGrossSalary" class="text-base font-bold text-emerald-900 ml-1">₹0</span>
+        </div>
+        <div class="bg-amber-50 p-3 rounded-lg border border-amber-200">
+          <span class="text-amber-700 font-semibold">Total Advance (उचल):</span>
+          <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span>
+        </div>
+        <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+          <span class="text-blue-800 font-semibold">Net Payable Balance:</span>
+          <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span>
+        </div>
+      </div>
+
+      <!-- Horizontal Muster Table -->
+      <div class="overflow-x-auto border rounded-lg max-h-[70vh]">
+        <table class="w-full text-left border-collapse text-xs" id="musterTable">
+          <thead id="musterThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
+          <tbody id="musterTbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATE-WISE ADVANCE / उचल ENTRY ==================== -->
+    <section id="tab-advances" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+        <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add Worker Advance / उचल Entry (Auto-Deducted in Salary Sheet)</h2>
+        <form id="advanceForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+            <input type="date" id="advDate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Select Worker *</label>
+            <select id="advWorkerId" required class="w-full border rounded-lg px-3 py-2 text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Advance Amount (₹) *</label>
+            <input type="number" id="advAmount" placeholder="e.g. 1000, 2000" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
+          </div>
+          <div class="flex items-end gap-2">
+            <input type="text" id="advNote" placeholder="Note (Cash/UPI)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+        <h3 class="text-base font-bold text-slate-800 mb-3">Date-Wise Advance History (Selected Month)</h3>
+        <table class="w-full text-left border-collapse text-sm" id="advancesTable">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+              <th class="p-2.5">Date</th>
+              <th class="p-2.5">Worker Name</th>
+              <th class="p-2.5">Note</th>
+              <th class="p-2.5 text-right">Amount (₹)</th>
+              <th class="p-2.5 no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="advancesTbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WORKER MASTER & KYC ==================== -->
+    <section id="tab-workers" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+        <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Daily Rate, KYC & Bank Details</h2>
+        <form id="workerForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <input type="hidden" id="wId" />
+          <input type="text" id="wName" placeholder="Full Name *" required class="border rounded-lg px-3 py-2 text-sm" />
+          <select id="wRole" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="Helper">Helper (₹600)</option>
+            <option value="Fitter / Mason">Fitter / Mason (₹700)</option>
+            <option value="Supervisor">Supervisor (₹800)</option>
+          </select>
+          <input type="number" id="wRate" value="600" placeholder="Daily Rate *" required class="border rounded-lg px-3 py-2 text-sm font-bold" />
+          <input type="text" id="wUan" placeholder="UAN / PF Number" class="border rounded-lg px-3 py-2 text-sm" />
+          <input type="text" id="wPan" placeholder="PAN Number" class="border rounded-lg px-3 py-2 text-sm uppercase" />
+          <input type="text" id="wAadhaar" placeholder="Aadhaar Number" class="border rounded-lg px-3 py-2 text-sm" />
+          <input type="text" id="wAccount" placeholder="Bank Account No." class="border rounded-lg px-3 py-2 text-sm" />
+          <div class="flex gap-2">
+            <input type="text" id="wIfsc" placeholder="IFSC Code" class="border rounded-lg px-3 py-2 text-sm uppercase w-full" />
+            <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <h3 class="text-base font-bold text-slate-800">Consolidated Workers List (<span id="workerCount">0</span>)</h3>
+          <input type="text" id="workerSearch" onkeyup="renderWorkers()" placeholder="Search name, UAN, PAN, Bank..." class="border rounded-lg px-3 py-1.5 text-sm w-72 no-print" />
+        </div>
+        <table class="w-full text-left border-collapse text-xs md:text-sm" id="workersTable">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+              <th class="p-2.5">Sr.</th>
+              <th class="p-2.5">Worker Name</th>
+              <th class="p-2.5">Daily Rate</th>
+              <th class="p-2.5">UAN / PF</th>
+              <th class="p-2.5">PAN</th>
+              <th class="p-2.5">Aadhaar</th>
+              <th class="p-2.5">Bank A/C</th>
+              <th class="p-2.5">IFSC</th>
+              <th class="p-2.5">KYC Status</th>
+              <th class="p-2.5 no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="workersTbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: HARDWARE BILLS ==================== -->
+    <section id="tab-bills" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+        <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">Live Hardware Material Bill Entry (Auto-Compressed Photos)</h2>
+        <form id="billForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+            <input type="date" id="billDate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Site Location *</label>
+            <input type="text" id="billSite" placeholder="e.g. Tingrenagar, Lohegaon" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Shop / Vendor Name *</label>
+            <input type="text" id="billVendor" placeholder="e.g. Pune Pipe & Fitting" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+            <select id="billPayment" class="w-full border rounded-lg px-3 py-2 text-sm">
+              <option value="Cash Paid">Cash Paid</option>
+              <option value="UPI / Online">UPI / Online</option>
+              <option value="Credit / Pending">Credit / Pending</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Material Description *</label>
+            <input type="text" id="billItem" placeholder="e.g. Sutali, UPVC Elbow, Solvent" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Qty & Unit</label>
+            <input type="text" id="billQty" placeholder="e.g. 2 Nos / 10 Mtr" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Amount (₹) *</label>
+            <input type="number" id="billAmount" placeholder="0" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bill Photos (Auto-Compressed)</label>
+            <input type="file" id="billPhotos" accept="image/*" multiple class="w-full border rounded-lg px-3 py-1.5 text-sm bg-slate-50" />
+            <p id="photoStatus" class="text-xs text-blue-700 mt-1 font-medium"></p>
+          </div>
+          <div class="flex items-end">
+            <button type="submit" id="saveBillBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-lg text-sm shadow">Save Bill Live</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-bold text-slate-800">Recent Material Bills (Last 25 Entries)</h3>
+          <span id="billTotalBadge" class="bg-blue-100 text-blue-900 text-xs font-bold px-3 py-1 rounded-full">Total: ₹0</span>
+        </div>
+        <table class="w-full text-left border-collapse text-sm" id="billsTable">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+              <th class="p-2.5">Date</th>
+              <th class="p-2.5">Site</th>
+              <th class="p-2.5">Vendor</th>
+              <th class="p-2.5">Material & Qty</th>
+              <th class="p-2.5">Mode</th>
+              <th class="p-2.5 text-right">Amount</th>
+              <th class="p-2.5">Bill Photos</th>
+              <th class="p-2.5 no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="billsTbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="imgModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <img id="modalImg" src="" class="max-h-[90vh] max-w-[95vw] rounded-lg shadow-2xl border-2 border-white" />
   </div>
 
-  <!-- TAB 2: EDIT / DELETE EXISTING ATTENDANCE -->
-  <div id="editAtt" class="content">
-    <h3 style="margin:0 0 6px; color:#1e3a8a; font-size:16px;">✏️ Juni Hajeri Edit / Delete Kara</h3>
-    <div id="editAttStatus" class="status-pill">Data load hot aahe...</div>
+  <script>
+    // =========================================================================
+    // 1. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
 
-    <div class="grid-2" style="margin-bottom:8px;">
-      <div>
-        <label style="margin-top:0;">Tarikh Nivda (Date)</label>
-        <input type="date" id="ea_dateFilter" onchange="renderAttendanceEditor()">
-      </div>
-      <div>
-        <label style="margin-top:0;">Kamgarache Naav Nivda</label>
-        <select id="ea_nameFilter" onchange="renderAttendanceEditor()">
-          <option value="">-- Sarva Kamgar Dakhva --</option>
-        </select>
-      </div>
-    </div>
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-    <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-      <button class="btn-secondary" style="margin-top:0;" onclick="document.getElementById('ea_dateFilter').value=''; document.getElementById('ea_nameFilter').value=''; renderAttendanceEditor();">📋 Sarva Nondi Dakhva</button>
-      <button class="btn-secondary" style="margin-top:0; background:#0f766e;" onclick="loadAttendanceEditor()">🔄 Cloud Refresh</button>
-    </div>
+    // =========================================================================
+    // 2. ALL 36 WORKERS FROM EXCEL SHEET
+    // =========================================================================
+    const MASTER_36_WORKERS = [
+      {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"804478722057","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"881083978537","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","rate":600},
+      {"sr":3,"name":"Arun Vitthal Pawar","uan":"101813281503","pan":"GWBPP8871D","aadhaar":"997361753717","account":"9946218029","ifsc":"KKBK0001782","role":"Helper","rate":600},
+      {"sr":4,"name":"Ashish Kumar","uan":"102365732681","pan":"","aadhaar":"","account":"50100895749227","ifsc":"HDFC0007845","role":"Helper","rate":600},
+      {"sr":5,"name":"Balaji Nagorao Bansode","uan":"102313500450","pan":"ITSPB3830C","aadhaar":"934756279826","account":"00000045417783132","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":6,"name":"Bhura Das","uan":"101262052097","pan":"ITVPB3743R","aadhaar":"523491478425","account":"058410044179","ifsc":"IPOS0000001","role":"Helper","rate":600},
+      {"sr":7,"name":"Chhottelal Verma","uan":"101636698182","pan":"ATKPL1805H","aadhaar":"267445494846","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":8,"name":"Ganesh Babarao Chavan","uan":"101812331674","pan":"ANFPC7936D","aadhaar":"931145342522","account":"00000040395453043","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":9,"name":"Ganesh Prakash Panchal","uan":"101351093094","pan":"BSQPP9856G","aadhaar":"468891716176","account":"148810110004241","ifsc":"BKID0001488","role":"Helper","rate":600},
+      {"sr":10,"name":"Kamlesh Kumar","uan":"102278024420","pan":"PDPPK4183M","aadhaar":"976277093342","account":"50100730759978","ifsc":"HDFC0002656","role":"Helper","rate":600},
+      {"sr":11,"name":"Karan Waghmare","uan":"102176386430","pan":"AGQPW5162K","aadhaar":"559849431108","account":"80056238273","ifsc":"MAHG0004501","role":"Helper","rate":600},
+      {"sr":12,"name":"Lekhram","uan":"101197446064","pan":"BPXPL2289D","aadhaar":"393804552387","account":"50100892743689","ifsc":"HDFC0001791","role":"Helper","rate":600},
+      {"sr":13,"name":"Mahesh Prasad","uan":"101182284638","pan":"HGIPM3561F","aadhaar":"200114227367","account":"058410091765","ifsc":"IPOS0000001","role":"Helper","rate":600},
+      {"sr":14,"name":"Prakash Kaknu Lohbande","uan":"102366652551","pan":"ARRPL8656R","aadhaar":"386028752581","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":15,"name":"Rajaram","uan":"102313705269","pan":"ESNPR1355C","aadhaar":"448913600147","account":"7886655017","ifsc":"IDIB000P563","role":"Helper","rate":600},
+      {"sr":16,"name":"Rakesh Pabhu Varma","uan":"102214134204","pan":"HTFPR4686Q","aadhaar":"942518343065","account":"50100892743663","ifsc":"HDFC0001791","role":"Helper","rate":600},
+      {"sr":17,"name":"Ram Kumar","uan":"101384244919","pan":"GHJPR8257N","aadhaar":"751743036044","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":18,"name":"Ramsaran Varma","uan":"101771300361","pan":"IGWPR0808D","aadhaar":"569977272960","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":19,"name":"Shiv Shankar","uan":"101490934804","pan":"","aadhaar":"460642077726","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":20,"name":"Shivasampat","uan":"101525564216","pan":"NAKPS7043L","aadhaar":"597922953211","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":21,"name":"Shivshankar","uan":"101279976073","pan":"RNFPS0101H","aadhaar":"723734905926","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":22,"name":"Sudheer Kumar","uan":"102283573996","pan":"QPXPK3923J","aadhaar":"683352929011","account":"50100895748980","ifsc":"HDFC0007845","role":"Helper","rate":600},
+      {"sr":23,"name":"Anil Kumar","uan":"102005923181","pan":"GQGPA7627R","aadhaar":"689759647751","account":"54610100005868","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
+      {"sr":24,"name":"Raj Bahdur","uan":"102423664316","pan":"","aadhaar":"847649961337","account":"41267712500","ifsc":"SBIN0000110","role":"Helper","rate":600},
+      {"sr":25,"name":"Ranju","uan":"101883739562","pan":"CZZPR7631A","aadhaar":"896424264322","account":"50100917754198","ifsc":"HDFC0009848","role":"Helper","rate":600},
+      {"sr":26,"name":"Saroj Kumar","uan":"101156907651","pan":"GYPPK8448R","aadhaar":"532307393613","account":"54610100009144","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
+      {"sr":27,"name":"Goutam Mahadu Sonkamble","uan":"101437465928","pan":"HZFPS1603Q","aadhaar":"942709369383","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":28,"name":"Madhukar","uan":"102423234974","pan":"AISPW9196M","aadhaar":"706848361365","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":29,"name":"Chunvaad","uan":"102365736286","pan":"DIJPC7172Q","aadhaar":"652436215141","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":30,"name":"Indrajeet","uan":"102000654645","pan":"AEMPY8394R","aadhaar":"307591500328","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":31,"name":"Mahendra Kumar","uan":"102313705823","pan":"ETHPK9165G","aadhaar":"981900756814","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":32,"name":"Dinesh","uan":"101354867387","pan":"FZYPD9855E","aadhaar":"201448114615","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":33,"name":"Lavkush","uan":"101409896515","pan":"BBIPL4662H","aadhaar":"347494041116","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":34,"name":"Jitendra","uan":"101706055391","pan":"DJFPJ5559A","aadhaar":"291228139576","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":35,"name":"Kalyan","uan":"101849312909","pan":"OBIPK4989P","aadhaar":"85733676833","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"701016581463","account":"","ifsc":"","role":"Helper","rate":600}
+    ];
 
-    <div style="overflow-x:auto; max-height: 460px;">
-      <table id="editAttTable">
-        <thead>
-          <tr>
-            <th>Date</th><th>Kamgarache Naav</th><th>Pad</th><th>Out Time</th><th>Rate ₹</th><th>Hafta ₹</th><th>Net ₹</th><th>Delete</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </div>
+    const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
+    const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP" };
 
-  <!-- TAB 3: SINGLE MASTER PLAN -->
-  <div id="mst" class="content">
-    <h3 style="margin:0 0 6px; color:#1e3a8a; font-size:16px;">🏦 Master Plan — Daily Roz & Monthly Salary + Bank/IFSC</h3>
-    <p style="font-size:12px; color:#475569; margin-top:0;">Ithe konatyahi kamgaracha Pagar Mode, Bank ani IFSC badlun Save dabba — Client Viewer madhe lagech update hoil.</p>
-    <div style="overflow-x:auto;">
-      <table id="masterTable">
-        <thead>
-          <tr>
-            <th>Sr</th><th>Kamgarache Naav</th><th>Pad</th><th>Pagar Mode</th><th>Roz / Month ₹</th>
-            <th>Aadhaar No</th><th>PAN No</th><th>UAN No</th>
-            <th>Bank Name</th><th>Account No</th><th>IFSC (Select / Type)</th><th>Del</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <button class="btn-primary" onclick="saveMasterList()">💾 Master Save & Juni/Navin Hajeri Auto-Update Kara</button>
-  </div>
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    const currentMonthStr = todayStr.slice(0, 7);
+    document.getElementById('musterMonth').value = currentMonthStr;
+    document.getElementById('advDate').value = todayStr;
+    document.getElementById('billDate').value = todayStr;
 
-  <!-- TAB 4: NEW WORKER ENROLLMENT -->
-  <div id="enr" class="content">
-    <h3 style="margin:0 0 6px; color:#1e3a8a; font-size:16px;">🆕 Navin Kamgar Nondani (New Enrollment)</h3>
-    <div class="grid-2">
-      <div><label>Kamgarache Purna Naav *</label><input type="text" id="e_name" placeholder="Ud. Rameshwar Kale"></div>
-      <div>
-        <label>Pad (Designation) *</label>
-        <select id="e_desig" onchange="setDefaultWageByDesig()">
-          <option value="F">F (Fitter)</option>
-          <option value="L" selected>L (Labour)</option>
-          <option value="SUP">SUP (Supervisor)</option>
-        </select>
-      </div>
-    </div>
+    let workersCache = {};
+    let monthAttCache = {};
+    let monthAdvCache = {};
+    let currentTab = 'muster';
 
-    <div class="grid-3">
-      <div>
-        <label>Pagar Mode *</label>
-        <select id="e_payType" onchange="setDefaultWageByDesig()">
-          <option value="Daily" selected>Daily Roz (Per Day)</option>
-          <option value="Monthly">Monthly Fix Salary</option>
-        </select>
-      </div>
-      <div><label id="e_wageLbl">Roz / Monthly Salary (₹) *</label><input type="number" id="e_wage" value="600"></div>
-      <div><label>Mobile Number</label><input type="tel" id="e_mobile" placeholder="10 digit mobile"></div>
-    </div>
-
-    <div class="grid-3">
-      <div><label>Aadhaar Number</label><input type="text" id="e_aadhaar" inputmode="numeric" maxlength="12" placeholder="12 digit Aadhaar"></div>
-      <div><label>PAN Number</label><input type="text" id="e_pan" maxlength="10" style="text-transform:uppercase;" placeholder="ABCDE1234F"></div>
-      <div><label>UAN Number (PF)</label><input type="text" id="e_uan" inputmode="numeric" maxlength="12" placeholder="12 digit UAN"></div>
-    </div>
-
-    <div class="grid-3">
-      <div><label>Bank Name</label><select id="e_bank" onchange="onBankSelectChange('e_bank','e_ifsc','e_ifsc_list')"></select></div>
-      <div><label>Account Number</label><input type="text" id="e_acc" placeholder="Bank Acc No"></div>
-      <div>
-        <label>IFSC (Select / Type)</label>
-        <input type="text" id="e_ifsc" list="e_ifsc_list" style="text-transform:uppercase;" placeholder="Select or Type IFSC">
-        <datalist id="e_ifsc_list"></datalist>
-      </div>
-    </div>
-
-    <button class="btn-primary" onclick="enrollNewWorker()">➕ Navin Kamgar Live Save Kara</button>
-  </div>
-
-  <!-- TAB 5: MULTI-ITEM MATERIAL + MULTIPLE BILL PHOTOS -->
-  <div id="mat" class="content">
-    <h3 style="margin:0 0 6px; color:#1e3a8a; font-size:16px;">🧱 Hardware Material Bill Entry (Multiple Items + Multiple Bill Photos)</h3>
-    <p style="font-size:12px; color:#475569; margin-top:0;">Ekach divasache kiwa ekach site che anek bill photos (multiple photos) ani anek vastu vegveglya quantity sahit upload kara.</p>
-
-    <div class="grid-3">
-      <div><label>Tarikh (Date)</label><input type="date" id="m_date"></div>
-      <div><label>Site Location</label><input type="text" id="m_site" value="Tingrenagar"></div>
-      <div><label>Bill / Chalan No</label><input type="text" id="m_billNo" placeholder="Ud. Bill #104"></div>
-    </div>
-
-    <div class="grid-2">
-      <div><label>Hardware / Supplier Naav *</label><input type="text" id="m_supplier" placeholder="Ud. Mahalaxmi Hardware"></div>
-      <div>
-        <label>Payment Status</label>
-        <select id="m_status">
-          <option value="Credit (Udhar)">Credit (Udhar)</option>
-          <option value="Cash Paid">Cash Paid</option>
-          <option value="UPI / Online">UPI / Online</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="mat-item-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <strong style="font-size:13px; color:#1e3a8a;">📦 Vastunchi Yadi (Pratyek Vastuchi Quantity & Rate):</strong>
-        <button type="button" class="btn-secondary" style="margin-top:0; padding:6px 10px;" onclick="addMatItemRow()">➕ Ajun Vastu Joda</button>
-      </div>
-      <datalist id="hw_items_list">
-        <option value="Sutali (Binding / Jute Rope)">
-        <option value="Hathoda (Hammer)">
-        <option value="Cement Bags">
-        <option value="DI Pipe 300mm">
-        <option value="HDPE Pipe">
-        <option value="Khile (Nails)">
-        <option value="Binding Wire (Tar)">
-        <option value="Reti (Sand)">
-        <option value="Khadi (Aggregate)">
-        <option value="Ghamela (Pan)">
-        <option value="Favda (Spade)">
-        <option value="Safety Helmet / Gloves">
-        <option value="Cutting Blade / Grinder">
-        <option value="JCB / Diesel Kharch">
-      </datalist>
-      <div id="matItemsContainer"></div>
-      <div class="calc-badge" id="matGrandTotalBox" style="margin-top:8px;">
-        Ekun Vastu: 1 | Total Quantity: 1 | Ekun Bill Rakkam: ₹0
-      </div>
-    </div>
-
-    <label>Remark / Tip</label>
-    <input type="text" id="m_remark" placeholder="Kahi vishesh mahiti">
-
-    <label>📸 Multiple Bill / Pavti Photos Upload Kara (Ekach veli anek photos nivda kiwa ajun joda)</label>
-    <input type="file" id="m_billFile" accept="image/*" multiple onchange="compressMultipleBillImages(this)">
-    <div id="billMultiPreviewBox" class="multi-preview-grid"></div>
-
-    <button class="btn-primary" onclick="saveMaterial()">✅ Material Bill + Sarva Photos Live Save Kara</button>
-  </div>
-
-  <!-- TAB 6: DAILY REPORT -->
-  <div id="rep" class="content">
-    <div class="grid-2">
-      <div><label>Tarikh (Date)</label><input type="date" id="r_date"></div>
-      <div><label>Site Location</label><input type="text" id="r_site" value="Tingrenagar"></div>
-    </div>
-
-    <label>Aaj Site var Kay Kam Jhale? (Work Progress)</label>
-    <textarea id="r_work" rows="3" placeholder="Ud. Pipeline excavation & jointing, First Aid TBT completed..."></textarea>
-
-    <label>Kirkol Site Kharch (Chaha-Pani / Bhade ₹)</label>
-    <input type="number" id="r_petty" value="0">
-
-    <label>Udyasathi Kay Material / Labour Hवे? (Tomorrow Req)</label>
-    <textarea id="r_req" rows="2" placeholder="Ud. 20 goni cement ani 2 fitter"></textarea>
-
-    <label>Supervisor Note / Adchan</label>
-    <input type="text" id="r_note" placeholder="Kahi vishesh mahiti">
-
-    <button class="btn-primary" onclick="saveReport()">✅ Daily Report Client Viewer Var Live Save Kara</button>
-  </div>
-
-  <div id="toast" class="toast"></div>
-</div>
-
-<script>
-const ADMIN_PASS = "9512";
-const DB_URL = "https://achyuth-enterprises-default-rtdb.asia-southeast1.firebasedatabase.app";
-const JSON_HEADERS = { "Content-Type": "application/json" };
-
-const BANKS = [
-  "", "State Bank of India", "Bank of Maharashtra", "HDFC Bank",
-  "ICICI Bank", "Bank of Baroda", "Union Bank of India",
-  "Axis Bank", "Canara Bank", "Punjab National Bank",
-  "Indian Bank", "Central Bank of India", "Kotak Mahindra Bank", "Yes Bank", "IDBI Bank"
-];
-
-let BANK_IFSC_MAP = {
-  "State Bank of India": ["SBIN0000454", "SBIN0004151", "SBIN0011697", "SBIN0006319", "SBIN0001881", "SBIN0013280", "SBIN0008962", "SBIN0014887"],
-  "Bank of Maharashtra": ["MAHB0000001", "MAHB0000041", "MAHB0000321", "MAHB0001150", "MAHB0001388", "MAHB0000849"],
-  "HDFC Bank": ["HDFC0000007", "HDFC0000104", "HDFC0000427", "HDFC0001791", "HDFC0002405", "HDFC0000818"],
-  "ICICI Bank": ["ICIC0000005", "ICIC0000338", "ICIC0001114", "ICIC0002387", "ICIC0003462"],
-  "Bank of Baroda": ["BARB0POONAC", "BARB0VIMPUN", "BARB0KOTHRU", "BARB0HADAPS", "BARB0CAMPUN"],
-  "Union Bank of India": ["UBIN0532142", "UBIN0556891", "UBIN0810452", "UBIN0901245"],
-  "Axis Bank": ["UTIB0000037", "UTIB0000104", "UTIB0001034", "UTIB0002798"],
-  "Canara Bank": ["CNRB0000265", "CNRB0002845", "CNRB0015120"],
-  "Punjab National Bank": ["PUNB0038500", "PUNB0192500", "PUNB0451200"],
-  "Indian Bank": ["IDIB000P031", "IDIB000V052"],
-  "Central Bank of India": ["CBIN0280654", "CBIN0283412"],
-  "Kotak Mahindra Bank": ["KKBK0000721", "KKBK0001754"],
-  "Yes Bank": ["YESB0000008", "YESB0000412"],
-  "IDBI Bank": ["IBKL0000007", "IBKL0000491"]
-};
-
-const LEGACY_NAME_MAP = {
-  "Mahesh": "MAHESH Prasad",
-  "Kamlesh": "Kamlesh kumar",
-  "Chavan": "Ganesh Babarao Chavan",
-  "Karan": "KARAN WAGHMARE",
-  "Rajaram": "RAJARAM",
-  "Shivsampath": "shiva Sampat",
-  "Prakash": "Prakash Kaknu Lohbande",
-  "Anil-1": "Anil Kairal Kumar",
-  "Anil-2": "Anil Kumar",
-  "Saroj": "Saroj Kumar",
-  "Arun": "ARUN PAWAR",
-  "Ramsharan": "Ramsaran",
-  "Buradas": "BHURA DAS",
-  "Rajbahaddur": "Rajbahadur",
-  "Akshay Noda": "AKSHAT NOOLA",
-  "Ganesh": "GANESH PANCHAL",
-  "Gautam": "Goutam Mahadu Sonkambie",
-  "Shivshankar": "SHIVSHANKAR 1"
-};
-
-function registerCustomIfsc(bankName, ifscCode) {
-  if (!bankName || !ifscCode) return;
-  const code = ifscCode.trim().toUpperCase();
-  if (!code) return;
-  if (!BANK_IFSC_MAP[bankName]) BANK_IFSC_MAP[bankName] = [];
-  if (!BANK_IFSC_MAP[bankName].includes(code)) BANK_IFSC_MAP[bankName].push(code);
-}
-
-function getIfscDatalistHtml(bankName) {
-  if (!bankName) return "";
-  return (BANK_IFSC_MAP[bankName] || []).map(code => `<option value="${code}">`).join('');
-}
-
-function onBankSelectChange(bankSelId, ifscInputId, datalistId) {
-  const b = document.getElementById(bankSelId).value;
-  document.getElementById(ifscInputId).value = "";
-  document.getElementById(datalistId).innerHTML = getIfscDatalistHtml(b);
-}
-
-function getDaysInMonth(ym) {
-  const [y, m] = (ym || "2026-11").split('-').map(Number);
-  return new Date(y, m, 0).getDate();
-}
-
-function calcLineEarned(payType, wage, mult, dateStr) {
-  const wAmt = Number(wage) || 0;
-  const mVal = Number(mult) || 0;
-  if (payType === "Monthly") {
-    const dim = getDaysInMonth((dateStr || "2026-11").slice(0, 7));
-    return Math.round((wAmt / dim) * mVal);
-  }
-  return Math.round(wAmt * mVal);
-}
-
-const OUT_TIME_LABELS = {
-  "1": "Up to 6:00 PM (1x)",
-  "1.5": "Up to 8:00 PM (1.5x)",
-  "2": "After 9:00 PM (2x)",
-  "0.5": "Half Day (0.5x)",
-  "0": "Absent (0x)"
-};
-
-const DEFAULT_WORKERS = [
-  { name: "MAHESH Prasad", desig: "F", payType: "Daily", wage: 700, aadhaar: "", pan: "HGIPM3561F", uan: "101182284638", bank: "", acc: "", ifsc: "" },
-  { name: "Kamlesh kumar", desig: "F", payType: "Daily", wage: 700, aadhaar: "", pan: "PDPPK4183M", uan: "102278024420", bank: "", acc: "", ifsc: "" },
-  { name: "Ganesh Babarao Chavan", desig: "F", payType: "Daily", wage: 700, aadhaar: "", pan: "CZZPR7631A", uan: "101812331674", bank: "", acc: "", ifsc: "" },
-  { name: "KARAN WAGHMARE", desig: "F", payType: "Daily", wage: 700, aadhaar: "", pan: "AGQPW5162K", uan: "102176386430", bank: "", acc: "", ifsc: "" },
-  { name: "RAJARAM", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "ETHPK9165G", uan: "102313705823", bank: "", acc: "", ifsc: "" },
-  { name: "shiva Sampat", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "NAKPS7043L", uan: "101525564216", bank: "", acc: "", ifsc: "" },
-  { name: "Prakash Kaknu Lohbande", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "ARRPL8656R", uan: "102366652551", bank: "", acc: "", ifsc: "" },
-  { name: "Rambabu", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "", uan: "101384244919", bank: "", acc: "", ifsc: "" },
-  { name: "Anil Kairal Kumar", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "FOBPK9744D", uan: "102365742961", bank: "", acc: "", ifsc: "" },
-  { name: "Anil Kumar", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "GQGPA7627R", uan: "102005923181", bank: "", acc: "", ifsc: "" },
-  { name: "Madhukar", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "", uan: "", bank: "", acc: "", ifsc: "" },
-  { name: "Ranju", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "GYPPK8448R", uan: "101883739562", bank: "", acc: "", ifsc: "" },
-  { name: "Saroj Kumar", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "", uan: "101156907651", bank: "", acc: "", ifsc: "" },
-  { name: "ARUN PAWAR", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "GWBPP8871D", uan: "101813281503", bank: "", acc: "", ifsc: "" },
-  { name: "Ramsaran", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "IGWPR0808D", uan: "101771300361", bank: "", acc: "", ifsc: "" },
-  { name: "BHURA DAS", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "ITVPB3743R", uan: "101262052097", bank: "", acc: "", ifsc: "" },
-  { name: "Rajbahadur", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "", uan: "", bank: "", acc: "", ifsc: "" },
-  { name: "AKSHAT NOOLA", desig: "SUP", payType: "Daily", wage: 600, aadhaar: "", pan: "AZNPN5255C", uan: "101167456771", bank: "", acc: "", ifsc: "" },
-  { name: "GANESH PANCHAL", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "BSQPP9856G", uan: "101351093094", bank: "", acc: "", ifsc: "" },
-  { name: "Goutam Mahadu Sonkambie", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "HZFPS1603Q", uan: "", bank: "", acc: "", ifsc: "" },
-  { name: "SHIVSHANKAR 1", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "ATKPL1805H", uan: "101636698182", bank: "", acc: "", ifsc: "" },
-  { name: "SHIV SHANKAR 2", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "RNFPS0101H", uan: "101279976073", bank: "", acc: "", ifsc: "" },
-  { name: "INDRAJEET", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "AEMPY8394R", uan: "102000654645", bank: "", acc: "", ifsc: "" },
-  { name: "BALAJI NAGORAO BANSODE", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "ITSPB3830C", uan: "102313500450", bank: "", acc: "", ifsc: "" },
-  { name: "MAHENDRA KUMAR", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "", uan: "102214134204", bank: "", acc: "", ifsc: "" },
-  { name: "RAKESH", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "ESNPR1355C", uan: "102313705269", bank: "", acc: "", ifsc: "" },
-  { name: "DINESH", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "HTFPR4686Q", uan: "101354867387", bank: "", acc: "", ifsc: "" },
-  { name: "CHHOTTE LAL", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "FZYPD9855E", uan: "", bank: "", acc: "", ifsc: "" },
-  { name: "LAMLESH KUMAR", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "", uan: "101490934804", bank: "", acc: "", ifsc: "" },
-  { name: "UDAYRAJ", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "", uan: "", bank: "", acc: "", ifsc: "" },
-  { name: "LAVKUSH", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "BBIPL4662H", uan: "101409896515", bank: "", acc: "", ifsc: "" },
-  { name: "sudhir kumar", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "QPXPK3923J", uan: "102283573996", bank: "", acc: "", ifsc: "" },
-  { name: "jitendra", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "DJFPJ5559A", uan: "101706055391", bank: "", acc: "", ifsc: "" },
-  { name: "Kalyan", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "OBIPK4989P", uan: "101849312909", bank: "", acc: "", ifsc: "" },
-  { name: "Chunbad", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "DIJPC7172Q", uan: "102365736286", bank: "", acc: "", ifsc: "" },
-  { name: "Ashish kumar", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "", uan: "102365732681", bank: "", acc: "", ifsc: "" },
-  { name: "Anurag kumar", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "RAAPK9734A", uan: "102366654082", bank: "", acc: "", ifsc: "" },
-  { name: "Lekhram", desig: "L", payType: "Daily", wage: 600, aadhaar: "", pan: "BPXPL2289D", uan: "101197446064", bank: "", acc: "", ifsc: "" }
-];
-
-const NOV_2026_DAYS_BY_IDX = [
-  [1,2,3, 5,6,7, 10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6,7, 9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6,7, 9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [2,3,4,5,6,7,8,9,10, 12,13,14, 16,17, 18,19,20,21, 23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16, 18,19,20,21, 23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18, 20,21,22,23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [4, 7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6, 8,9,10, 12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3, 5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4,5,6,7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [1,2,3,4, 7,8,9,10,11,12,13,14, 16,17, 18,19,20,21,22,23],
-  [2,3,4,5,6, 10, 12,13, 17, 18,19,20,21,22,23],
-  [3,4,5,6, 10, 12,13, 17],
-  [4,5,6, 8,9,10,11,12,13]
-];
-
-let workers = [...DEFAULT_WORKERS];
-let originalWorkerNames = workers.map(w => w.name);
-let cloudAttList = [];
-let selectedQsIdx = -1;
-let currentBillPhotos = [];
-let matItems = [{ item: "", qty: 1, unit: "Nos", rate: 0 }];
-
-const today = new Date().toISOString().split('T')[0];
-['a_date', 'm_date', 'r_date', 'qs_date'].forEach(id => document.getElementById(id).value = today);
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.innerText = msg;
-  t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 3200);
-}
-
-function openTab(id, btn) {
-  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-}
-
-function checkAdminLogin() {
-  const val = document.getElementById('adminPassInput').value.trim();
-  if (val === ADMIN_PASS) {
-    sessionStorage.setItem('ae_admin_auth', '1');
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'block';
-    initCloudSync();
-  } else {
-    document.getElementById('loginErr').style.display = 'block';
-  }
-}
-
-async function initCloudSync() {
-  initUI();
-  renderMatItemRows();
-  try {
-    const [wRes, initRes] = await Promise.all([
-      fetch(`${DB_URL}/workers.json?t=${Date.now()}`),
-      fetch(`${DB_URL}/meta/workers_initialized.json?t=${Date.now()}`)
-    ]);
-    const wData = await wRes.json();
-    const isInit = await initRes.json();
-
-    if (wData && Array.isArray(wData) && wData.length > 0 && (isInit === true || wData.length >= 38)) {
-      workers = wData.map(w => ({
-        payType: "Daily",
-        ...((!w.acc && !w.bankManuallySet) ? { ...w, bank: "", ifsc: "" } : w)
-      }));
-      workers.forEach(w => registerCustomIfsc(w.bank, w.ifsc));
-      if (!isInit) {
-        await fetch(`${DB_URL}/meta/workers_initialized.json`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(true) });
-      }
-    } else {
-      await fetch(`${DB_URL}/workers.json`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(DEFAULT_WORKERS) });
-      await fetch(`${DB_URL}/meta/workers_initialized.json`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(true) });
-      workers = [...DEFAULT_WORKERS];
+    function switchTab(tab) {
+      currentTab = tab;
+      ['muster', 'advances', 'workers', 'bills'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('btn-' + t).classList.toggle('active', t === tab);
+      });
     }
-    originalWorkerNames = workers.map(w => w.name);
-    initUI();
 
-    const aRes = await fetch(`${DB_URL}/attendance.json?t=${Date.now()}`);
-    const aData = await aRes.json();
-    const bulkPatch = {};
-    let needsPatch = false;
+    async function syncMasterAndClearOldAttendance() {
+      if (!confirm("Tumchi navin 36 workers list load hoil ani juni sagali hajeri delete hoil. Continue?")) return;
+      const obj = {};
+      MASTER_36_WORKERS.forEach(w => { obj['W_' + String(w.sr).padStart(2, '0')] = w; });
+      await db.ref('workers').set(obj);
+      await db.ref('attendance_monthly').remove();
+      await db.ref('attendance').remove();
+      alert("✓ 36 Workers update zale ani juni hajeri delete zali!");
+    }
 
-    if (!aData || !aData['nov26_0_01']) {
-      NOV_2026_DAYS_BY_IDX.forEach((days, wIdx) => {
-        const w = workers[wIdx];
-        if (!w) return;
-        days.forEach(dayNum => {
-          const dd = String(dayNum).padStart(2, '0');
-          const dateStr = `2026-11-${dd}`;
-          const earned = calcLineEarned(w.payType, w.wage, 1, dateStr);
-          bulkPatch[`nov26_${wIdx}_${dd}`] = {
-            date: dateStr, name: w.name, desig: w.desig, payType: w.payType || "Daily",
-            outTime: "Up to 6:00 PM (1x)", mult: 1, baseWage: Number(w.wage),
-            earned, hafta: 0, net: earned,
-            aadhaar: w.aadhaar || "", pan: w.pan || "", uan: w.uan || "",
-            bank: w.bank || "", acc: w.acc || "", ifsc: w.ifsc || ""
+    // =========================================================================
+    // 3. LOAD WORKERS & INITIALIZE
+    // =========================================================================
+    db.ref('workers').on('value', (snap) => {
+      workersCache = snap.val() || {};
+      if (Object.keys(workersCache).length === 0) {
+        const obj = {};
+        MASTER_36_WORKERS.forEach(w => { obj['W_' + String(w.sr).padStart(2, '0')] = w; });
+        db.ref('workers').set(obj);
+        return;
+      }
+      populateAdvanceDropdown();
+      renderWorkers();
+      renderMusterTable();
+    });
+
+    // =========================================================================
+    // 4. EXCEL-LIKE MONTHLY MUSTER SHEET & AUTO PAYROLL
+    // =========================================================================
+    let attListener = null;
+    let advListener = null;
+
+    function loadMonthlyMuster() {
+      const ym = document.getElementById('musterMonth').value;
+      if (attListener) attListener.off();
+      if (advListener) advListener.off();
+
+      attListener = db.ref('attendance_monthly/' + ym);
+      attListener.on('value', (snap) => {
+        monthAttCache = snap.val() || {};
+        renderMusterTable();
+      });
+
+      advListener = db.ref('advances/' + ym);
+      advListener.on('value', (snap) => {
+        monthAdvCache = snap.val() || {};
+        renderMusterTable();
+        renderAdvancesTable();
+      });
+    }
+
+    function renderMusterTable() {
+      const ym = document.getElementById('musterMonth').value;
+      if (!ym) return;
+      const [year, month] = ym.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      // Build Header (1 to daysInMonth)
+      let headHtml = `<tr>
+        <th class="p-2 sticky-col-1 min-w-[42px]">Sr.</th>
+        <th class="p-2 sticky-col-2 min-w-[160px]">Worker Name</th>
+        <th class="p-2 min-w-[60px] text-right">Rate</th>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        headHtml += `<th class="p-1 text-center min-w-[50px]">${d}</th>`;
+      }
+      headHtml += `
+        <th class="p-2 text-right bg-slate-200 min-w-[65px]">Days</th>
+        <th class="p-2 text-right bg-emerald-100 text-emerald-900 min-w-[85px]">Total Pay</th>
+        <th class="p-2 text-right bg-amber-100 text-amber-900 min-w-[80px]">Advance</th>
+        <th class="p-2 text-right bg-blue-100 text-blue-950 min-w-[90px]">Net Pay</th>
+      </tr>`;
+      document.getElementById('musterThead').innerHTML = headHtml;
+
+      // Calculate worker-wise advance totals for this month
+      const advTotalsByWorker = {};
+      Object.values(monthAdvCache).forEach(a => {
+        advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Number(a.amount || 0);
+      });
+
+      const sortedWorkers = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
+      let bodyHtml = '';
+      let grandDays = 0, grandGross = 0, grandAdv = 0, grandNet = 0;
+
+      sortedWorkers.forEach(([wid, w], idx) => {
+        const wAtt = monthAttCache[wid] || {};
+        const rate = Number(w.rate || 600);
+        let totalDays = 0;
+
+        let cellsHtml = '';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dayKey = String(d).padStart(2, '0');
+          const code = wAtt[dayKey] || "";
+          totalDays += (CODE_WEIGHTS[code] || 0);
+          const cls = CODE_CLASSES[code] || "code-EMPTY";
+
+          cellsHtml += `<td class="p-0.5 text-center">
+            <select onchange="updateDayCode('${wid}', '${dayKey}', this)" class="att-cell ${cls}">
+              <option value="" ${code === "" ? "selected" : ""}>-</option>
+              <option value="P" ${code === "P" ? "selected" : ""}>P</option>
+              <option value="P+1/2" ${code === "P+1/2" ? "selected" : ""}>P+1/2</option>
+              <option value="P+P" ${code === "P+P" ? "selected" : ""}>P+P</option>
+              <option value="1/2" ${code === "1/2" ? "selected" : ""}>1/2</option>
+              <option value="A" ${code === "A" ? "selected" : ""}>A</option>
+            </select>
+          </td>`;
+        }
+
+        const grossPay = Math.round(totalDays * rate);
+        const adv = advTotalsByWorker[wid] || 0;
+        const netPay = grossPay - adv;
+
+        grandDays += totalDays;
+        grandGross += grossPay;
+        grandAdv += adv;
+        grandNet += netPay;
+
+        bodyHtml += `<tr class="hover:bg-slate-50">
+          <td class="p-2 sticky-col-1 font-semibold">${w.sr || idx + 1}</td>
+          <td class="p-2 sticky-col-2 font-semibold text-slate-900 whitespace-nowrap">${w.name}</td>
+          <td class="p-2 text-right font-medium">₹${rate}</td>
+          ${cellsHtml}
+          <td class="p-2 text-right font-bold bg-slate-50">${totalDays}</td>
+          <td class="p-2 text-right font-bold text-emerald-800 bg-emerald-50/50">₹${grossPay.toLocaleString('en-IN')}</td>
+          <td class="p-2 text-right font-semibold text-amber-800 bg-amber-50/50">₹${adv.toLocaleString('en-IN')}</td>
+          <td class="p-2 text-right font-extrabold text-blue-950 bg-blue-50/60">₹${netPay.toLocaleString('en-IN')}</td>
+        </tr>`;
+      });
+
+      document.getElementById('musterTbody').innerHTML = bodyHtml;
+      document.getElementById('sumTotalDays').textContent = grandDays;
+      document.getElementById('sumGrossSalary').textContent = '₹' + grandGross.toLocaleString('en-IN');
+      document.getElementById('sumTotalAdvance').textContent = '₹' + grandAdv.toLocaleString('en-IN');
+      document.getElementById('sumNetPayable').textContent = '₹' + grandNet.toLocaleString('en-IN');
+    }
+
+    function updateDayCode(wid, dayKey, sel) {
+      const ym = document.getElementById('musterMonth').value;
+      const val = sel.value;
+      sel.className = 'att-cell ' + (CODE_CLASSES[val] || 'code-EMPTY');
+      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dayKey}`).remove();
+      else db.ref(`attendance_monthly/${ym}/${wid}/${dayKey}`).set(val);
+    }
+
+    async function markTodayPresentAll() {
+      const ym = document.getElementById('musterMonth').value;
+      const todayYm = todayStr.slice(0, 7);
+      if (ym !== todayYm) { alert("Please select current month (" + todayYm + ") first."); return; }
+      const dayKey = todayStr.slice(8, 10);
+      if (!confirm(`Mark all ${Object.keys(workersCache).length} workers 'P' for ${todayStr}?`)) return;
+      const updates = {};
+      Object.keys(workersCache).forEach(wid => { updates[`${wid}/${dayKey}`] = "P"; });
+      await db.ref(`attendance_monthly/${ym}`).update(updates);
+    }
+
+    // =========================================================================
+    // 5. ADVANCE / उचल MANAGEMENT
+    // =========================================================================
+    function populateAdvanceDropdown() {
+      const sel = document.getElementById('advWorkerId');
+      const sorted = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
+      sel.innerHTML = sorted.map(([id, w]) => `<option value="${id}">${w.sr}. ${w.name}</option>`).join('');
+    }
+
+    document.getElementById('advanceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const date = document.getElementById('advDate').value;
+      const ym = date.slice(0, 7);
+      const wid = document.getElementById('advWorkerId').value;
+      const wName = workersCache[wid]?.name || '';
+      const amount = Number(document.getElementById('advAmount').value) || 0;
+      const note = document.getElementById('advNote').value.trim();
+
+      await db.ref('advances/' + ym).push({ date, workerId: wid, workerName: wName, amount, note });
+      document.getElementById('advAmount').value = '';
+      document.getElementById('advNote').value = '';
+      alert(`✓ ₹${amount} advance saved for ${wName}`);
+    });
+
+    function renderAdvancesTable() {
+      const ym = document.getElementById('musterMonth').value;
+      const tbody = document.getElementById('advancesTbody');
+      tbody.innerHTML = '';
+      const list = Object.entries(monthAdvCache).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.date.localeCompare(a.date));
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">No advances recorded in this month.</td></tr>';
+        return;
+      }
+      list.forEach(a => {
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5">${a.date}</td>
+          <td class="p-2.5 font-semibold">${a.workerName}</td>
+          <td class="p-2.5 text-xs text-slate-600">${a.note || '-'}</td>
+          <td class="p-2.5 text-right font-bold text-amber-800">₹${Number(a.amount).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 no-print"><button onclick="if(confirm('Delete advance?')) db.ref('advances/${ym}/${a.id}').remove()" class="text-red-600 text-xs font-semibold">Delete</button></td>
+        </tr>`;
+      });
+    }
+
+    // =========================================================================
+    // 6. WORKER MASTER & KYC
+    // =========================================================================
+    document.getElementById('wRole').addEventListener('change', (e) => {
+      const r = e.target.value;
+      document.getElementById('wRate').value = r.includes('700') ? 700 : (r.includes('800') ? 800 : 600);
+    });
+
+    document.getElementById('workerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('wId').value;
+      const data = {
+        name: document.getElementById('wName').value.trim(),
+        role: document.getElementById('wRole').value,
+        rate: Number(document.getElementById('wRate').value) || 600,
+        uan: document.getElementById('wUan').value.trim(),
+        pan: document.getElementById('wPan').value.trim().toUpperCase(),
+        aadhaar: document.getElementById('wAadhaar').value.trim(),
+        account: document.getElementById('wAccount').value.trim(),
+        ifsc: document.getElementById('wIfsc').value.trim().toUpperCase()
+      };
+      if (id) await db.ref('workers/' + id).update(data);
+      else { data.sr = Object.keys(workersCache).length + 1; await db.ref('workers').push(data); }
+      document.getElementById('workerForm').reset();
+      document.getElementById('wId').value = '';
+      document.getElementById('wRate').value = 600;
+    });
+
+    function renderWorkers() {
+      const q = (document.getElementById('workerSearch').value || '').toLowerCase();
+      const tbody = document.getElementById('workersTbody');
+      tbody.innerHTML = '';
+      const entries = Object.entries(workersCache)
+        .sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999))
+        .filter(([_, w]) => (w.name || '').toLowerCase().includes(q) || (w.uan || '').toLowerCase().includes(q) || (w.pan || '').toLowerCase().includes(q));
+
+      document.getElementById('workerCount').textContent = entries.length;
+      entries.forEach(([id, w], idx) => {
+        const isComplete = w.uan && w.pan && w.aadhaar && w.account && w.ifsc;
+        const badge = isComplete
+          ? '<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Complete</span>'
+          : '<span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Pending</span>';
+
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold">${w.sr || idx + 1}</td>
+          <td class="p-2.5 font-semibold text-slate-900">${w.name}</td>
+          <td class="p-2.5 font-bold">₹${w.rate || 600}</td>
+          <td class="p-2.5 font-mono text-xs">${w.uan || '-'}</td>
+          <td class="p-2.5 font-mono text-xs">${w.pan || '<span class="text-red-500">Missing</span>'}</td>
+          <td class="p-2.5 font-mono text-xs">${w.aadhaar || '<span class="text-red-500">Missing</span>'}</td>
+          <td class="p-2.5 font-mono text-xs">${w.account || '<span class="text-red-500">Missing</span>'}</td>
+          <td class="p-2.5 font-mono text-xs">${w.ifsc || '-'}</td>
+          <td class="p-2.5">${badge}</td>
+          <td class="p-2.5 no-print space-x-2 whitespace-nowrap">
+            <button onclick="editWorker('${id}')" class="text-blue-700 hover:underline text-xs font-semibold">Edit</button>
+            <button onclick="if(confirm('Remove?')) db.ref('workers/${id}').remove()" class="text-red-600 hover:underline text-xs font-semibold">Del</button>
+          </td>
+        </tr>`;
+      });
+    }
+
+    function editWorker(id) {
+      const w = workersCache[id];
+      if (!w) return;
+      document.getElementById('wId').value = id;
+      document.getElementById('wName').value = w.name || '';
+      document.getElementById('wRole').value = w.role || 'Helper';
+      document.getElementById('wRate').value = w.rate || 600;
+      document.getElementById('wUan').value = w.uan || '';
+      document.getElementById('wPan').value = w.pan || '';
+      document.getElementById('wAadhaar').value = w.aadhaar || '';
+      document.getElementById('wAccount').value = w.account || '';
+      document.getElementById('wIfsc').value = w.ifsc || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. AUTO-COMPRESSED HARDWARE BILLS
+    // =========================================================================
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (e) => {
+          const img = new Image();
+          img.src = e.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = img.width > 850 ? (850 / img.width) : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.6));
           };
-          needsPatch = true;
+          img.onerror = reject;
+        };
+        reader.onerror = reject;
+      });
+    }
+
+    document.getElementById('billForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveBillBtn');
+      const status = document.getElementById('photoStatus');
+      const files = document.getElementById('billPhotos').files;
+      btn.disabled = true; btn.textContent = 'Saving...';
+
+      try {
+        const compressedPhotos = [];
+        for (let i = 0; i < files.length; i++) {
+          status.textContent = `Compressing photo ${i + 1} of ${files.length}...`;
+          compressedPhotos.push(await compressImage(files[i]));
+        }
+        await db.ref('bills').push({
+          date: document.getElementById('billDate').value,
+          site: document.getElementById('billSite').value.trim(),
+          vendor: document.getElementById('billVendor').value.trim(),
+          item: document.getElementById('billItem').value.trim(),
+          qty: document.getElementById('billQty').value.trim(),
+          payment: document.getElementById('billPayment').value,
+          amount: Number(document.getElementById('billAmount').value) || 0,
+          photos: compressedPhotos,
+          createdAt: Date.now()
         });
-      });
-    } else {
-      Object.keys(aData).forEach(k => {
-        const rec = aData[k];
-        if (rec && LEGACY_NAME_MAP[rec.name]) {
-          const newName = LEGACY_NAME_MAP[rec.name];
-          const w = workers.find(x => x.name === newName) || {};
-          bulkPatch[k] = {
-            ...rec,
-            name: newName,
-            pan: rec.pan || w.pan || "",
-            uan: rec.uan || w.uan || "",
-            aadhaar: rec.aadhaar || w.aadhaar || ""
-          };
-          needsPatch = true;
-        }
-      });
-    }
-
-    if (needsPatch) {
-      await fetch(`${DB_URL}/attendance.json`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(bulkPatch) });
-    }
-
-    await loadAllAttendanceSilent();
-    initQuickSearch();
-  } catch (e) { console.log("Cloud sync note:", e); }
-}
-
-async function loadAllAttendanceSilent() {
-  try {
-    const res = await fetch(`${DB_URL}/attendance.json?t=${Date.now()}`);
-    const obj = await res.json();
-    cloudAttList = obj ? Object.keys(obj).map(k => ({ _key: k, ...obj[k] })) : [];
-    cloudAttList.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.name || "").localeCompare(b.name || ""));
-  } catch (e) {}
-}
-
-function initUI() {
-  const bankOpts = BANKS.map(b => `<option value="${b}">${b || '-- Select Bank --'}</option>`).join('');
-  document.getElementById('a_worker').innerHTML = workers.map((w, i) => {
-    const modeTag = w.payType === "Monthly" ? `₹${w.wage}/Month` : `₹${w.wage}/Day`;
-    return `<option value="${i}">${i+1}. ${w.name} (${w.desig} • ${modeTag})</option>`;
-  }).join('');
-  document.getElementById('a_bank').innerHTML = bankOpts;
-  document.getElementById('e_bank').innerHTML = bankOpts;
-  document.getElementById('qs_bank').innerHTML = bankOpts;
-  document.getElementById('e_ifsc_list').innerHTML = "";
-
-  const filterSel = document.getElementById('ea_nameFilter');
-  const prevSel = filterSel.value;
-  filterSel.innerHTML = `<option value="">-- Sarva Kamgar Dakhva --</option>` + workers.map(w => `<option value="${w.name}">${w.name}</option>`).join('');
-  filterSel.value = prevSel;
-
-  fillWorkerBank();
-  renderMasterTable();
-  filterSearchChips();
-}
-
-// ==================== MULTI-ITEM & MULTIPLE BILL PHOTOS ====================
-function addMatItemRow() {
-  matItems.push({ item: "", qty: 1, unit: "Nos", rate: 0 });
-  renderMatItemRows();
-}
-
-function removeMatItemRow(idx) {
-  if (matItems.length === 1) {
-    matItems[0] = { item: "", qty: 1, unit: "Nos", rate: 0 };
-  } else {
-    matItems.splice(idx, 1);
-  }
-  renderMatItemRows();
-}
-
-function renderMatItemRows() {
-  const container = document.getElementById('matItemsContainer');
-  container.innerHTML = matItems.map((it, idx) => {
-    const lineTot = Math.round((Number(it.qty) || 0) * (Number(it.rate) || 0));
-    return `
-      <div class="mat-item-row">
-        <div>
-          <label style="margin-top:0; font-size:11px;">Vastu Naav #${idx + 1}</label>
-          <input list="hw_items_list" value="${it.item}" placeholder="Sutali / Hathoda / Cement..." oninput="matItems[${idx}].item=this.value">
-        </div>
-        <div>
-          <label style="margin-top:0; font-size:11px;">Qty</label>
-          <input type="number" step="any" value="${it.qty}" oninput="matItems[${idx}].qty=parseFloat(this.value)||0; updateMatTotals();">
-        </div>
-        <div>
-          <label style="margin-top:0; font-size:11px;">Unit</label>
-          <select onchange="matItems[${idx}].unit=this.value">
-            ${["Nos","Kg","Bags","Brass","Meters","Box","Set","Liters"].map(u => `<option value="${u}" ${it.unit===u?'selected':''}>${u}</option>`).join('')}
-          </select>
-        </div>
-        <div>
-          <label style="margin-top:0; font-size:11px;">Rate (₹)</label>
-          <input type="number" step="any" value="${it.rate}" oninput="matItems[${idx}].rate=parseFloat(this.value)||0; updateMatTotals();">
-        </div>
-        <div>
-          <label style="margin-top:0; font-size:11px;">Total (₹)</label>
-          <input type="number" id="mat_line_tot_${idx}" value="${lineTot}" readonly style="background:#f1f5f9; font-weight:bold;">
-        </div>
-        <div>
-          <button type="button" class="btn-del" style="padding:9px 10px;" onclick="removeMatItemRow(${idx})">✖</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-  updateMatTotals();
-}
-
-function updateMatTotals() {
-  let grandTotal = 0;
-  let totalQty = 0;
-  matItems.forEach((it, idx) => {
-    const q = Number(it.qty) || 0;
-    const r = Number(it.rate) || 0;
-    const lineTot = Math.round(q * r);
-    totalQty += q;
-    grandTotal += lineTot;
-    const el = document.getElementById(`mat_line_tot_${idx}`);
-    if (el) el.value = lineTot;
-  });
-  document.getElementById('matGrandTotalBox').innerText = `Ekun Vastu: ${matItems.length} | Total Quantity: ${totalQty} | Ekun Bill Rakkam: ₹${grandTotal}`;
-}
-
-function compressMultipleBillImages(input) {
-  const files = Array.from(input.files || []);
-  if (files.length === 0) return;
-
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const maxW = 550;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressed = canvas.toDataURL('image/jpeg', 0.55);
-        currentBillPhotos.push(compressed);
-        renderMultiBillPreviews();
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-  input.value = "";
-}
-
-function removeBillPhotoPreview(idx) {
-  currentBillPhotos.splice(idx, 1);
-  renderMultiBillPreviews();
-}
-
-function renderMultiBillPreviews() {
-  const box = document.getElementById('billMultiPreviewBox');
-  box.innerHTML = currentBillPhotos.map((src, idx) => `
-    <div class="multi-preview-item">
-      <img src="${src}" alt="Bill ${idx + 1}">
-      <button type="button" onclick="removeBillPhotoPreview(${idx})">✖</button>
-    </div>
-  `).join('');
-}
-
-async function saveMaterial() {
-  const validItems = matItems.filter(it => it.item.trim() !== "");
-  if (validItems.length === 0) {
-    alert("Kamit kami ek vastu (Material Name) taka!");
-    return;
-  }
-
-  const date = document.getElementById('m_date').value;
-  const site = document.getElementById('m_site').value;
-  const billNo = document.getElementById('m_billNo').value.trim();
-  const supplier = document.getElementById('m_supplier').value.trim();
-  const status = document.getElementById('m_status').value;
-  const remark = document.getElementById('m_remark').value.trim();
-  const billGroupId = "bill_" + Date.now();
-
-  showToast(`⏳ ${validItems.length} Vastu ani ${currentBillPhotos.length} Bill Photos save hot aahet...`);
-
-  const batchObj = {};
-  validItems.forEach((it, idx) => {
-    const q = Number(it.qty) || 0;
-    const r = Number(it.rate) || 0;
-    const tot = Math.round(q * r);
-    batchObj[`${billGroupId}_${idx}`] = {
-      billGroupId,
-      billNo: billNo || "-",
-      date,
-      site,
-      supplier: supplier || "-",
-      item: it.item.trim(),
-      qtyNum: q,
-      unit: it.unit,
-      qty: `${q} ${it.unit}`,
-      rate: r,
-      total: tot,
-      status,
-      remark,
-      billImgs: idx === 0 ? [...currentBillPhotos] : [],
-      billImg: idx === 0 && currentBillPhotos.length > 0 ? currentBillPhotos[0] : ""
-    };
-  });
-
-  try {
-    const res = await fetch(`${DB_URL}/material.json`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(batchObj) });
-    if (!res.ok) throw new Error("Upload failed");
-
-    matItems = [{ item: "", qty: 1, unit: "Nos", rate: 0 }];
-    renderMatItemRows();
-    document.getElementById('m_billNo').value = "";
-    document.getElementById('m_remark').value = "";
-    const photoCount = currentBillPhotos.length;
-    currentBillPhotos = [];
-    renderMultiBillPreviews();
-    showToast(`✅ ${validItems.length} Vastuncha Bill + ${photoCount} Photos Live Save jhale!`);
-  } catch (e) {
-    alert("Bill save hotana adchan aali. Photos thode kami karun punha prayatna kara.");
-  }
-}
-
-// ==================== QUICK SEARCH LOGIC ====================
-function initQuickSearch() {
-  filterSearchChips();
-  if (selectedQsIdx >= 0 && workers[selectedQsIdx]) {
-    selectQuickWorker(selectedQsIdx);
-  }
-}
-
-function filterSearchChips() {
-  const q = (document.getElementById('qs_input').value || "").toLowerCase().trim();
-  const chipsEl = document.getElementById('qs_chips');
-  const matches = workers.map((w, idx) => ({ w, idx })).filter(item => !q || item.w.name.toLowerCase().includes(q));
-
-  chipsEl.innerHTML = matches.map(({ w, idx }) => `
-    <div class="chip ${idx === selectedQsIdx ? 'active' : ''}" onclick="selectQuickWorker(${idx})">
-      ${idx + 1}. ${w.name} (${w.payType === 'Monthly' ? '₹'+w.wage+'/M' : '₹'+w.wage})
-    </div>
-  `).join('');
-
-  if (q && matches.length === 1 && selectedQsIdx !== matches[0].idx) {
-    selectQuickWorker(matches[0].idx);
-  }
-}
-
-function onQsPayTypeChange() {
-  const pt = document.getElementById('qs_payType').value;
-  document.getElementById('qs_wageLbl').innerText = pt === "Monthly" ? "Monthly Fix Salary (₹)" : "Daily Roz Rate (₹)";
-}
-
-async function selectQuickWorker(idx) {
-  selectedQsIdx = idx;
-  filterSearchChips();
-  const w = workers[idx];
-  if (!w) return;
-
-  document.getElementById('qs_panel').style.display = 'block';
-  document.getElementById('qs_name').value = w.name || "";
-  document.getElementById('qs_desig').value = w.desig || "L";
-  document.getElementById('qs_payType').value = w.payType || "Daily";
-  onQsPayTypeChange();
-  document.getElementById('qs_wage').value = w.wage || 600;
-  document.getElementById('qs_aadhaar').value = w.aadhaar || "";
-  document.getElementById('qs_pan').value = w.pan || "";
-  document.getElementById('qs_uan').value = w.uan || "";
-  document.getElementById('qs_bank').value = w.bank || "";
-  document.getElementById('qs_acc').value = w.acc || "";
-  document.getElementById('qs_ifsc_list').innerHTML = getIfscDatalistHtml(w.bank || "");
-  document.getElementById('qs_ifsc').value = w.ifsc || "";
-
-  await loadAllAttendanceSilent();
-  refreshQuickWorkerStats();
-  loadWorkerDateRecord();
-}
-
-function refreshQuickWorkerStats() {
-  const w = workers[selectedQsIdx];
-  if (!w) return;
-  const myRecords = cloudAttList.filter(r => r.name === w.name);
-  const totHajeri = myRecords.reduce((s, r) => s + Number(r.mult || 0), 0);
-  const totEarned = Math.round(myRecords.reduce((s, r) => s + Number(r.earned || 0), 0));
-  const totHafta = myRecords.reduce((s, r) => s + Number(r.hafta || 0), 0);
-  const netPay = totEarned - totHafta;
-
-  document.getElementById('qs_summary').innerHTML = `
-    <div><span>Ekun Hajeri</span><strong>${totHajeri} Days</strong></div>
-    <div><span>Total Pagar</span><strong>₹${totEarned}</strong></div>
-    <div><span>Advance / Hafta</span><strong>₹${totHafta}</strong></div>
-    <div><span>Net Baki</span><strong>₹${netPay}</strong></div>
-  `;
-
-  const tbody = document.querySelector('#qs_historyTable tbody');
-  if (myRecords.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b;">Ajun hajeri nond nahi.</td></tr>`;
-  } else {
-    tbody.innerHTML = myRecords.map(r => `
-      <tr>
-        <td>${r.date}</td>
-        <td>
-          <select style="min-width:85px" onchange="patchAttMult('${r._key}',this.value).then(refreshQuickWorkerStats)">
-            <option value="1" ${r.mult==1?'selected':''}>1.0x</option>
-            <option value="1.5" ${r.mult==1.5?'selected':''}>1.5x</option>
-            <option value="2" ${r.mult==2?'selected':''}>2.0x</option>
-            <option value="0.5" ${r.mult==0.5?'selected':''}>0.5x</option>
-            <option value="0" ${r.mult==0?'selected':''}>0x</option>
-          </select>
-        </td>
-        <td>₹${r.baseWage}${r.payType==='Monthly'?'/M':''}</td>
-        <td><input type="number" value="${r.hafta||0}" style="min-width:60px" onchange="patchAttNum('${r._key}','hafta',this.value).then(refreshQuickWorkerStats)"></td>
-        <td><b>₹${r.net||0}</b></td>
-        <td><button class="btn-del" onclick="deleteAtt('${r._key}').then(refreshQuickWorkerStats)">✖</button></td>
-      </tr>
-    `).join('');
-  }
-}
-
-function loadWorkerDateRecord() {
-  const w = workers[selectedQsIdx];
-  const d = document.getElementById('qs_date').value;
-  if (!w || !d) return;
-  const existing = cloudAttList.find(r => r.name === w.name && r.date === d);
-  const noteEl = document.getElementById('qs_dateNote');
-  const dim = getDaysInMonth(d.slice(0, 7));
-  const modeInfo = w.payType === "Monthly" ? ` (Monthly ₹${w.wage} ÷ ${dim} days)` : "";
-  if (existing) {
-    document.getElementById('qs_outTime').value = String(existing.mult);
-    document.getElementById('qs_hafta').value = existing.hafta || 0;
-    noteEl.innerText = `ℹ️ ${d} chi hajeri save aahe (${existing.mult}x)${modeInfo}.`;
-  } else {
-    document.getElementById('qs_outTime').value = "1";
-    document.getElementById('qs_hafta').value = 0;
-    noteEl.innerText = `➕ ${d} chi navin hajeri nond hoil${modeInfo}.`;
-  }
-}
-
-async function saveQuickAttendance() {
-  const w = workers[selectedQsIdx];
-  const d = document.getElementById('qs_date').value;
-  if (!w || !d) return;
-
-  const multStr = document.getElementById('qs_outTime').value;
-  const mult = parseFloat(multStr) || 0;
-  const hafta = parseFloat(document.getElementById('qs_hafta').value) || 0;
-  const earned = calcLineEarned(w.payType, w.wage, mult, d);
-  const net = earned - hafta;
-
-  const existing = cloudAttList.find(r => r.name === w.name && r.date === d);
-  showToast("⏳ Save hot aahe...");
-
-  if (existing) {
-    await fetch(`${DB_URL}/attendance/${existing._key}.json`, {
-      method: 'PATCH', headers: JSON_HEADERS,
-      body: JSON.stringify({ outTime: OUT_TIME_LABELS[multStr], mult, payType: w.payType || "Daily", baseWage: Number(w.wage), earned, hafta, net })
-    });
-  } else {
-    await fetch(`${DB_URL}/attendance.json`, {
-      method: 'POST', headers: JSON_HEADERS,
-      body: JSON.stringify({
-        date: d, name: w.name, desig: w.desig, payType: w.payType || "Daily",
-        outTime: OUT_TIME_LABELS[multStr], mult, baseWage: Number(w.wage), earned, hafta, net,
-        aadhaar: w.aadhaar || "", pan: w.pan || "", uan: w.uan || "",
-        bank: w.bank || "", acc: w.acc || "", ifsc: w.ifsc || ""
-      })
-    });
-  }
-
-  await loadAllAttendanceSilent();
-  refreshQuickWorkerStats();
-  loadWorkerDateRecord();
-  showToast(`✅ ${w.name} (${d}) chi Hajeri & Advance Update jhale!`);
-}
-
-async function saveQuickProfile() {
-  if (selectedQsIdx < 0 || !workers[selectedQsIdx]) return;
-  const oldName = workers[selectedQsIdx].name;
-  const selBank = document.getElementById('qs_bank').value;
-  const typedIfsc = document.getElementById('qs_ifsc').value.trim().toUpperCase();
-  registerCustomIfsc(selBank, typedIfsc);
-
-  const updated = {
-    ...workers[selectedQsIdx],
-    name: document.getElementById('qs_name').value.trim() || oldName,
-    desig: document.getElementById('qs_desig').value,
-    payType: document.getElementById('qs_payType').value,
-    wage: Number(document.getElementById('qs_wage').value) || 600,
-    aadhaar: document.getElementById('qs_aadhaar').value.trim(),
-    pan: document.getElementById('qs_pan').value.trim().toUpperCase(),
-    uan: document.getElementById('qs_uan').value.trim(),
-    bank: selBank,
-    acc: document.getElementById('qs_acc').value.trim(),
-    ifsc: typedIfsc,
-    bankManuallySet: Boolean(selBank || typedIfsc)
-  };
-
-  workers[selectedQsIdx] = updated;
-  showToast("⏳ Salary Mode, Bank, KYC ani sarva hajeri records update hot aahet...");
-  await fetch(`${DB_URL}/workers.json`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(workers) });
-
-  const patchAll = {};
-  cloudAttList.forEach(rec => {
-    if (rec.name === oldName || rec.name === updated.name) {
-      const earned = calcLineEarned(updated.payType, updated.wage, rec.mult, rec.date);
-      const net = earned - (Number(rec.hafta) || 0);
-      patchAll[rec._key] = {
-        ...rec,
-        name: updated.name, desig: updated.desig, payType: updated.payType,
-        baseWage: Number(updated.wage), earned, net,
-        aadhaar: updated.aadhaar, pan: updated.pan, uan: updated.uan,
-        bank: updated.bank, acc: updated.acc, ifsc: updated.ifsc
-      };
-    }
-  });
-  if (Object.keys(patchAll).length > 0) {
-    await fetch(`${DB_URL}/attendance.json`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(patchAll) });
-  }
-
-  originalWorkerNames = workers.map(w => w.name);
-  initUI();
-  await loadAllAttendanceSilent();
-  refreshQuickWorkerStats();
-  showToast(`✅ ${updated.name} che Profile & Sarva Hajeri Auto-Update jhale!`);
-}
-
-function fillWorkerBank() {
-  const w = workers[document.getElementById('a_worker').value];
-  if (!w) return;
-  const isM = w.payType === "Monthly";
-  document.getElementById('a_desig').value = `${w.desig} (${isM ? 'Monthly Fix' : 'Daily Roz'})`;
-  document.getElementById('a_wageLbl').innerText = isM ? "Monthly Fix Salary (₹)" : "Daily Roz Rate (₹)";
-  document.getElementById('a_wage').value = Number(w.wage) || 600;
-  document.getElementById('a_aadhaar').value = w.aadhaar || "";
-  document.getElementById('a_pan').value = w.pan || "";
-  document.getElementById('a_uan').value = w.uan || "";
-  document.getElementById('a_bank').value = w.bank || "";
-  document.getElementById('a_acc').value = w.acc || "";
-  document.getElementById('a_ifsc_list').innerHTML = getIfscDatalistHtml(w.bank || "");
-  document.getElementById('a_ifsc').value = w.ifsc || "";
-  updateWagePreview();
-}
-
-function setDefaultWageByDesig() {
-  const d = document.getElementById('e_desig').value;
-  const pt = document.getElementById('e_payType').value;
-  document.getElementById('e_wageLbl').innerText = pt === "Monthly" ? "Monthly Fix Salary (₹) *" : "Daily Roz Rate (₹) *";
-  if (pt === "Monthly") {
-    document.getElementById('e_wage').value = 18000;
-  } else {
-    document.getElementById('e_wage').value = (d === 'F') ? 700 : 600;
-  }
-}
-
-async function enrollNewWorker() {
-  const name = document.getElementById('e_name').value.trim();
-  if (!name) { alert("Kamgarache naav taka!"); return; }
-
-  const selBank = document.getElementById('e_bank').value;
-  const typedIfsc = document.getElementById('e_ifsc').value.trim().toUpperCase();
-  registerCustomIfsc(selBank, typedIfsc);
-
-  const newW = {
-    name: name,
-    desig: document.getElementById('e_desig').value,
-    payType: document.getElementById('e_payType').value,
-    wage: Number(document.getElementById('e_wage').value) || 600,
-    mobile: document.getElementById('e_mobile').value.trim(),
-    aadhaar: document.getElementById('e_aadhaar').value.trim(),
-    pan: document.getElementById('e_pan').value.trim().toUpperCase(),
-    uan: document.getElementById('e_uan').value.trim(),
-    bank: selBank,
-    acc: document.getElementById('e_acc').value.trim(),
-    ifsc: typedIfsc,
-    bankManuallySet: Boolean(selBank || typedIfsc)
-  };
-
-  workers.push(newW);
-  originalWorkerNames = workers.map(w => w.name);
-  showToast("⏳ Navin kamgar cloud var save hot aahe...");
-  await fetch(`${DB_URL}/workers.json`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(workers) });
-
-  ['e_name','e_mobile','e_aadhaar','e_pan','e_uan','e_acc','e_ifsc'].forEach(id => document.getElementById(id).value = "");
-  document.getElementById('e_bank').value = "";
-  document.getElementById('e_ifsc_list').innerHTML = "";
-  initUI();
-  document.getElementById('a_worker').value = workers.length - 1;
-  fillWorkerBank();
-  showToast(`🎉 ${name} (${newW.payType}) chi Enrollment purna jhali!`);
-}
-
-function updateWagePreview() {
-  const w = workers[document.getElementById('a_worker').value] || { payType: "Daily" };
-  const dateStr = document.getElementById('a_date').value;
-  const mult = parseFloat(document.getElementById('a_outTime').value) || 0;
-  const baseWage = parseFloat(document.getElementById('a_wage').value) || 0;
-  const hafta = parseFloat(document.getElementById('a_hafta').value) || 0;
-  const earned = calcLineEarned(w.payType, baseWage, mult, dateStr);
-  const net = earned - hafta;
-  document.getElementById('wagePreviewBox').innerText = `Hajeri: ${mult}x | Aajcha Pagar: ₹${earned} | Net Payable: ₹${net}`;
-}
-
-async function saveAttendance() {
-  const w = workers[document.getElementById('a_worker').value];
-  const dateStr = document.getElementById('a_date').value;
-  const multVal = document.getElementById('a_outTime').value;
-  const mult = parseFloat(multVal) || 0;
-  const baseWage = parseFloat(document.getElementById('a_wage').value) || 0;
-  const hafta = parseFloat(document.getElementById('a_hafta').value) || 0;
-  const earned = calcLineEarned(w.payType, baseWage, mult, dateStr);
-  const net = earned - hafta;
-  const selBank = document.getElementById('a_bank').value;
-  const typedIfsc = document.getElementById('a_ifsc').value.trim().toUpperCase();
-  registerCustomIfsc(selBank, typedIfsc);
-
-  const entry = {
-    date: dateStr,
-    name: w.name,
-    desig: w.desig,
-    payType: w.payType || "Daily",
-    outTime: OUT_TIME_LABELS[multVal],
-    mult, baseWage, earned, hafta, net,
-    aadhaar: document.getElementById('a_aadhaar').value,
-    pan: document.getElementById('a_pan').value,
-    uan: document.getElementById('a_uan').value,
-    bank: selBank,
-    acc: document.getElementById('a_acc').value,
-    ifsc: typedIfsc
-  };
-
-  showToast("⏳ Cloud var save hot aahe...");
-  await fetch(`${DB_URL}/attendance.json`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(entry) });
-  document.getElementById('a_hafta').value = 0;
-  updateWagePreview();
-  await loadAllAttendanceSilent();
-  showToast(`✅ ${w.name} (${mult}x = ₹${net}) Live Save jhale!`);
-}
-
-async function markAllBulk() {
-  const date = document.getElementById('a_date').value;
-  const multVal = document.getElementById('a_outTime').value;
-  const mult = parseFloat(multVal) || 0;
-
-  showToast(`⏳ Sarva ${workers.length} kamgar save hot aahet...`);
-  const bulkObj = {};
-  const ts = Date.now();
-  workers.forEach((w, i) => {
-    const earned = calcLineEarned(w.payType, w.wage, mult, date);
-    bulkObj[`bulk_${ts}_${i}`] = {
-      date, name: w.name, desig: w.desig, payType: w.payType || "Daily",
-      outTime: OUT_TIME_LABELS[multVal],
-      mult, baseWage: Number(w.wage), earned, hafta: 0, net: earned,
-      aadhaar: w.aadhaar || "", pan: w.pan || "", uan: w.uan || "",
-      bank: w.bank || "", acc: w.acc || "", ifsc: w.ifsc || ""
-    };
-  });
-  await fetch(`${DB_URL}/attendance.json`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(bulkObj) });
-  await loadAllAttendanceSilent();
-  showToast(`⚡ Sarva ${workers.length} kamgaranchi ${mult}x hajeri Live Save jhali!`);
-}
-
-async function loadAttendanceEditor() {
-  const statusEl = document.getElementById('editAttStatus');
-  statusEl.innerText = "⏳ Cloud madhun hajeri load hot aahe...";
-  await loadAllAttendanceSilent();
-  renderAttendanceEditor();
-}
-
-function renderAttendanceEditor() {
-  const dF = document.getElementById('ea_dateFilter').value;
-  const nF = document.getElementById('ea_nameFilter').value;
-  const filtered = cloudAttList.filter(r => (!dF || r.date === dF) && (!nF || r.name === nF));
-
-  document.getElementById('editAttStatus').innerText = `✅ Ekun ${filtered.length} hajeri nondi sapadlya (Konatyahi rakanat click karun edit kara)`;
-
-  const tbody = document.querySelector('#editAttTable tbody');
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:14px; color:#64748b;">Ya tarikh/kamgarasathi hajeri nond nahi. 'Sarva Nondi Dakhva' dabba.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = filtered.slice(0, 200).map(r => `
-    <tr>
-      <td><input type="date" value="${r.date||''}" onchange="patchAtt('${r._key}','date',this.value)"></td>
-      <td>
-        <select onchange="patchAttWorkerName('${r._key}',this.value)">
-          ${workers.map(w => `<option value="${w.name}" ${w.name===r.name?'selected':''}>${w.name}</option>`).join('')}
-          ${!workers.some(w => w.name===r.name) ? `<option value="${r.name}" selected>${r.name}</option>` : ''}
-        </select>
-      </td>
-      <td>
-        <select style="min-width:55px" onchange="patchAttDesig('${r._key}',this.value)">
-          <option value="F" ${r.desig==='F'?'selected':''}>F</option>
-          <option value="L" ${r.desig==='L'?'selected':''}>L</option>
-          <option value="SUP" ${r.desig==='SUP'?'selected':''}>SUP</option>
-        </select>
-      </td>
-      <td>
-        <select onchange="patchAttMult('${r._key}',this.value)">
-          <option value="1" ${r.mult==1?'selected':''}>6 PM (1x)</option>
-          <option value="1.5" ${r.mult==1.5?'selected':''}>8 PM (1.5x)</option>
-          <option value="2" ${r.mult==2?'selected':''}>9 PM+ (2x)</option>
-          <option value="0.5" ${r.mult==0.5?'selected':''}>Half (0.5x)</option>
-          <option value="0" ${r.mult==0?'selected':''}>Absent (0x)</option>
-        </select>
-      </td>
-      <td><input type="number" value="${r.baseWage||0}" style="min-width:65px" onchange="patchAttNum('${r._key}','baseWage',this.value)"></td>
-      <td><input type="number" value="${r.hafta||0}" style="min-width:65px" onchange="patchAttNum('${r._key}','hafta',this.value)"></td>
-      <td><b>₹${r.net||0}</b></td>
-      <td><button class="btn-del" onclick="deleteAtt('${r._key}')">🗑️ Del</button></td>
-    </tr>
-  `).join('');
-}
-
-async function patchAtt(key, field, val) {
-  const item = cloudAttList.find(x => x._key === key);
-  if (item) item[field] = val;
-  await fetch(`${DB_URL}/attendance/${key}.json`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ [field]: val }) });
-  showToast("✅ Tarikh update jhali!");
-}
-
-async function patchAttWorkerName(key, newName) {
-  const item = cloudAttList.find(x => x._key === key);
-  const w = workers.find(x => x.name === newName);
-  if (!item || !w) return;
-  item.name = w.name; item.desig = w.desig; item.payType = w.payType || "Daily";
-  item.baseWage = Number(w.wage);
-  item.earned = calcLineEarned(item.payType, item.baseWage, item.mult, item.date);
-  item.net = item.earned - (item.hafta || 0);
-  await fetch(`${DB_URL}/attendance/${key}.json`, {
-    method: 'PATCH', headers: JSON_HEADERS,
-    body: JSON.stringify({
-      name: w.name, desig: w.desig, payType: item.payType, baseWage: item.baseWage,
-      earned: item.earned, net: item.net,
-      aadhaar: w.aadhaar || "", pan: w.pan || "", uan: w.uan || "",
-      bank: w.bank || "", acc: w.acc || "", ifsc: w.ifsc || ""
-    })
-  });
-  renderAttendanceEditor();
-  showToast(`✅ ${w.name} update jhale!`);
-}
-
-async function patchAttDesig(key, newDesig) {
-  const item = cloudAttList.find(x => x._key === key);
-  if (!item) return;
-  item.desig = newDesig;
-  if (item.payType !== "Monthly") {
-    item.baseWage = (newDesig === 'F') ? 700 : 600;
-  }
-  item.earned = calcLineEarned(item.payType, item.baseWage, item.mult, item.date);
-  item.net = item.earned - (item.hafta || 0);
-  await fetch(`${DB_URL}/attendance/${key}.json`, {
-    method: 'PATCH', headers: JSON_HEADERS,
-    body: JSON.stringify({ desig: newDesig, baseWage: item.baseWage, earned: item.earned, net: item.net })
-  });
-  renderAttendanceEditor();
-  showToast("✅ Pad & Pagar update jhale!");
-}
-
-async function patchAttMult(key, multStr) {
-  const item = cloudAttList.find(x => x._key === key);
-  if (!item) return;
-  const mult = parseFloat(multStr) || 0;
-  const earned = calcLineEarned(item.payType, item.baseWage, mult, item.date);
-  const net = earned - (item.hafta || 0);
-  item.mult = mult; item.earned = earned; item.net = net; item.outTime = OUT_TIME_LABELS[multStr];
-  await fetch(`${DB_URL}/attendance/${key}.json`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ mult, outTime: item.outTime, earned, net }) });
-  renderAttendanceEditor();
-  showToast("✅ Hajeri & Pagar update jhale!");
-}
-
-async function patchAttNum(key, field, valStr) {
-  const item = cloudAttList.find(x => x._key === key);
-  if (!item) return;
-  item[field] = parseFloat(valStr) || 0;
-  item.earned = calcLineEarned(item.payType, item.baseWage, item.mult, item.date);
-  item.net = item.earned - (item.hafta || 0);
-  await fetch(`${DB_URL}/attendance/${key}.json`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ [field]: item[field], earned: item.earned, net: item.net }) });
-  renderAttendanceEditor();
-  showToast("✅ Hisob update jhala!");
-}
-
-async function deleteAtt(key) {
-  if (!confirm("Hi hajeri delete karaychi ka?")) return;
-  await fetch(`${DB_URL}/attendance/${key}.json`, { method: 'DELETE' });
-  cloudAttList = cloudAttList.filter(x => x._key !== key);
-  renderAttendanceEditor();
-  showToast("🗑️ Delete jhale!");
-}
-
-async function saveReport() {
-  const entry = {
-    date: document.getElementById('r_date').value,
-    site: document.getElementById('r_site').value,
-    work: document.getElementById('r_work').value,
-    petty: parseFloat(document.getElementById('r_petty').value) || 0,
-    req: document.getElementById('r_req').value,
-    note: document.getElementById('r_note').value
-  };
-  showToast("⏳ Report save hot aahe...");
-  await fetch(`${DB_URL}/report.json`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(entry) });
-  document.getElementById('r_work').value = "";
-  showToast("✅ Daily Report Client Viewer Var Live Save jhala!");
-}
-
-function onMasterBankChange(i, bankVal) {
-  workers[i].bank = bankVal;
-  workers[i].ifsc = "";
-  workers[i].bankManuallySet = Boolean(bankVal);
-  renderMasterTable();
-}
-
-function onMasterPayTypeChange(i, ptVal) {
-  workers[i].payType = ptVal;
-  if (ptVal === "Monthly" && workers[i].wage < 2000) {
-    workers[i].wage = 18000;
-  } else if (ptVal === "Daily" && workers[i].wage >= 2000) {
-    workers[i].wage = (workers[i].desig === 'F') ? 700 : 600;
-  }
-  renderMasterTable();
-}
-
-function renderMasterTable() {
-  const tbody = document.querySelector('#masterTable tbody');
-  tbody.innerHTML = workers.map((w, i) => `
-    <tr>
-      <td>${i+1}</td>
-      <td><input value="${w.name||''}" onchange="workers[${i}].name=this.value"></td>
-      <td>
-        <select style="min-width:65px" onchange="workers[${i}].desig=this.value; if(workers[${i}].payType!=='Monthly'){workers[${i}].wage=(this.value==='F'?700:600);} renderMasterTable();">
-          <option value="F" ${w.desig==='F'?'selected':''}>F</option>
-          <option value="L" ${w.desig==='L'?'selected':''}>L</option>
-          <option value="SUP" ${w.desig==='SUP'?'selected':''}>SUP</option>
-        </select>
-      </td>
-      <td>
-        <select style="min-width:90px" onchange="onMasterPayTypeChange(${i}, this.value)">
-          <option value="Daily" ${(w.payType||'Daily')==='Daily'?'selected':''}>Daily Roz</option>
-          <option value="Monthly" ${w.payType==='Monthly'?'selected':''}>Monthly</option>
-        </select>
-      </td>
-      <td><input type="number" value="${w.wage||600}" style="min-width:75px" onchange="workers[${i}].wage=Number(this.value)"></td>
-      <td><input value="${w.aadhaar||''}" placeholder="Aadhaar" onchange="workers[${i}].aadhaar=this.value"></td>
-      <td><input value="${w.pan||''}" placeholder="PAN" onchange="workers[${i}].pan=this.value.toUpperCase()"></td>
-      <td><input value="${w.uan||''}" placeholder="UAN" onchange="workers[${i}].uan=this.value"></td>
-      <td>
-        <select onchange="onMasterBankChange(${i}, this.value)">
-          ${BANKS.map(b => `<option value="${b}" ${w.bank===b?'selected':''}>${b || '-- Select Bank --'}</option>`).join('')}
-        </select>
-      </td>
-      <td><input value="${w.acc||''}" placeholder="Acc No" onchange="workers[${i}].acc=this.value"></td>
-      <td>
-        <input value="${w.ifsc||''}" list="mst_ifsc_${i}" style="text-transform:uppercase;" placeholder="${w.bank ? 'Select/Type IFSC' : 'Select Bank First'}" onchange="workers[${i}].ifsc=this.value.toUpperCase(); workers[${i}].bankManuallySet=true; registerCustomIfsc(workers[${i}].bank, workers[${i}].ifsc);">
-        <datalist id="mst_ifsc_${i}">${getIfscDatalistHtml(w.bank || "")}</datalist>
-      </td>
-      <td><button class="btn-del" onclick="removeWorker(${i})">✖</button></td>
-    </tr>
-  `).join('');
-}
-
-function removeWorker(idx) {
-  if (!confirm("Ha kamgar master list madhun kadhaycha ka?")) return;
-  workers.splice(idx, 1);
-  originalWorkerNames.splice(idx, 1);
-  renderMasterTable();
-}
-
-async function saveMasterList() {
-  showToast("⏳ Master Plan & Sarva Juni/Navin Hajeri update hot aahet...");
-  workers = workers.map(w => {
-    registerCustomIfsc(w.bank, w.ifsc);
-    return { ...w, payType: w.payType || "Daily", bankManuallySet: Boolean(w.bank || w.ifsc || w.acc) };
-  });
-  await fetch(`${DB_URL}/workers.json`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(workers) });
-  await fetch(`${DB_URL}/meta/workers_initialized.json`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(true) });
-
-  try {
-    const aRes = await fetch(`${DB_URL}/attendance.json?t=${Date.now()}`);
-    const aObj = await aRes.json();
-    if (aObj) {
-      const patchAll = {};
-      Object.keys(aObj).forEach(k => {
-        const rec = aObj[k];
-        const mappedName = LEGACY_NAME_MAP[rec.name] || rec.name;
-        let w = workers.find(x => x.name === mappedName);
-        if (!w) {
-          const oldIdx = originalWorkerNames.indexOf(rec.name);
-          if (oldIdx !== -1 && workers[oldIdx]) w = workers[oldIdx];
-        }
-        if (w) {
-          const earned = calcLineEarned(w.payType, w.wage, rec.mult, rec.date);
-          const net = earned - (Number(rec.hafta) || 0);
-          patchAll[k] = {
-            ...rec,
-            name: w.name,
-            desig: w.desig,
-            payType: w.payType || "Daily",
-            baseWage: Number(w.wage),
-            earned: earned,
-            net: net,
-            aadhaar: w.aadhaar || "",
-            pan: w.pan || "",
-            uan: w.uan || "",
-            bank: w.bank || "",
-            acc: w.acc || "",
-            ifsc: w.ifsc || ""
-          };
-        }
-      });
-      if (Object.keys(patchAll).length > 0) {
-        await fetch(`${DB_URL}/attendance.json`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(patchAll) });
+        document.getElementById('billForm').reset();
+        document.getElementById('billDate').value = todayStr;
+        status.textContent = '✓ Bill saved!';
+        setTimeout(() => status.textContent = '', 3000);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save Bill Live';
       }
+    });
+
+    db.ref('bills').limitToLast(25).on('value', (snap) => {
+      const tbody = document.getElementById('billsTbody');
+      tbody.innerHTML = '';
+      let total = 0;
+      const items = [];
+      snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+      items.reverse();
+
+      items.forEach(b => {
+        total += Number(b.amount || 0);
+        const photosHtml = (b.photos || []).map(src =>
+          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1" />`
+        ).join('') || '-';
+
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 whitespace-nowrap">${b.date || ''}</td>
+          <td class="p-2.5">${b.site || ''}</td>
+          <td class="p-2.5">${b.vendor || ''}</td>
+          <td class="p-2.5">${b.item || ''} (${b.qty || ''})</td>
+          <td class="p-2.5 text-xs">${b.payment || ''}</td>
+          <td class="p-2.5 text-right font-bold">₹${Number(b.amount || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5">${photosHtml}</td>
+          <td class="p-2.5 no-print"><button onclick="if(confirm('Delete?')) db.ref('bills/${b.id}').remove()" class="text-red-600 text-xs font-semibold">Delete</button></td>
+        </tr>`;
+      });
+      document.getElementById('billTotalBadge').textContent = `Total (Last 25): ₹${total.toLocaleString('en-IN')}`;
+    });
+
+    function openModal(src) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('imgModal').classList.remove('hidden');
     }
-  } catch (e) { console.log("Attendance cascade sync note:", e); }
 
-  originalWorkerNames = workers.map(w => w.name);
-  initUI();
-  await loadAllAttendanceSilent();
-  showToast("✅ Master Plan ani Juni/Navin Sarva Hajeri Auto-Update jhalya!");
-}
+    function exportCurrentTabExcel() {
+      const map = { muster: 'musterTable', advances: 'advancesTable', workers: 'workersTable', bills: 'billsTable' };
+      const wb = XLSX.utils.table_to_book(document.getElementById(map[currentTab]), { sheet: currentTab.toUpperCase() });
+      XLSX.writeFile(wb, `Achyuth_Enterprises_${currentTab}_${todayStr}.xlsx`);
+    }
 
-if (sessionStorage.getItem('ae_admin_auth') === '1') {
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('mainApp').style.display = 'block';
-  initCloudSync();
-}
-</script>
+    loadMonthlyMuster();
+  </script>
 </body>
 </html>

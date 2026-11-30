@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Achyuth Enterprises - Admin Muster & Payroll Portal (L&T Package 2)</title>
+  <title>Achyuth Enterprises - Admin Portal (L&T Package 2)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -11,7 +11,6 @@
   <style>
     body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; }
     .tab-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
-    /* Sticky columns for Excel-like horizontal scrolling */
     .sticky-col-1 { position: sticky; left: 0; background: #fff; z-index: 10; }
     .sticky-col-2 { position: sticky; left: 42px; background: #fff; z-index: 10; border-right: 2px solid #cbd5e1; }
     thead .sticky-col-1, thead .sticky-col-2 { background: #f1f5f9; z-index: 20; }
@@ -27,256 +26,340 @@
 </head>
 <body class="text-slate-800">
 
-  <!-- Header -->
-  <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+  <!-- ==================== PASSWORD LOCK SCREEN (9512) ==================== -->
+  <div id="loginOverlay" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 bg-blue-900 text-white rounded-xl mx-auto flex items-center justify-center font-bold text-xl">AE</div>
       <div>
-        <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN</h1>
-        <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Live Muster, Payroll & Bills</p>
+        <h2 class="text-lg font-bold text-slate-900">ACHYUTH ENTERPRISES</h2>
+        <p class="text-xs text-slate-500">Admin Portal Login • L&T Package 2</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 no-print">
-        <button onclick="syncMasterAndClearOldAttendance()" class="bg-red-600 hover:bg-red-700 text-xs font-bold px-3 py-1.5 rounded shadow">
-          Reset & Load 36 Workers
+      <form id="loginForm" class="space-y-3">
+        <input type="password" id="adminPwd" placeholder="Enter Admin Password" required autofocus
+          class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-blue-800" />
+        <p id="loginErr" class="text-xs text-red-600 font-semibold hidden">Incorrect Password! Try again.</p>
+        <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm">
+          Unlock Admin Portal
         </button>
-        <button onclick="exportCurrentTabExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold px-3 py-1.5 rounded">Export Excel</button>
-        <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Navigation Tabs -->
-  <div class="max-w-[1600px] mx-auto px-4 pt-4 no-print">
-    <div class="flex flex-wrap gap-2 border-b border-slate-300 pb-3">
-      <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">1. Monthly Muster & Salary Sheet</button>
-      <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">2. Advance / उचल Register</button>
-      <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">3. Worker Master & KYC (36)</button>
-      <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">4. Hardware Bills Entry</button>
+      </form>
     </div>
   </div>
 
-  <main class="max-w-[1600px] mx-auto px-4 py-4 space-y-5">
-
-    <!-- ==================== TAB 1: EXCEL-STYLE HORIZONTAL MUSTER SHEET ==================== -->
-    <section id="tab-muster" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="appContainer" class="hidden">
+    <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold text-blue-950">Monthly Horizontal Muster Card & Auto Salary Sheet</h2>
-          <p class="text-xs text-slate-600 mt-0.5">
-            Codes: <span class="font-bold text-emerald-700">P</span> = Full Day (1.0) |
-            <span class="font-bold text-blue-700">P+1/2</span> = Night Shift 6–9 PM (1.5) |
-            <span class="font-bold text-purple-700">P+P</span> = Night After 9 PM (2.0) |
-            <span class="font-bold text-amber-700">1/2</span> = Half Day (0.5) |
-            <span class="font-bold text-red-700">A</span> = Absent (0)
-          </p>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN</h1>
+          <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Live Sync Portal</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <label class="text-xs font-bold text-slate-700">Select Month:</label>
-          <input type="month" id="musterMonth" onchange="loadMonthlyMuster()" class="border rounded-lg px-3 py-1.5 text-sm font-bold text-blue-950" />
-          <button onclick="markTodayPresentAll()" class="bg-blue-100 text-blue-900 hover:bg-blue-200 text-xs font-bold px-3 py-2 rounded-lg">
-            Mark Today 'P' (All)
+          <span class="text-xs bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full">● 100% Live Sync</span>
+          <button onclick="syncMasterAndClearOldAttendance()" class="bg-red-600 hover:bg-red-700 text-xs font-bold px-3 py-1.5 rounded shadow">
+            Reset Old Hajeri & Sync 36 Workers
           </button>
+          <button onclick="exportCurrentTabExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold px-3 py-1.5 rounded">Export Excel</button>
+          <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
+          <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded border border-slate-600">Lock</button>
         </div>
       </div>
+    </header>
 
-      <!-- Summary Strip -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-        <div class="bg-slate-50 p-3 rounded-lg border">
-          <span class="text-slate-500 font-semibold">Total Man-Days:</span>
-          <span id="sumTotalDays" class="text-base font-bold text-slate-900 ml-1">0</span>
+    <!-- Global Quick Search & Navigation Tabs -->
+    <div class="max-w-[1600px] mx-auto px-4 pt-4 space-y-3 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">1. Master Muster & Salary</button>
+          <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">2. Advance / हफ्ता Edit</button>
+          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">3. Workers & KYC (36)</button>
+          <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">4. Multi-Item Hardware Bills</button>
+          <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">5. Site Master Plan</button>
         </div>
-        <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
-          <span class="text-emerald-700 font-semibold">Gross Salary:</span>
-          <span id="sumGrossSalary" class="text-base font-bold text-emerald-900 ml-1">₹0</span>
-        </div>
-        <div class="bg-amber-50 p-3 rounded-lg border border-amber-200">
-          <span class="text-amber-700 font-semibold">Total Advance (उचल):</span>
-          <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span>
-        </div>
-        <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
-          <span class="text-blue-800 font-semibold">Net Payable Balance:</span>
-          <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span>
+        <!-- Global Quick Search -->
+        <div class="relative w-full md:w-72">
+          <input type="text" id="globalQuickSearch" onkeyup="handleQuickSearch()" placeholder="Quick Search: Name, Sr., UAN, PAN..."
+            class="w-full border-2 border-blue-200 focus:border-blue-800 rounded-lg pl-3 pr-8 py-1.5 text-sm font-medium focus:outline-none" />
+          <button onclick="clearQuickSearch()" class="absolute right-2.5 top-1.5 text-slate-400 hover:text-slate-700 text-sm font-bold">✕</button>
         </div>
       </div>
+    </div>
 
-      <!-- Horizontal Muster Table -->
-      <div class="overflow-x-auto border rounded-lg max-h-[70vh]">
-        <table class="w-full text-left border-collapse text-xs" id="musterTable">
-          <thead id="musterThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
-          <tbody id="musterTbody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
+    <main class="max-w-[1600px] mx-auto px-4 py-4 space-y-5">
 
-    <!-- ==================== TAB 2: DATE-WISE ADVANCE / उचल ENTRY ==================== -->
-    <section id="tab-advances" class="hidden space-y-5">
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-        <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add Worker Advance / उचल Entry (Auto-Deducted in Salary Sheet)</h2>
-        <form id="advanceForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+      <!-- ==================== TAB 1: MASTER MUSTER & PAYROLL ==================== -->
+      <section id="tab-muster" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
-            <input type="date" id="advDate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <h2 class="text-base font-bold text-blue-950">Monthly Master Card & Automated Salary Sheet</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              <span class="font-bold text-emerald-700">P</span> = 1.0 (up to 6 PM) |
+              <span class="font-bold text-blue-700">P+1/2</span> = 1.5 (6–9 PM OT) |
+              <span class="font-bold text-purple-700">P+P</span> = 2.0 (After 9 PM) |
+              <span class="font-bold text-amber-700">1/2</span> = 0.5 |
+              <span class="font-bold text-red-700">A</span> = 0
+            </p>
           </div>
-          <div class="md:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Select Worker *</label>
-            <select id="advWorkerId" required class="w-full border rounded-lg px-3 py-2 text-sm font-semibold"></select>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <label class="text-xs font-bold text-slate-700">Month:</label>
+            <input type="month" id="musterMonth" onchange="loadMonthlyData()" class="border rounded-lg px-3 py-1.5 text-sm font-bold text-blue-950" />
+            <button onclick="markTodayPresentAll()" class="bg-blue-100 text-blue-900 hover:bg-blue-200 text-xs font-bold px-3 py-2 rounded-lg">
+              Mark Today 'P' (All)
+            </button>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Advance Amount (₹) *</label>
-            <input type="number" id="advAmount" placeholder="e.g. 1000, 2000" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
-          </div>
-          <div class="flex items-end gap-2">
-            <input type="text" id="advNote" placeholder="Note (Cash/UPI)" class="w-full border rounded-lg px-3 py-2 text-sm" />
-            <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-        <h3 class="text-base font-bold text-slate-800 mb-3">Date-Wise Advance History (Selected Month)</h3>
-        <table class="w-full text-left border-collapse text-sm" id="advancesTable">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
-              <th class="p-2.5">Date</th>
-              <th class="p-2.5">Worker Name</th>
-              <th class="p-2.5">Note</th>
-              <th class="p-2.5 text-right">Amount (₹)</th>
-              <th class="p-2.5 no-print">Action</th>
-            </tr>
-          </thead>
-          <tbody id="advancesTbody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: WORKER MASTER & KYC ==================== -->
-    <section id="tab-workers" class="hidden space-y-5">
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-        <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Daily Rate, KYC & Bank Details</h2>
-        <form id="workerForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <input type="hidden" id="wId" />
-          <input type="text" id="wName" placeholder="Full Name *" required class="border rounded-lg px-3 py-2 text-sm" />
-          <select id="wRole" class="border rounded-lg px-3 py-2 text-sm">
-            <option value="Helper">Helper (₹600)</option>
-            <option value="Fitter / Mason">Fitter / Mason (₹700)</option>
-            <option value="Supervisor">Supervisor (₹800)</option>
-          </select>
-          <input type="number" id="wRate" value="600" placeholder="Daily Rate *" required class="border rounded-lg px-3 py-2 text-sm font-bold" />
-          <input type="text" id="wUan" placeholder="UAN / PF Number" class="border rounded-lg px-3 py-2 text-sm" />
-          <input type="text" id="wPan" placeholder="PAN Number" class="border rounded-lg px-3 py-2 text-sm uppercase" />
-          <input type="text" id="wAadhaar" placeholder="Aadhaar Number" class="border rounded-lg px-3 py-2 text-sm" />
-          <input type="text" id="wAccount" placeholder="Bank Account No." class="border rounded-lg px-3 py-2 text-sm" />
-          <div class="flex gap-2">
-            <input type="text" id="wIfsc" placeholder="IFSC Code" class="border rounded-lg px-3 py-2 text-sm uppercase w-full" />
-            <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-          <h3 class="text-base font-bold text-slate-800">Consolidated Workers List (<span id="workerCount">0</span>)</h3>
-          <input type="text" id="workerSearch" onkeyup="renderWorkers()" placeholder="Search name, UAN, PAN, Bank..." class="border rounded-lg px-3 py-1.5 text-sm w-72 no-print" />
         </div>
-        <table class="w-full text-left border-collapse text-xs md:text-sm" id="workersTable">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
-              <th class="p-2.5">Sr.</th>
-              <th class="p-2.5">Worker Name</th>
-              <th class="p-2.5">Daily Rate</th>
-              <th class="p-2.5">UAN / PF</th>
-              <th class="p-2.5">PAN</th>
-              <th class="p-2.5">Aadhaar</th>
-              <th class="p-2.5">Bank A/C</th>
-              <th class="p-2.5">IFSC</th>
-              <th class="p-2.5">KYC Status</th>
-              <th class="p-2.5 no-print">Action</th>
-            </tr>
-          </thead>
-          <tbody id="workersTbody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <!-- ==================== TAB 4: HARDWARE BILLS ==================== -->
-    <section id="tab-bills" class="hidden space-y-6">
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-        <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">Live Hardware Material Bill Entry (Auto-Compressed Photos)</h2>
-        <form id="billForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
-            <input type="date" id="billDate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Site Location *</label>
-            <input type="text" id="billSite" placeholder="e.g. Tingrenagar, Lohegaon" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Shop / Vendor Name *</label>
-            <input type="text" id="billVendor" placeholder="e.g. Pune Pipe & Fitting" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
-            <select id="billPayment" class="w-full border rounded-lg px-3 py-2 text-sm">
-              <option value="Cash Paid">Cash Paid</option>
-              <option value="UPI / Online">UPI / Online</option>
-              <option value="Credit / Pending">Credit / Pending</option>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+          <div class="bg-slate-50 p-3 rounded-lg border"><span class="text-slate-500 font-semibold">Total Man-Days:</span> <span id="sumTotalDays" class="text-base font-bold text-slate-900 ml-1">0</span></div>
+          <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200"><span class="text-emerald-700 font-semibold">Gross Salary:</span> <span id="sumGrossSalary" class="text-base font-bold text-emerald-900 ml-1">₹0</span></div>
+          <div class="bg-amber-50 p-3 rounded-lg border border-amber-200"><span class="text-amber-700 font-semibold">Total Advance (हफ्ता):</span> <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span></div>
+          <div class="bg-blue-50 p-3 rounded-lg border border-blue-200"><span class="text-blue-800 font-semibold">Net Payable:</span> <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span></div>
+        </div>
+
+        <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
+          <table class="w-full text-left border-collapse text-xs" id="musterTable">
+            <thead id="musterThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
+            <tbody id="musterTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ADVANCE / हफ्ता REGISTER ==================== -->
+      <section id="tab-advances" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
+          <form id="advanceForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input type="hidden" id="advEditId" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+              <input type="date" id="advDate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Select Worker *</label>
+              <select id="advWorkerId" required class="w-full border rounded-lg px-3 py-2 text-sm font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label>
+              <input type="number" id="advAmount" placeholder="e.g. 1000, 2000" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
+            </div>
+            <div class="flex items-end gap-2">
+              <input type="text" id="advNote" placeholder="Note (Cash/UPI)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Date-Wise Advance History (Selected Month)</h3>
+          <table class="w-full text-left border-collapse text-sm" id="advancesTable">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Worker Name</th>
+                <th class="p-2.5">Note</th>
+                <th class="p-2.5 text-right">Amount (₹)</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="advancesTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: WORKER MASTER & KYC ==================== -->
+      <section id="tab-workers" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Daily Rate, KYC & Bank Details</h2>
+          <form id="workerForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input type="hidden" id="wId" />
+            <input type="text" id="wName" placeholder="Full Name *" required class="border rounded-lg px-3 py-2 text-sm" />
+            <select id="wRole" class="border rounded-lg px-3 py-2 text-sm">
+              <option value="Helper">Helper (₹600)</option>
+              <option value="Fitter / Mason">Fitter / Mason (₹700)</option>
+              <option value="Supervisor">Supervisor (₹800)</option>
             </select>
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Material Description *</label>
-            <input type="text" id="billItem" placeholder="e.g. Sutali, UPVC Elbow, Solvent" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Qty & Unit</label>
-            <input type="text" id="billQty" placeholder="e.g. 2 Nos / 10 Mtr" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Amount (₹) *</label>
-            <input type="number" id="billAmount" placeholder="0" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
-          </div>
-          <div class="md:col-span-3">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Bill Photos (Auto-Compressed)</label>
-            <input type="file" id="billPhotos" accept="image/*" multiple class="w-full border rounded-lg px-3 py-1.5 text-sm bg-slate-50" />
-            <p id="photoStatus" class="text-xs text-blue-700 mt-1 font-medium"></p>
-          </div>
-          <div class="flex items-end">
-            <button type="submit" id="saveBillBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-lg text-sm shadow">Save Bill Live</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="text-base font-bold text-slate-800">Recent Material Bills (Last 25 Entries)</h3>
-          <span id="billTotalBadge" class="bg-blue-100 text-blue-900 text-xs font-bold px-3 py-1 rounded-full">Total: ₹0</span>
+            <input type="number" id="wRate" value="600" placeholder="Daily Rate *" required class="border rounded-lg px-3 py-2 text-sm font-bold" />
+            <input type="text" id="wUan" placeholder="UAN / PF Number" class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="wPan" placeholder="PAN Number" class="border rounded-lg px-3 py-2 text-sm uppercase" />
+            <input type="text" id="wAadhaar" placeholder="Aadhaar Number" class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="wAccount" placeholder="Bank Account No." class="border rounded-lg px-3 py-2 text-sm" />
+            <div class="flex gap-2">
+              <input type="text" id="wIfsc" placeholder="IFSC Code" class="border rounded-lg px-3 py-2 text-sm uppercase w-full" />
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save</button>
+            </div>
+          </form>
         </div>
-        <table class="w-full text-left border-collapse text-sm" id="billsTable">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
-              <th class="p-2.5">Date</th>
-              <th class="p-2.5">Site</th>
-              <th class="p-2.5">Vendor</th>
-              <th class="p-2.5">Material & Qty</th>
-              <th class="p-2.5">Mode</th>
-              <th class="p-2.5 text-right">Amount</th>
-              <th class="p-2.5">Bill Photos</th>
-              <th class="p-2.5 no-print">Action</th>
-            </tr>
-          </thead>
-          <tbody id="billsTbody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
 
-  </main>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Consolidated Workers KYC & Bank List (<span id="workerCount">0</span>)</h3>
+          <table class="w-full text-left border-collapse text-xs md:text-sm" id="workersTable">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Sr.</th>
+                <th class="p-2.5">Worker Name</th>
+                <th class="p-2.5">Rate</th>
+                <th class="p-2.5">UAN / PF</th>
+                <th class="p-2.5">PAN</th>
+                <th class="p-2.5">Aadhaar</th>
+                <th class="p-2.5">Bank A/C</th>
+                <th class="p-2.5">IFSC</th>
+                <th class="p-2.5">KYC Status</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="workersTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
 
-  <div id="imgModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+      <!-- ==================== TAB 4: MULTI-ITEM HARDWARE BILLS ==================== -->
+      <section id="tab-bills" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">Add / Edit Multi-Item Hardware Bill (Auto-Compressed Photo Gallery)</h2>
+          <form id="billForm" class="space-y-4">
+            <input type="hidden" id="billEditId" />
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+                <input type="date" id="billDate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Site Location *</label>
+                <input type="text" id="billSite" placeholder="e.g. Tingrenagar, Lohegaon" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Shop / Vendor Name *</label>
+                <input type="text" id="billVendor" placeholder="e.g. Pune Pipe & Fitting" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+                <select id="billPayment" class="w-full border rounded-lg px-3 py-2 text-sm">
+                  <option value="Cash Paid">Cash Paid</option>
+                  <option value="UPI / Online">UPI / Online</option>
+                  <option value="Credit / Pending">Credit / Pending</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Multi-Item Builder -->
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-slate-700 uppercase">Bill Material Items</span>
+                <button type="button" onclick="addBillItemRow()" class="bg-blue-100 text-blue-900 hover:bg-blue-200 text-xs font-bold px-2.5 py-1 rounded">
+                  + Add Another Item
+                </button>
+              </div>
+              <div id="billItemsContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bill / Material Photos (Multiple Allowed — Auto-Compressed)</label>
+                <input type="file" id="billPhotos" accept="image/*" multiple class="w-full border rounded-lg px-3 py-1.5 text-sm bg-slate-50" />
+                <p id="photoStatus" class="text-xs text-blue-700 mt-1 font-medium"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bill Total Amount (₹) *</label>
+                <input type="number" id="billAmount" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold bg-emerald-50" />
+              </div>
+              <button type="submit" id="saveBillBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-lg text-sm shadow">
+                Save Bill Live
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Hardware & Material Bills Register</h3>
+          <table class="w-full text-left border-collapse text-sm" id="billsTable">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Site</th>
+                <th class="p-2.5">Vendor</th>
+                <th class="p-2.5">Material Items & Qty</th>
+                <th class="p-2.5">Mode</th>
+                <th class="p-2.5 text-right">Amount (₹)</th>
+                <th class="p-2.5">Photo Gallery</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="billsTbody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="billsTfoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SITE MASTER PLAN ==================== -->
+      <section id="tab-masterplan" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Site Master Plan & Work Progress Entry (L&T Package 2)</h2>
+          <form id="planForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input type="hidden" id="planEditId" />
+            <input type="text" id="planZone" placeholder="Zone / Area (e.g. Tingrenagar)" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="planScope" placeholder="Pipeline / Work Scope *" required class="border rounded-lg px-3 py-2 text-sm md:col-span-2" />
+            <select id="planStatus" class="border rounded-lg px-3 py-2 text-sm font-semibold">
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Planned">Planned</option>
+            </select>
+            <div class="flex gap-2">
+              <input type="text" id="planRemarks" placeholder="Target / Remarks" class="border rounded-lg px-3 py-2 text-sm w-full" />
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm">Save</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Live Master Plan Status</h3>
+          <table class="w-full text-left border-collapse text-sm" id="planTable">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Zone / Location</th>
+                <th class="p-2.5">Work Scope</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5">Remarks / Target</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="planTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Photo Gallery Modal -->
+  <div id="imgModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
     <img id="modalImg" src="" class="max-h-[90vh] max-w-[95vw] rounded-lg shadow-2xl border-2 border-white" />
   </div>
 
   <script>
     // =========================================================================
-    // 1. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
+    // 1. ADMIN LOGIN CHECK (PASSWORD: 9512)
+    // =========================================================================
+    const ADMIN_PASSWORD = "9512";
+    if (sessionStorage.getItem("ae_admin_auth") === "true") {
+      document.getElementById("loginOverlay").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+    }
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("adminPwd").value.trim() === ADMIN_PASSWORD) {
+        sessionStorage.setItem("ae_admin_auth", "true");
+        document.getElementById("loginOverlay").classList.add("hidden");
+        document.getElementById("appContainer").classList.remove("hidden");
+      } else {
+        document.getElementById("loginErr").classList.remove("hidden");
+      }
+    });
+    function logoutAdmin() {
+      sessionStorage.removeItem("ae_admin_auth");
+      location.reload();
+    }
+
+    // =========================================================================
+    // 2. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
     // =========================================================================
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
@@ -292,7 +375,7 @@
     const db = firebase.database();
 
     // =========================================================================
-    // 2. ALL 36 WORKERS FROM EXCEL SHEET
+    // 3. ALL 36 WORKERS MASTER DATA (UAN, PAN, AADHAAR, BANK, IFSC)
     // =========================================================================
     const MASTER_36_WORKERS = [
       {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"804478722057","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","rate":600},
@@ -336,24 +419,46 @@
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
     const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP" };
 
-    const now = new Date();
-    const todayStr = now.toISOString().split('T')[0];
-    const currentMonthStr = todayStr.slice(0, 7);
-    document.getElementById('musterMonth').value = currentMonthStr;
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('musterMonth').value = todayStr.slice(0, 7);
     document.getElementById('advDate').value = todayStr;
     document.getElementById('billDate').value = todayStr;
 
     let workersCache = {};
     let monthAttCache = {};
     let monthAdvCache = {};
+    let billsCache = {};
     let currentTab = 'muster';
 
     function switchTab(tab) {
       currentTab = tab;
-      ['muster', 'advances', 'workers', 'bills'].forEach(t => {
+      ['muster', 'advances', 'workers', 'bills', 'masterplan'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('btn-' + t).classList.toggle('active', t === tab);
       });
+    }
+
+    // Quick Search across all views
+    function getSearchQuery() {
+      return (document.getElementById('globalQuickSearch').value || '').trim().toLowerCase();
+    }
+    function matchesSearch(w) {
+      const q = getSearchQuery();
+      if (!q) return true;
+      return String(w.sr || '').includes(q) ||
+             (w.name || '').toLowerCase().includes(q) ||
+             (w.uan || '').toLowerCase().includes(q) ||
+             (w.pan || '').toLowerCase().includes(q) ||
+             (w.account || '').toLowerCase().includes(q);
+    }
+    function handleQuickSearch() {
+      renderMusterTable();
+      renderAdvancesTable();
+      renderWorkers();
+    }
+    function clearQuickSearch() {
+      document.getElementById('globalQuickSearch').value = '';
+      handleQuickSearch();
     }
 
     async function syncMasterAndClearOldAttendance() {
@@ -367,7 +472,7 @@
     }
 
     // =========================================================================
-    // 3. LOAD WORKERS & INITIALIZE
+    // 4. LOAD WORKERS
     // =========================================================================
     db.ref('workers').on('value', (snap) => {
       workersCache = snap.val() || {};
@@ -383,28 +488,19 @@
     });
 
     // =========================================================================
-    // 4. EXCEL-LIKE MONTHLY MUSTER SHEET & AUTO PAYROLL
+    // 5. MONTHLY MUSTER & SALARY SHEET
     // =========================================================================
-    let attListener = null;
-    let advListener = null;
-
-    function loadMonthlyMuster() {
+    let attListener = null, advListener = null;
+    function loadMonthlyData() {
       const ym = document.getElementById('musterMonth').value;
       if (attListener) attListener.off();
       if (advListener) advListener.off();
 
       attListener = db.ref('attendance_monthly/' + ym);
-      attListener.on('value', (snap) => {
-        monthAttCache = snap.val() || {};
-        renderMusterTable();
-      });
+      attListener.on('value', (snap) => { monthAttCache = snap.val() || {}; renderMusterTable(); });
 
       advListener = db.ref('advances/' + ym);
-      advListener.on('value', (snap) => {
-        monthAdvCache = snap.val() || {};
-        renderMusterTable();
-        renderAdvancesTable();
-      });
+      advListener.on('value', (snap) => { monthAdvCache = snap.val() || {}; renderMusterTable(); renderAdvancesTable(); });
     }
 
     function renderMusterTable() {
@@ -413,14 +509,11 @@
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
 
-      // Build Header (1 to daysInMonth)
       let headHtml = `<tr>
         <th class="p-2 sticky-col-1 min-w-[42px]">Sr.</th>
         <th class="p-2 sticky-col-2 min-w-[160px]">Worker Name</th>
         <th class="p-2 min-w-[60px] text-right">Rate</th>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        headHtml += `<th class="p-1 text-center min-w-[50px]">${d}</th>`;
-      }
+      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[50px]">${d}</th>`;
       headHtml += `
         <th class="p-2 text-right bg-slate-200 min-w-[65px]">Days</th>
         <th class="p-2 text-right bg-emerald-100 text-emerald-900 min-w-[85px]">Total Pay</th>
@@ -429,13 +522,15 @@
       </tr>`;
       document.getElementById('musterThead').innerHTML = headHtml;
 
-      // Calculate worker-wise advance totals for this month
       const advTotalsByWorker = {};
       Object.values(monthAdvCache).forEach(a => {
         advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Number(a.amount || 0);
       });
 
-      const sortedWorkers = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
+      const sortedWorkers = Object.entries(workersCache)
+        .sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999))
+        .filter(([_, w]) => matchesSearch(w));
+
       let bodyHtml = '';
       let grandDays = 0, grandGross = 0, grandAdv = 0, grandNet = 0;
 
@@ -443,16 +538,15 @@
         const wAtt = monthAttCache[wid] || {};
         const rate = Number(w.rate || 600);
         let totalDays = 0;
-
         let cellsHtml = '';
+
         for (let d = 1; d <= daysInMonth; d++) {
-          const dayKey = String(d).padStart(2, '0');
-          const code = wAtt[dayKey] || "";
+          const dk = String(d).padStart(2, '0');
+          const code = wAtt[dk] || "";
           totalDays += (CODE_WEIGHTS[code] || 0);
           const cls = CODE_CLASSES[code] || "code-EMPTY";
-
           cellsHtml += `<td class="p-0.5 text-center">
-            <select onchange="updateDayCode('${wid}', '${dayKey}', this)" class="att-cell ${cls}">
+            <select onchange="updateDayCode('${wid}', '${dk}', this)" class="att-cell ${cls}">
               <option value="" ${code === "" ? "selected" : ""}>-</option>
               <option value="P" ${code === "P" ? "selected" : ""}>P</option>
               <option value="P+1/2" ${code === "P+1/2" ? "selected" : ""}>P+1/2</option>
@@ -466,11 +560,7 @@
         const grossPay = Math.round(totalDays * rate);
         const adv = advTotalsByWorker[wid] || 0;
         const netPay = grossPay - adv;
-
-        grandDays += totalDays;
-        grandGross += grossPay;
-        grandAdv += adv;
-        grandNet += netPay;
+        grandDays += totalDays; grandGross += grossPay; grandAdv += adv; grandNet += netPay;
 
         bodyHtml += `<tr class="hover:bg-slate-50">
           <td class="p-2 sticky-col-1 font-semibold">${w.sr || idx + 1}</td>
@@ -491,27 +581,26 @@
       document.getElementById('sumNetPayable').textContent = '₹' + grandNet.toLocaleString('en-IN');
     }
 
-    function updateDayCode(wid, dayKey, sel) {
+    function updateDayCode(wid, dk, sel) {
       const ym = document.getElementById('musterMonth').value;
       const val = sel.value;
       sel.className = 'att-cell ' + (CODE_CLASSES[val] || 'code-EMPTY');
-      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dayKey}`).remove();
-      else db.ref(`attendance_monthly/${ym}/${wid}/${dayKey}`).set(val);
+      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
+      else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
     }
 
     async function markTodayPresentAll() {
       const ym = document.getElementById('musterMonth').value;
-      const todayYm = todayStr.slice(0, 7);
-      if (ym !== todayYm) { alert("Please select current month (" + todayYm + ") first."); return; }
-      const dayKey = todayStr.slice(8, 10);
-      if (!confirm(`Mark all ${Object.keys(workersCache).length} workers 'P' for ${todayStr}?`)) return;
+      if (ym !== todayStr.slice(0, 7)) { alert("Please select current month (" + todayStr.slice(0, 7) + ") first."); return; }
+      const dk = todayStr.slice(8, 10);
+      if (!confirm(`Mark all workers 'P' for ${todayStr}?`)) return;
       const updates = {};
-      Object.keys(workersCache).forEach(wid => { updates[`${wid}/${dayKey}`] = "P"; });
+      Object.keys(workersCache).forEach(wid => { updates[`${wid}/${dk}`] = "P"; });
       await db.ref(`attendance_monthly/${ym}`).update(updates);
     }
 
     // =========================================================================
-    // 5. ADVANCE / उचल MANAGEMENT
+    // 6. ADVANCE / हफ्ता EDIT & DELETE
     // =========================================================================
     function populateAdvanceDropdown() {
       const sel = document.getElementById('advWorkerId');
@@ -521,27 +610,34 @@
 
     document.getElementById('advanceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const editId = document.getElementById('advEditId').value;
       const date = document.getElementById('advDate').value;
       const ym = date.slice(0, 7);
       const wid = document.getElementById('advWorkerId').value;
-      const wName = workersCache[wid]?.name || '';
-      const amount = Number(document.getElementById('advAmount').value) || 0;
-      const note = document.getElementById('advNote').value.trim();
-
-      await db.ref('advances/' + ym).push({ date, workerId: wid, workerName: wName, amount, note });
+      const payload = {
+        date, workerId: wid, workerName: workersCache[wid]?.name || '',
+        amount: Number(document.getElementById('advAmount').value) || 0,
+        note: document.getElementById('advNote').value.trim()
+      };
+      if (editId) await db.ref(`advances/${ym}/${editId}`).update(payload);
+      else await db.ref(`advances/${ym}`).push(payload);
+      document.getElementById('advEditId').value = '';
       document.getElementById('advAmount').value = '';
       document.getElementById('advNote').value = '';
-      alert(`✓ ₹${amount} advance saved for ${wName}`);
     });
 
     function renderAdvancesTable() {
       const ym = document.getElementById('musterMonth').value;
+      const q = getSearchQuery();
       const tbody = document.getElementById('advancesTbody');
       tbody.innerHTML = '';
-      const list = Object.entries(monthAdvCache).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.date.localeCompare(a.date));
+      const list = Object.entries(monthAdvCache)
+        .map(([id, v]) => ({ id, ...v }))
+        .filter(a => !q || (a.workerName || '').toLowerCase().includes(q))
+        .sort((a, b) => b.date.localeCompare(a.date));
 
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">No advances recorded in this month.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">No advance entries found.</td></tr>';
         return;
       }
       list.forEach(a => {
@@ -550,13 +646,27 @@
           <td class="p-2.5 font-semibold">${a.workerName}</td>
           <td class="p-2.5 text-xs text-slate-600">${a.note || '-'}</td>
           <td class="p-2.5 text-right font-bold text-amber-800">₹${Number(a.amount).toLocaleString('en-IN')}</td>
-          <td class="p-2.5 no-print"><button onclick="if(confirm('Delete advance?')) db.ref('advances/${ym}/${a.id}').remove()" class="text-red-600 text-xs font-semibold">Delete</button></td>
+          <td class="p-2.5 no-print space-x-2">
+            <button onclick="editAdvance('${ym}', '${a.id}')" class="text-blue-700 text-xs font-semibold hover:underline">Edit</button>
+            <button onclick="if(confirm('Delete?')) db.ref('advances/${ym}/${a.id}').remove()" class="text-red-600 text-xs font-semibold hover:underline">Del</button>
+          </td>
         </tr>`;
       });
     }
 
+    function editAdvance(ym, id) {
+      const a = monthAdvCache[id];
+      if (!a) return;
+      document.getElementById('advEditId').value = id;
+      document.getElementById('advDate').value = a.date;
+      document.getElementById('advWorkerId').value = a.workerId;
+      document.getElementById('advAmount').value = a.amount;
+      document.getElementById('advNote').value = a.note || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     // =========================================================================
-    // 6. WORKER MASTER & KYC
+    // 7. WORKER MASTER & KYC
     // =========================================================================
     document.getElementById('wRole').addEventListener('change', (e) => {
       const r = e.target.value;
@@ -577,19 +687,22 @@
         ifsc: document.getElementById('wIfsc').value.trim().toUpperCase()
       };
       if (id) await db.ref('workers/' + id).update(data);
-      else { data.sr = Object.keys(workersCache).length + 1; await db.ref('workers').push(data); }
+      else {
+        const nextSr = Object.keys(workersCache).length + 1;
+        data.sr = nextSr;
+        await db.ref('workers/W_' + String(nextSr).padStart(2, '0')).set(data);
+      }
       document.getElementById('workerForm').reset();
       document.getElementById('wId').value = '';
       document.getElementById('wRate').value = 600;
     });
 
     function renderWorkers() {
-      const q = (document.getElementById('workerSearch').value || '').toLowerCase();
       const tbody = document.getElementById('workersTbody');
       tbody.innerHTML = '';
       const entries = Object.entries(workersCache)
         .sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999))
-        .filter(([_, w]) => (w.name || '').toLowerCase().includes(q) || (w.uan || '').toLowerCase().includes(q) || (w.pan || '').toLowerCase().includes(q));
+        .filter(([_, w]) => matchesSearch(w));
 
       document.getElementById('workerCount').textContent = entries.length;
       entries.forEach(([id, w], idx) => {
@@ -632,8 +745,27 @@
     }
 
     // =========================================================================
-    // 7. AUTO-COMPRESSED HARDWARE BILLS
+    // 8. MULTI-ITEM HARDWARE BILLS + PHOTO GALLERY + GRAND TOTAL
     // =========================================================================
+    function addBillItemRow(desc = '', qty = '', amt = '') {
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-12 gap-2 bill-item-row';
+      div.innerHTML = `
+        <input type="text" placeholder="Material Name *" value="${desc}" required class="item-desc col-span-6 border rounded px-2.5 py-1.5 text-xs bg-white" />
+        <input type="text" placeholder="Qty (e.g. 5 Nos)" value="${qty}" class="item-qty col-span-3 border rounded px-2.5 py-1.5 text-xs bg-white" />
+        <input type="number" placeholder="Amt (₹)" value="${amt}" oninput="recalcBillTotal()" class="item-amt col-span-2 border rounded px-2.5 py-1.5 text-xs font-bold bg-white" />
+        <button type="button" onclick="this.parentElement.remove(); recalcBillTotal();" class="col-span-1 text-red-600 font-bold text-xs">✕</button>
+      `;
+      document.getElementById('billItemsContainer').appendChild(div);
+    }
+    addBillItemRow();
+
+    function recalcBillTotal() {
+      let sum = 0;
+      document.querySelectorAll('.item-amt').forEach(inp => sum += Number(inp.value || 0));
+      if (sum > 0) document.getElementById('billAmount').value = sum;
+    }
+
     function compressImage(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -659,28 +791,45 @@
       e.preventDefault();
       const btn = document.getElementById('saveBillBtn');
       const status = document.getElementById('photoStatus');
+      const editId = document.getElementById('billEditId').value;
       const files = document.getElementById('billPhotos').files;
       btn.disabled = true; btn.textContent = 'Saving...';
 
       try {
-        const compressedPhotos = [];
+        const itemsList = [];
+        document.querySelectorAll('.bill-item-row').forEach(row => {
+          const desc = row.querySelector('.item-desc').value.trim();
+          const qty = row.querySelector('.item-qty').value.trim();
+          const amt = Number(row.querySelector('.item-amt').value || 0);
+          if (desc) itemsList.push({ desc, qty, amt });
+        });
+
+        let photos = editId && billsCache[editId]?.photos ? [...billsCache[editId].photos] : [];
         for (let i = 0; i < files.length; i++) {
           status.textContent = `Compressing photo ${i + 1} of ${files.length}...`;
-          compressedPhotos.push(await compressImage(files[i]));
+          photos.push(await compressImage(files[i]));
         }
-        await db.ref('bills').push({
+
+        const payload = {
           date: document.getElementById('billDate').value,
           site: document.getElementById('billSite').value.trim(),
           vendor: document.getElementById('billVendor').value.trim(),
-          item: document.getElementById('billItem').value.trim(),
-          qty: document.getElementById('billQty').value.trim(),
           payment: document.getElementById('billPayment').value,
+          items: itemsList,
+          item: itemsList.map(i => `${i.desc} (${i.qty})`).join(', '),
           amount: Number(document.getElementById('billAmount').value) || 0,
-          photos: compressedPhotos,
-          createdAt: Date.now()
-        });
+          photos: photos,
+          updatedAt: Date.now()
+        };
+
+        if (editId) await db.ref('bills/' + editId).update(payload);
+        else await db.ref('bills').push(payload);
+
         document.getElementById('billForm').reset();
+        document.getElementById('billEditId').value = '';
         document.getElementById('billDate').value = todayStr;
+        document.getElementById('billItemsContainer').innerHTML = '';
+        addBillItemRow();
         status.textContent = '✓ Bill saved!';
         setTimeout(() => status.textContent = '', 3000);
       } catch (err) {
@@ -690,46 +839,102 @@
       }
     });
 
-    db.ref('bills').limitToLast(25).on('value', (snap) => {
+    db.ref('bills').limitToLast(40).on('value', (snap) => {
+      billsCache = snap.val() || {};
       const tbody = document.getElementById('billsTbody');
       tbody.innerHTML = '';
-      let total = 0;
-      const items = [];
-      snap.forEach(c => items.push({ id: c.key, ...c.val() }));
-      items.reverse();
+      let grandTotal = 0;
+      const list = Object.entries(billsCache).map(([id, v]) => ({ id, ...v })).reverse();
 
-      items.forEach(b => {
-        total += Number(b.amount || 0);
+      list.forEach(b => {
+        grandTotal += Number(b.amount || 0);
+        const itemsDisplay = (b.items && b.items.length)
+          ? b.items.map(it => `<div>• <b>${it.desc}</b> <span class="text-xs text-slate-500">(${it.qty || '-'})</span> ${it.amt ? '— ₹' + it.amt : ''}</div>`).join('')
+          : `${b.item || ''} <span class="text-xs text-slate-500">(${b.qty || ''})</span>`;
+
         const photosHtml = (b.photos || []).map(src =>
-          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1" />`
+          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1 hover:scale-105 transition" />`
         ).join('') || '-';
 
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
           <td class="p-2.5 whitespace-nowrap">${b.date || ''}</td>
-          <td class="p-2.5">${b.site || ''}</td>
+          <td class="p-2.5 font-medium">${b.site || ''}</td>
           <td class="p-2.5">${b.vendor || ''}</td>
-          <td class="p-2.5">${b.item || ''} (${b.qty || ''})</td>
+          <td class="p-2.5 text-xs">${itemsDisplay}</td>
           <td class="p-2.5 text-xs">${b.payment || ''}</td>
           <td class="p-2.5 text-right font-bold">₹${Number(b.amount || 0).toLocaleString('en-IN')}</td>
-          <td class="p-2.5">${photosHtml}</td>
-          <td class="p-2.5 no-print"><button onclick="if(confirm('Delete?')) db.ref('bills/${b.id}').remove()" class="text-red-600 text-xs font-semibold">Delete</button></td>
+          <td class="p-2.5 whitespace-nowrap">${photosHtml}</td>
+          <td class="p-2.5 no-print space-x-2 whitespace-nowrap">
+            <button onclick="editBill('${b.id}')" class="text-blue-700 text-xs font-semibold hover:underline">Edit</button>
+            <button onclick="if(confirm('Delete bill?')) db.ref('bills/${b.id}').remove()" class="text-red-600 text-xs font-semibold hover:underline">Del</button>
+          </td>
         </tr>`;
       });
-      document.getElementById('billTotalBadge').textContent = `Total (Last 25): ₹${total.toLocaleString('en-IN')}`;
+
+      document.getElementById('billsTfoot').innerHTML = `<tr>
+        <td colspan="5" class="p-3 text-right uppercase text-xs text-slate-700">Grand Total Material Bills:</td>
+        <td class="p-3 text-right text-base text-blue-950">₹${grandTotal.toLocaleString('en-IN')}</td>
+        <td colspan="2"></td>
+      </tr>`;
     });
 
-    function openModal(src) {
-      document.getElementById('modalImg').src = src;
-      document.getElementById('imgModal').classList.remove('hidden');
+    function editBill(id) {
+      const b = billsCache[id];
+      if (!b) return;
+      document.getElementById('billEditId').value = id;
+      document.getElementById('billDate').value = b.date || todayStr;
+      document.getElementById('billSite').value = b.site || '';
+      document.getElementById('billVendor').value = b.vendor || '';
+      document.getElementById('billPayment').value = b.payment || 'Cash Paid';
+      document.getElementById('billAmount').value = b.amount || 0;
+      document.getElementById('billItemsContainer').innerHTML = '';
+      if (b.items && b.items.length) b.items.forEach(it => addBillItemRow(it.desc, it.qty, it.amt));
+      else addBillItemRow(b.item || '', b.qty || '', b.amount || '');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // =========================================================================
+    // 9. SITE MASTER PLAN
+    // =========================================================================
+    document.getElementById('planForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('planEditId').value;
+      const payload = {
+        zone: document.getElementById('planZone').value.trim(),
+        scope: document.getElementById('planScope').value.trim(),
+        status: document.getElementById('planStatus').value,
+        remarks: document.getElementById('planRemarks').value.trim()
+      };
+      if (editId) await db.ref('master_plan/' + editId).update(payload);
+      else await db.ref('master_plan').push(payload);
+      document.getElementById('planForm').reset();
+      document.getElementById('planEditId').value = '';
+    });
+
+    db.ref('master_plan').on('value', (snap) => {
+      const tbody = document.getElementById('planTbody');
+      tbody.innerHTML = '';
+      snap.forEach(c => {
+        const p = c.val();
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold">${p.zone || ''}</td>
+          <td class="p-2.5">${p.scope || ''}</td>
+          <td class="p-2.5"><span class="bg-blue-100 text-blue-900 text-xs font-bold px-2 py-0.5 rounded">${p.status || ''}</span></td>
+          <td class="p-2.5 text-xs text-slate-600">${p.remarks || '-'}</td>
+          <td class="p-2.5 no-print"><button onclick="if(confirm('Delete?')) db.ref('master_plan/${c.key}').remove()" class="text-red-600 text-xs font-semibold">Delete</button></td>
+        </tr>`;
+      });
+    });
+
+    function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
+
     function exportCurrentTabExcel() {
-      const map = { muster: 'musterTable', advances: 'advancesTable', workers: 'workersTable', bills: 'billsTable' };
+      const map = { muster: 'musterTable', advances: 'advancesTable', workers: 'workersTable', bills: 'billsTable', masterplan: 'planTable' };
       const wb = XLSX.utils.table_to_book(document.getElementById(map[currentTab]), { sheet: currentTab.toUpperCase() });
       XLSX.writeFile(wb, `Achyuth_Enterprises_${currentTab}_${todayStr}.xlsx`);
     }
 
-    loadMonthlyMuster();
+    loadMonthlyData();
   </script>
 </body>
 </html>

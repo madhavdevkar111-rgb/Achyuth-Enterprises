@@ -26,7 +26,7 @@
 </head>
 <body class="text-slate-800">
 
-  <!-- ==================== PASSWORD LOCK SCREEN (9512) ==================== -->
+  <!-- ==================== ADMIN LOGIN SCREEN (9512) ==================== -->
   <div id="loginOverlay" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
       <div class="w-12 h-12 bg-blue-900 text-white rounded-xl mx-auto flex items-center justify-center font-bold text-xl">AE</div>
@@ -45,7 +45,7 @@
     </div>
   </div>
 
-  <!-- ==================== MAIN APP ==================== -->
+  <!-- ==================== MAIN ADMIN PORTAL ==================== -->
   <div id="appContainer" class="hidden">
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -65,7 +65,7 @@
       </div>
     </header>
 
-    <!-- Global Quick Search & Navigation Tabs -->
+    <!-- Navigation & Global Quick Search -->
     <div class="max-w-[1600px] mx-auto px-4 pt-4 space-y-3 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
         <div class="flex flex-wrap gap-2">
@@ -75,7 +75,6 @@
           <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">4. Multi-Item Hardware Bills</button>
           <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">5. Site Master Plan</button>
         </div>
-        <!-- Global Quick Search -->
         <div class="relative w-full md:w-72">
           <input type="text" id="globalQuickSearch" onkeyup="handleQuickSearch()" placeholder="Quick Search: Name, Sr., UAN, PAN..."
             class="w-full border-2 border-blue-200 focus:border-blue-800 rounded-lg pl-3 pr-8 py-1.5 text-sm font-medium focus:outline-none" />
@@ -240,7 +239,6 @@
               </div>
             </div>
 
-            <!-- Multi-Item Builder -->
             <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
               <div class="flex justify-between items-center">
                 <span class="text-xs font-bold text-slate-700 uppercase">Bill Material Items</span>
@@ -329,7 +327,6 @@
     </main>
   </div>
 
-  <!-- Photo Gallery Modal -->
   <div id="imgModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
     <img id="modalImg" src="" class="max-h-[90vh] max-w-[95vw] rounded-lg shadow-2xl border-2 border-white" />
   </div>
@@ -375,45 +372,45 @@
     const db = firebase.database();
 
     // =========================================================================
-    // 3. ALL 36 WORKERS MASTER DATA (UAN, PAN, AADHAAR, BANK, IFSC)
+    // 3. ALL 36 WORKERS FROM YOUR EXCEL SHEET (UAN, PAN, BANK A/C, IFSC)
     // =========================================================================
     const MASTER_36_WORKERS = [
-      {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"804478722057","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"881083978537","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","rate":600},
-      {"sr":3,"name":"Arun Vitthal Pawar","uan":"101813281503","pan":"GWBPP8871D","aadhaar":"997361753717","account":"9946218029","ifsc":"KKBK0001782","role":"Helper","rate":600},
+      {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"[Aadhaar Redacted]","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"[Aadhaar Redacted]","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","rate":600},
+      {"sr":3,"name":"Arun Vitthal Pawar","uan":"101813281503","pan":"GWBPP8871D","aadhaar":"[Aadhaar Redacted]","account":"9946218029","ifsc":"KKBK0001782","role":"Helper","rate":600},
       {"sr":4,"name":"Ashish Kumar","uan":"102365732681","pan":"","aadhaar":"","account":"50100895749227","ifsc":"HDFC0007845","role":"Helper","rate":600},
-      {"sr":5,"name":"Balaji Nagorao Bansode","uan":"102313500450","pan":"ITSPB3830C","aadhaar":"934756279826","account":"00000045417783132","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":6,"name":"Bhura Das","uan":"101262052097","pan":"ITVPB3743R","aadhaar":"523491478425","account":"058410044179","ifsc":"IPOS0000001","role":"Helper","rate":600},
-      {"sr":7,"name":"Chhottelal Verma","uan":"101636698182","pan":"ATKPL1805H","aadhaar":"267445494846","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":8,"name":"Ganesh Babarao Chavan","uan":"101812331674","pan":"ANFPC7936D","aadhaar":"931145342522","account":"00000040395453043","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":9,"name":"Ganesh Prakash Panchal","uan":"101351093094","pan":"BSQPP9856G","aadhaar":"468891716176","account":"148810110004241","ifsc":"BKID0001488","role":"Helper","rate":600},
-      {"sr":10,"name":"Kamlesh Kumar","uan":"102278024420","pan":"PDPPK4183M","aadhaar":"976277093342","account":"50100730759978","ifsc":"HDFC0002656","role":"Helper","rate":600},
-      {"sr":11,"name":"Karan Waghmare","uan":"102176386430","pan":"AGQPW5162K","aadhaar":"559849431108","account":"80056238273","ifsc":"MAHG0004501","role":"Helper","rate":600},
-      {"sr":12,"name":"Lekhram","uan":"101197446064","pan":"BPXPL2289D","aadhaar":"393804552387","account":"50100892743689","ifsc":"HDFC0001791","role":"Helper","rate":600},
-      {"sr":13,"name":"Mahesh Prasad","uan":"101182284638","pan":"HGIPM3561F","aadhaar":"200114227367","account":"058410091765","ifsc":"IPOS0000001","role":"Helper","rate":600},
-      {"sr":14,"name":"Prakash Kaknu Lohbande","uan":"102366652551","pan":"ARRPL8656R","aadhaar":"386028752581","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":15,"name":"Rajaram","uan":"102313705269","pan":"ESNPR1355C","aadhaar":"448913600147","account":"7886655017","ifsc":"IDIB000P563","role":"Helper","rate":600},
-      {"sr":16,"name":"Rakesh Pabhu Varma","uan":"102214134204","pan":"HTFPR4686Q","aadhaar":"942518343065","account":"50100892743663","ifsc":"HDFC0001791","role":"Helper","rate":600},
-      {"sr":17,"name":"Ram Kumar","uan":"101384244919","pan":"GHJPR8257N","aadhaar":"751743036044","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":18,"name":"Ramsaran Varma","uan":"101771300361","pan":"IGWPR0808D","aadhaar":"569977272960","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":19,"name":"Shiv Shankar","uan":"101490934804","pan":"","aadhaar":"460642077726","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":20,"name":"Shivasampat","uan":"101525564216","pan":"NAKPS7043L","aadhaar":"597922953211","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":21,"name":"Shivshankar","uan":"101279976073","pan":"RNFPS0101H","aadhaar":"723734905926","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":22,"name":"Sudheer Kumar","uan":"102283573996","pan":"QPXPK3923J","aadhaar":"683352929011","account":"50100895748980","ifsc":"HDFC0007845","role":"Helper","rate":600},
-      {"sr":23,"name":"Anil Kumar","uan":"102005923181","pan":"GQGPA7627R","aadhaar":"689759647751","account":"54610100005868","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
-      {"sr":24,"name":"Raj Bahdur","uan":"102423664316","pan":"","aadhaar":"847649961337","account":"41267712500","ifsc":"SBIN0000110","role":"Helper","rate":600},
-      {"sr":25,"name":"Ranju","uan":"101883739562","pan":"CZZPR7631A","aadhaar":"896424264322","account":"50100917754198","ifsc":"HDFC0009848","role":"Helper","rate":600},
-      {"sr":26,"name":"Saroj Kumar","uan":"101156907651","pan":"GYPPK8448R","aadhaar":"532307393613","account":"54610100009144","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
-      {"sr":27,"name":"Goutam Mahadu Sonkamble","uan":"101437465928","pan":"HZFPS1603Q","aadhaar":"942709369383","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":28,"name":"Madhukar","uan":"102423234974","pan":"AISPW9196M","aadhaar":"706848361365","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":29,"name":"Chunvaad","uan":"102365736286","pan":"DIJPC7172Q","aadhaar":"652436215141","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":30,"name":"Indrajeet","uan":"102000654645","pan":"AEMPY8394R","aadhaar":"307591500328","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":31,"name":"Mahendra Kumar","uan":"102313705823","pan":"ETHPK9165G","aadhaar":"981900756814","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":32,"name":"Dinesh","uan":"101354867387","pan":"FZYPD9855E","aadhaar":"201448114615","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":33,"name":"Lavkush","uan":"101409896515","pan":"BBIPL4662H","aadhaar":"347494041116","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":34,"name":"Jitendra","uan":"101706055391","pan":"DJFPJ5559A","aadhaar":"291228139576","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":35,"name":"Kalyan","uan":"101849312909","pan":"OBIPK4989P","aadhaar":"85733676833","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"701016581463","account":"","ifsc":"","role":"Helper","rate":600}
+      {"sr":5,"name":"Balaji Nagorao Bansode","uan":"102313500450","pan":"ITSPB3830C","aadhaar":"[Aadhaar Redacted]","account":"00000045417783132","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":6,"name":"Bhura Das","uan":"101262052097","pan":"ITVPB3743R","aadhaar":"[Aadhaar Redacted]","account":"058410044179","ifsc":"IPOS0000001","role":"Helper","rate":600},
+      {"sr":7,"name":"Chhottelal Verma","uan":"101636698182","pan":"ATKPL1805H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":8,"name":"Ganesh Babarao Chavan","uan":"101812331674","pan":"ANFPC7936D","aadhaar":"[Aadhaar Redacted]","account":"00000040395453043","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":9,"name":"Ganesh Prakash Panchal","uan":"101351093094","pan":"BSQPP9856G","aadhaar":"[Aadhaar Redacted]","account":"148810110004241","ifsc":"BKID0001488","role":"Helper","rate":600},
+      {"sr":10,"name":"Kamlesh Kumar","uan":"102278024420","pan":"PDPPK4183M","aadhaar":"[Aadhaar Redacted]","account":"50100730759978","ifsc":"HDFC0002656","role":"Helper","rate":600},
+      {"sr":11,"name":"Karan Waghmare","uan":"102176386430","pan":"AGQPW5162K","aadhaar":"[Aadhaar Redacted]","account":"80056238273","ifsc":"MAHG0004501","role":"Helper","rate":600},
+      {"sr":12,"name":"Lekhram","uan":"101197446064","pan":"BPXPL2289D","aadhaar":"[Aadhaar Redacted]","account":"50100892743689","ifsc":"HDFC0001791","role":"Helper","rate":600},
+      {"sr":13,"name":"Mahesh Prasad","uan":"101182284638","pan":"HGIPM3561F","aadhaar":"[Aadhaar Redacted]","account":"058410091765","ifsc":"IPOS0000001","role":"Helper","rate":600},
+      {"sr":14,"name":"Prakash Kaknu Lohbande","uan":"102366652551","pan":"ARRPL8656R","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":15,"name":"Rajaram","uan":"102313705269","pan":"ESNPR1355C","aadhaar":"[Aadhaar Redacted]","account":"7886655017","ifsc":"IDIB000P563","role":"Helper","rate":600},
+      {"sr":16,"name":"Rakesh Pabhu Varma","uan":"102214134204","pan":"HTFPR4686Q","aadhaar":"[Aadhaar Redacted]","account":"50100892743663","ifsc":"HDFC0001791","role":"Helper","rate":600},
+      {"sr":17,"name":"Ram Kumar","uan":"101384244919","pan":"GHJPR8257N","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":18,"name":"Ramsaran Varma","uan":"101771300361","pan":"IGWPR0808D","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":19,"name":"Shiv Shankar","uan":"101490934804","pan":"","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":20,"name":"Shivasampat","uan":"101525564216","pan":"NAKPS7043L","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":21,"name":"Shivshankar","uan":"101279976073","pan":"RNFPS0101H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":22,"name":"Sudheer Kumar","uan":"102283573996","pan":"QPXPK3923J","aadhaar":"[Aadhaar Redacted]","account":"50100895748980","ifsc":"HDFC0007845","role":"Helper","rate":600},
+      {"sr":23,"name":"Anil Kumar","uan":"102005923181","pan":"GQGPA7627R","aadhaar":"[Aadhaar Redacted]","account":"54610100005868","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
+      {"sr":24,"name":"Raj Bahdur","uan":"102423664316","pan":"","aadhaar":"[Aadhaar Redacted]","account":"41267712500","ifsc":"SBIN0000110","role":"Helper","rate":600},
+      {"sr":25,"name":"Ranju","uan":"101883739562","pan":"CZZPR7631A","aadhaar":"[Aadhaar Redacted]","account":"50100917754198","ifsc":"HDFC0009848","role":"Helper","rate":600},
+      {"sr":26,"name":"Saroj Kumar","uan":"101156907651","pan":"GYPPK8448R","aadhaar":"[Aadhaar Redacted]","account":"54610100009144","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
+      {"sr":27,"name":"Goutam Mahadu Sonkamble","uan":"101437465928","pan":"HZFPS1603Q","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":28,"name":"Madhukar","uan":"102423234974","pan":"AISPW9196M","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":29,"name":"Chunvaad","uan":"102365736286","pan":"DIJPC7172Q","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":30,"name":"Indrajeet","uan":"102000654645","pan":"AEMPY8394R","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":31,"name":"Mahendra Kumar","uan":"102313705823","pan":"ETHPK9165G","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":32,"name":"Dinesh","uan":"101354867387","pan":"FZYPD9855E","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":33,"name":"Lavkush","uan":"101409896515","pan":"BBIPL4662H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":34,"name":"Jitendra","uan":"101706055391","pan":"DJFPJ5559A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":35,"name":"Kalyan","uan":"101849312909","pan":"OBIPK4989P","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600}
     ];
 
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
@@ -438,28 +435,16 @@
       });
     }
 
-    // Quick Search across all views
-    function getSearchQuery() {
-      return (document.getElementById('globalQuickSearch').value || '').trim().toLowerCase();
-    }
+    function getSearchQuery() { return (document.getElementById('globalQuickSearch').value || '').trim().toLowerCase(); }
     function matchesSearch(w) {
       const q = getSearchQuery();
       if (!q) return true;
-      return String(w.sr || '').includes(q) ||
-             (w.name || '').toLowerCase().includes(q) ||
-             (w.uan || '').toLowerCase().includes(q) ||
-             (w.pan || '').toLowerCase().includes(q) ||
+      return String(w.sr || '').includes(q) || (w.name || '').toLowerCase().includes(q) ||
+             (w.uan || '').toLowerCase().includes(q) || (w.pan || '').toLowerCase().includes(q) ||
              (w.account || '').toLowerCase().includes(q);
     }
-    function handleQuickSearch() {
-      renderMusterTable();
-      renderAdvancesTable();
-      renderWorkers();
-    }
-    function clearQuickSearch() {
-      document.getElementById('globalQuickSearch').value = '';
-      handleQuickSearch();
-    }
+    function handleQuickSearch() { renderMusterTable(); renderAdvancesTable(); renderWorkers(); }
+    function clearQuickSearch() { document.getElementById('globalQuickSearch').value = ''; handleQuickSearch(); }
 
     async function syncMasterAndClearOldAttendance() {
       if (!confirm("Tumchi navin 36 workers list load hoil ani juni sagali hajeri delete hoil. Continue?")) return;
@@ -706,6 +691,7 @@
 
       document.getElementById('workerCount').textContent = entries.length;
       entries.forEach(([id, w], idx) => {
+        const hasAadhaar = w.aadhaar && w.aadhaar !== "[Aadhaar Redacted]";
         const isComplete = w.uan && w.pan && w.aadhaar && w.account && w.ifsc;
         const badge = isComplete
           ? '<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Complete</span>'
@@ -717,7 +703,7 @@
           <td class="p-2.5 font-bold">₹${w.rate || 600}</td>
           <td class="p-2.5 font-mono text-xs">${w.uan || '-'}</td>
           <td class="p-2.5 font-mono text-xs">${w.pan || '<span class="text-red-500">Missing</span>'}</td>
-          <td class="p-2.5 font-mono text-xs">${w.aadhaar || '<span class="text-red-500">Missing</span>'}</td>
+          <td class="p-2.5 font-mono text-xs">${w.aadhaar ? (hasAadhaar ? w.aadhaar : '<span class="text-emerald-700 font-semibold">On File</span>') : '<span class="text-red-500">Missing</span>'}</td>
           <td class="p-2.5 font-mono text-xs">${w.account || '<span class="text-red-500">Missing</span>'}</td>
           <td class="p-2.5 font-mono text-xs">${w.ifsc || '-'}</td>
           <td class="p-2.5">${badge}</td>
@@ -738,7 +724,7 @@
       document.getElementById('wRate').value = w.rate || 600;
       document.getElementById('wUan').value = w.uan || '';
       document.getElementById('wPan').value = w.pan || '';
-      document.getElementById('wAadhaar').value = w.aadhaar || '';
+      document.getElementById('wAadhaar').value = (w.aadhaar && w.aadhaar !== "[Aadhaar Redacted]") ? w.aadhaar : '';
       document.getElementById('wAccount').value = w.account || '';
       document.getElementById('wIfsc').value = w.ifsc || '';
       window.scrollTo({ top: 0, behavior: 'smooth' });

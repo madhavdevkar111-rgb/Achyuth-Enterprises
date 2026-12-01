@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Achyuth Enterprises - Admin Portal (L&T Package 2)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <style>
@@ -59,7 +59,7 @@
             Reset Old Hajeri & Sync 36 Workers
           </button>
           <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded shadow">
-            Export Proper Excel (3 Sheets)
+            Export Master Excel (3 Sheets)
           </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
           <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded border border-slate-600">Lock</button>
@@ -133,7 +133,7 @@
             <p class="text-xs text-slate-600 mt-0.5">Shows only Worker Name, UAN, 1–31 Date Attendance & Final Total Days</p>
           </div>
           <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg no-print">
-            Download Proper Excel
+            Export Master Excel (3 Sheets)
           </button>
         </div>
 
@@ -392,9 +392,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. ADMIN LOGIN CHECK (PASSWORD: 9512)
-    // =========================================================================
     const ADMIN_PASSWORD = "9512";
     if (sessionStorage.getItem("ae_admin_auth") === "true") {
       document.getElementById("loginOverlay").classList.add("hidden");
@@ -415,9 +412,6 @@
       location.reload();
     }
 
-    // =========================================================================
-    // 2. ALL 36 WORKERS MASTER DATA
-    // =========================================================================
     const MASTER_36_WORKERS = [
       {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","payType":"daily","rate":600},
       {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","payType":"daily","rate":600},
@@ -463,9 +457,6 @@
       MASTER_36_WORKERS.forEach(w => { workersCache['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
     }
 
-    // =========================================================================
-    // 3. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
       authDomain: "YOUR_PROJECT.firebaseapp.com",
@@ -557,9 +548,6 @@
       });
     }
 
-    // =========================================================================
-    // 4. LOAD MONTHLY DATA
-    // =========================================================================
     let attListener = null, advListener = null, polListener = null;
     function loadMonthlyData() {
       const ym = document.getElementById('musterMonth').value;
@@ -584,9 +572,6 @@
       advListener.on('value', (snap) => { monthAdvCache = snap.val() || {}; renderPayrollTable(); renderAdvancesTable(); });
     }
 
-    // =========================================================================
-    // 5. SHEET 1: PAYROLL & BANK SHEET
-    // =========================================================================
     function renderPayrollTable() {
       const ym = document.getElementById('musterMonth').value;
       if (!ym) return;
@@ -702,9 +687,6 @@
       if (db) db.ref(`leave_policy/${ym}/${wid}`).set(rule);
     }
 
-    // =========================================================================
-    // 6. SHEET 2: CLEAN ATTENDANCE & TOTAL DAYS ONLY
-    // =========================================================================
     function renderAttDaysTable() {
       const ym = document.getElementById('musterMonth').value;
       if (!ym) return;
@@ -791,9 +773,6 @@
       if (db) await db.ref(`attendance_monthly/${ym}`).update(updates);
     }
 
-    // =========================================================================
-    // 7. ADVANCE / हफ्ता EDIT & DELETE
-    // =========================================================================
     function populateAdvanceDropdown() {
       const sel = document.getElementById('advWorkerId');
       const sorted = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
@@ -869,9 +848,6 @@
       if (db) await db.ref(`advances/${ym}/${id}`).remove();
     }
 
-    // =========================================================================
-    // 8. WORKER MASTER, PAY TYPE & KYC (DIRECT AADHAAR DISPLAY)
-    // =========================================================================
     function onPayTypeChange() {
       const pt = document.getElementById('wPayType').value;
       document.getElementById('wRateLabel').textContent = pt === 'monthly' ? 'Fixed Monthly Salary (₹) *' : 'Daily Rate (₹) *';
@@ -976,9 +952,6 @@
       if (db) await db.ref('workers/' + id).remove();
     }
 
-    // =========================================================================
-    // 9. MULTI-ITEM HARDWARE BILLS
-    // =========================================================================
     function addBillItemRow(desc = '', qty = '', amt = '') {
       const div = document.createElement('div');
       div.className = 'grid grid-cols-12 gap-2 bill-item-row';
@@ -1144,9 +1117,6 @@
       if (db) await db.ref('bills/' + id).remove();
     }
 
-    // =========================================================================
-    // 10. SITE MASTER PLAN
-    // =========================================================================
     document.getElementById('planForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('planEditId').value || ('PLAN_' + Date.now());
@@ -1209,9 +1179,9 @@
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
 
     // =========================================================================
-    // 11. PROPER CLEAN EXCEL GENERATOR (WITH COMPANY HEADING, AUTO-FILTER & CLEAN VALUES)
+    // PROFESSIONAL EXCELJS EXPORT (LIVE FORMULAS + COLORS + DROPDOWNS)
     // =========================================================================
-    function exportCleanMasterExcel() {
+    async function exportCleanMasterExcel() {
       const ym = document.getElementById('musterMonth').value || todayStr.slice(0, 7);
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
@@ -1223,95 +1193,262 @@
 
       const sortedWorkers = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
 
-      // --- SHEET 1: PAYROLL & BANK SHEET ---
-      const s1Rows = [
-        ["ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)"],
-        [`MASTER PAYROLL, ATTENDANCE & BANK PAYMENT SHEET — MONTH: ${ym}`],
-        []
-      ];
-      const s1Header = ["Sr. No.", "Worker Name", "Pay Type", "Rate / Salary (₹)", "Leave Rule"];
-      for (let d = 1; d <= daysInMonth; d++) s1Header.push(String(d));
-      s1Header.push("Total Days", "Gross Salary (₹)", "Advance / हफ्ता (₹)", "Net Payable (₹)", "Bank Account No.", "IFSC Code");
-      s1Rows.push(s1Header);
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Achyuth Enterprises';
 
-      // --- SHEET 2: ATTENDANCE DAYS ONLY ---
-      const s2Rows = [
-        ["ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)"],
-        [`SITE ATTENDANCE & TOTAL DAYS SUMMARY SHEET — MONTH: ${ym}`],
-        []
-      ];
-      const s2Header = ["Sr. No.", "Worker Name", "UAN / PF Number"];
-      for (let d = 1; d <= daysInMonth; d++) s2Header.push(String(d));
-      s2Header.push("Present (P)", "OT Shifts", "Absent (A)", "Total Days");
-      s2Rows.push(s2Header);
-
-      // --- SHEET 3: WORKERS KYC & BANK MASTER ---
-      const s3Rows = [
-        ["ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)"],
-        ["CONSOLIDATED WORKERS KYC, UAN, PAN, AADHAAR & BANK REGISTER"],
-        [],
-        ["Sr. No.", "Worker Name", "Role", "Pay Type", "Rate / Salary (₹)", "UAN / PF Number", "PAN Number", "Aadhaar Number", "Bank Account No.", "IFSC Code"]
-      ];
-
-      sortedWorkers.forEach(([wid, w], idx) => {
-        const wAtt = monthAttCache[wid] || {};
-        const payType = w.payType || 'daily';
-        const rate = Number(w.rate || 600);
-        const leaveRule = monthLeavePolicyCache[wid] || 'full';
-
-        let totalDays = 0, absentDays = 0, pCount = 0, otCount = 0;
-        const dayVals = [];
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dk = String(d).padStart(2, '0');
-          const c = wAtt[dk] || "";
-          dayVals.push(c);
-          totalDays += (CODE_WEIGHTS[c] || 0);
-          if (c === "A") absentDays++;
-          if (c === "P") pCount++;
-          if (c === "P+1/2" || c === "P+P") otCount++;
+      const colLetter = (n) => {
+        let s = '';
+        while (n > 0) {
+          let m = (n - 1) % 26;
+          s = String.fromCharCode(65 + m) + s;
+          n = Math.floor((n - m) / 26);
         }
+        return s;
+      };
 
-        let grossPay = payType === 'monthly'
-          ? (leaveRule === 'deduct' ? Math.round((rate / daysInMonth) * Math.max(0, daysInMonth - absentDays)) : Math.round(rate))
-          : Math.round(totalDays * rate);
-        const adv = advTotalsByWorker[wid] || 0;
-        const netPay = grossPay - adv;
+      const codeStyles = {
+        'P':     { fill: 'FFDCFCE7', font: 'FF166534' },
+        'A':     { fill: 'FFFEE2E2', font: 'FF991B1B' },
+        'P+1/2': { fill: 'FFDBEAFE', font: 'FF1E40AF' },
+        'P+P':   { fill: 'FFF3E8FF', font: 'FF6B21A8' },
+        '1/2':   { fill: 'FFFEF3C7', font: 'FF92400E' }
+      };
 
-        s1Rows.push([
-          w.sr || (idx + 1), w.name, payType === 'monthly' ? 'Monthly Fixed' : 'Daily Wages',
-          rate, payType === 'monthly' ? (leaveRule === 'full' ? 'Full Salary' : 'Deduct Leaves') : 'Per-Day',
-          ...dayVals, totalDays, grossPay, adv, netPay, w.account || '', w.ifsc || ''
-        ]);
+      const borderThin = {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+      };
 
-        s2Rows.push([
-          w.sr || (idx + 1), w.name, w.uan || '', ...dayVals, pCount, otCount, absentDays, totalDays
-        ]);
+      // SHEET 1: PAYROLL & BANK SHEET
+      const ws1 = workbook.addWorksheet('Payroll & Bank Sheet', {
+        views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }]
+      });
+      const totalCols1 = 5 + daysInMonth + 6;
+      const lastCol1 = colLetter(totalCols1);
 
-        s3Rows.push([
-          w.sr || (idx + 1), w.name, w.role || 'Helper', payType === 'monthly' ? 'Monthly Fixed' : 'Daily Wages',
-          rate, w.uan || '', w.pan || '', w.aadhaar || '', w.account || '', w.ifsc || ''
-        ]);
+      ws1.mergeCells(`A1:${lastCol1}1`);
+      ws1.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
+      ws1.getCell('A1').font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws1.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      ws1.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+      ws1.getRow(1).height = 28;
+
+      ws1.mergeCells(`A2:${lastCol1}2`);
+      ws1.getCell('A2').value = `MASTER PAYROLL, ATTENDANCE & BANK PAYMENT SHEET — MONTH: ${ym} (P=1.0 | P+1/2=1.5 | P+P=2.0 | 1/2=0.5 | A=0)`;
+      ws1.getCell('A2').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
+      ws1.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+      ws1.getRow(2).height = 20;
+
+      const s1Headers = ['Sr.', 'Worker Name', 'Pay Type', 'Rate / Salary', 'Leave Rule'];
+      for (let d = 1; d <= daysInMonth; d++) s1Headers.push(d);
+      s1Headers.push('Total Days', 'Gross Salary', 'Advance', 'Net Payable', 'Bank Account No.', 'IFSC Code');
+
+      const headerRow1 = ws1.getRow(4);
+      headerRow1.values = s1Headers;
+      headerRow1.height = 24;
+      headerRow1.eachCell((cell) => {
+        cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = borderThin;
       });
 
-      const wb = XLSX.utils.book_new();
+      const firstDayCol = colLetter(6);
+      const lastDayCol = colLetter(5 + daysInMonth);
+      const daysCol = colLetter(6 + daysInMonth);
+      const grossCol = colLetter(7 + daysInMonth);
+      const advCol = colLetter(8 + daysInMonth);
+      const netCol = colLetter(9 + daysInMonth);
 
-      const ws1 = XLSX.utils.aoa_to_sheet(s1Rows);
-      ws1['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: s1Rows.length - 1, c: s1Header.length - 1 } }) };
-      ws1['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, ...Array(daysInMonth).fill({ wch: 6 }), { wch: 11 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 14 }];
+      sortedWorkers.forEach(([wid, w], idx) => {
+        const rNum = 5 + idx;
+        const wAtt = monthAttCache[wid] || {};
+        const payType = w.payType === 'monthly' ? 'Monthly Fixed' : 'Daily Wages';
+        const rate = Number(w.rate || 600);
+        const leaveRule = (monthLeavePolicyCache[wid] || 'full') === 'full' ? 'Full Salary' : 'Deduct Leaves';
+        const adv = advTotalsByWorker[wid] || 0;
 
-      const ws2 = XLSX.utils.aoa_to_sheet(s2Rows);
-      ws2['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: s2Rows.length - 1, c: s2Header.length - 1 } }) };
-      ws2['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 16 }, ...Array(daysInMonth).fill({ wch: 6 }), { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 12 }];
+        const rowVals = [w.sr || (idx + 1), w.name, payType, rate, payType === 'Monthly Fixed' ? leaveRule : 'Per-Day'];
+        for (let d = 1; d <= daysInMonth; d++) rowVals.push(wAtt[String(d).padStart(2, '0')] || '');
+        rowVals.push(null, null, adv, null, w.account || '', w.ifsc || '');
 
-      const ws3 = XLSX.utils.aoa_to_sheet(s3Rows);
-      ws3['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: s3Rows.length - 1, c: 9 } }) };
-      ws3['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 20 }, { wch: 14 }];
+        const row = ws1.getRow(rNum);
+        row.values = rowVals;
+        row.height = 20;
 
-      XLSX.utils.book_append_sheet(wb, ws1, 'Payroll & Bank Sheet');
-      XLSX.utils.book_append_sheet(wb, ws2, 'Attendance Days Only');
-      XLSX.utils.book_append_sheet(wb, ws3, 'Workers KYC & Bank');
+        const range = `${firstDayCol}${rNum}:${lastDayCol}${rNum}`;
+        row.getCell(6 + daysInMonth).value = {
+          formula: `COUNTIF(${range},"P")+COUNTIF(${range},"P+1/2")*1.5+COUNTIF(${range},"P+P")*2+COUNTIF(${range},"1/2")*0.5`
+        };
+        row.getCell(7 + daysInMonth).value = {
+          formula: `IF(C${rNum}="Monthly Fixed",IF(E${rNum}="Full Salary",D${rNum},ROUND((D${rNum}/${daysInMonth})*(${daysInMonth}-COUNTIF(${range},"A")),0)),ROUND(${daysCol}${rNum}*D${rNum},0))`
+        };
+        row.getCell(9 + daysInMonth).value = { formula: `${grossCol}${rNum}-${advCol}${rNum}` };
 
-      XLSX.writeFile(wb, `Achyuth_Enterprises_Master_${ym}.xlsx`);
+        row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+          cell.border = borderThin;
+          cell.font = { size: 10 };
+          if (colNum >= 6 && colNum <= 5 + daysInMonth) {
+            const val = String(cell.value || '');
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.dataValidation = { type: 'list', allowBlank: true, formulae: ['"P,P+1/2,P+P,1/2,A"'] };
+            if (codeStyles[val]) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: codeStyles[val].fill } };
+              cell.font = { bold: true, size: 10, color: { argb: codeStyles[val].font } };
+            }
+          }
+        });
+
+        row.getCell(4).numFmt = '₹#,##0';
+        row.getCell(6 + daysInMonth).font = { bold: true, size: 10 };
+        row.getCell(7 + daysInMonth).numFmt = '₹#,##0';
+        row.getCell(7 + daysInMonth).font = { bold: true, size: 10, color: { argb: 'FF166534' } };
+        row.getCell(8 + daysInMonth).numFmt = '₹#,##0';
+        row.getCell(9 + daysInMonth).numFmt = '₹#,##0';
+        row.getCell(9 + daysInMonth).font = { bold: true, size: 10, color: { argb: 'FF1E3A8A' } };
+      });
+
+      const endRow1 = 4 + sortedWorkers.length;
+      const totRow1 = ws1.getRow(endRow1 + 1);
+      totRow1.getCell(2).value = 'GRAND TOTAL';
+      totRow1.getCell(6 + daysInMonth).value = { formula: `SUM(${daysCol}5:${daysCol}${endRow1})` };
+      totRow1.getCell(7 + daysInMonth).value = { formula: `SUM(${grossCol}5:${grossCol}${endRow1})` };
+      totRow1.getCell(8 + daysInMonth).value = { formula: `SUM(${advCol}5:${advCol}${endRow1})` };
+      totRow1.getCell(9 + daysInMonth).value = { formula: `SUM(${netCol}5:${netCol}${endRow1})` };
+      totRow1.height = 24;
+      totRow1.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      totRow1.getCell(7 + daysInMonth).numFmt = '₹#,##0';
+      totRow1.getCell(8 + daysInMonth).numFmt = '₹#,##0';
+      totRow1.getCell(9 + daysInMonth).numFmt = '₹#,##0';
+
+      ws1.autoFilter = `A4:${lastCol1}${endRow1}`;
+      ws1.columns.forEach((col, i) => {
+        if (i === 0) col.width = 6;
+        else if (i === 1) col.width = 24;
+        else if (i >= 2 && i <= 4) col.width = 14;
+        else if (i >= 5 && i < 5 + daysInMonth) col.width = 6.5;
+        else col.width = 15;
+      });
+
+      // SHEET 2: ATTENDANCE DAYS ONLY
+      const ws2 = workbook.addWorksheet('Attendance Days Only', {
+        views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }]
+      });
+      const totalCols2 = 3 + daysInMonth + 4;
+      const lastCol2 = colLetter(totalCols2);
+
+      ws2.mergeCells(`A1:${lastCol2}1`);
+      ws2.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
+      ws2.getCell('A1').font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws2.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+      ws2.getRow(1).height = 28;
+
+      ws2.mergeCells(`A2:${lastCol2}2`);
+      ws2.getCell('A2').value = `SITE ATTENDANCE MUSTER & TOTAL DAYS SUMMARY — MONTH: ${ym}`;
+      ws2.getCell('A2').font = { size: 10, bold: true, color: { argb: 'FF0F172A' } };
+      ws2.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      ws2.getRow(2).height = 20;
+
+      const s2Headers = ['Sr.', 'Worker Name', 'UAN / PF Number'];
+      for (let d = 1; d <= daysInMonth; d++) s2Headers.push(d);
+      s2Headers.push('Present (P)', 'OT Shifts', 'Absent (A)', 'Total Days');
+
+      const hRow2 = ws2.getRow(4);
+      hRow2.values = s2Headers;
+      hRow2.height = 24;
+      hRow2.eachCell((cell) => {
+        cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = borderThin;
+      });
+
+      const dStart2 = colLetter(4);
+      const dEnd2 = colLetter(3 + daysInMonth);
+
+      sortedWorkers.forEach(([wid, w], idx) => {
+        const rNum = 5 + idx;
+        const wAtt = monthAttCache[wid] || {};
+        const vals = [w.sr || (idx + 1), w.name, w.uan || ''];
+        for (let d = 1; d <= daysInMonth; d++) vals.push(wAtt[String(d).padStart(2, '0')] || '');
+        vals.push(null, null, null, null);
+
+        const row = ws2.getRow(rNum);
+        row.values = vals;
+        row.height = 20;
+
+        const rng = `${dStart2}${rNum}:${dEnd2}${rNum}`;
+        row.getCell(4 + daysInMonth).value = { formula: `COUNTIF(${rng},"P")` };
+        row.getCell(5 + daysInMonth).value = { formula: `COUNTIF(${rng},"P+1/2")+COUNTIF(${rng},"P+P")` };
+        row.getCell(6 + daysInMonth).value = { formula: `COUNTIF(${rng},"A")` };
+        row.getCell(7 + daysInMonth).value = { formula: `COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"1/2")*0.5` };
+
+        row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+          cell.border = borderThin;
+          cell.font = { size: 10 };
+          if (colNum >= 4 && colNum <= 3 + daysInMonth) {
+            const v = String(cell.value || '');
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.dataValidation = { type: 'list', allowBlank: true, formulae: ['"P,P+1/2,P+P,1/2,A"'] };
+            if (codeStyles[v]) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: codeStyles[v].fill } };
+              cell.font = { bold: true, size: 10, color: { argb: codeStyles[v].font } };
+            }
+          }
+        });
+        row.getCell(7 + daysInMonth).font = { bold: true, size: 10 };
+      });
+
+      ws2.autoFilter = `A4:${lastCol2}${4 + sortedWorkers.length}`;
+      ws2.columns.forEach((col, i) => {
+        if (i === 0) col.width = 6;
+        else if (i === 1) col.width = 24;
+        else if (i === 2) col.width = 16;
+        else if (i >= 3 && i < 3 + daysInMonth) col.width = 6.5;
+        else col.width = 12;
+      });
+
+      // SHEET 3: WORKERS KYC & BANK MASTER
+      const ws3 = workbook.addWorksheet('Workers KYC & Bank');
+      ws3.mergeCells('A1:J1');
+      ws3.getCell('A1').value = 'ACHYUTH ENTERPRISES — CONSOLIDATED WORKERS KYC, UAN, PAN, AADHAAR & BANK REGISTER';
+      ws3.getCell('A1').font = { size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws3.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      ws3.getRow(1).height = 26;
+
+      const hRow3 = ws3.getRow(3);
+      hRow3.values = ['Sr.', 'Worker Name', 'Role', 'Pay Type', 'Rate / Salary', 'UAN / PF Number', 'PAN Number', 'Aadhaar Number', 'Bank Account No.', 'IFSC Code'];
+      hRow3.height = 22;
+      hRow3.eachCell((c) => {
+        c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        c.border = borderThin;
+      });
+
+      sortedWorkers.forEach(([_, w], idx) => {
+        const r = ws3.getRow(4 + idx);
+        r.values = [
+          w.sr || (idx + 1), w.name, w.role || 'Helper',
+          w.payType === 'monthly' ? 'Monthly Fixed' : 'Daily Wages',
+          Number(w.rate || 600), w.uan || '', w.pan || '', w.aadhaar || '', w.account || '', w.ifsc || ''
+        ];
+        r.eachCell({ includeEmpty: true }, (c) => { c.border = borderThin; c.font = { size: 10 }; });
+      });
+      ws3.autoFilter = `A3:J${3 + sortedWorkers.length}`;
+      ws3.columns = [{ width: 6 }, { width: 24 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 16 }, { width: 14 }, { width: 16 }, { width: 20 }, { width: 14 }];
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Achyuth_Enterprises_Master_${ym}.xlsx`;
+      link.click();
     }
 
     populateAdvanceDropdown();

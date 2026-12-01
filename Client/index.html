@@ -19,135 +19,183 @@
 </head>
 <body class="text-slate-800">
 
-  <!-- Executive Header for HOD -->
-  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-[1600px] mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <!-- ==================== CLIENT LOGIN (9049) ==================== -->
+  <div id="loginOverlay" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 bg-slate-900 text-white rounded-xl mx-auto flex items-center justify-center font-bold text-xl">AE</div>
       <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES</h1>
-          <span class="text-[11px] bg-blue-600 px-2 py-0.5 rounded font-semibold">L&T PACKAGE 2</span>
-        </div>
-        <p class="text-xs text-slate-300">Water Supply Operations • Live Muster Card, KYC & Material Bill Dashboard</p>
+        <h2 class="text-lg font-bold text-slate-900">ACHYUTH ENTERPRISES</h2>
+        <p class="text-xs text-slate-500">Client & Site Monitoring Portal • L&T Package 2</p>
       </div>
-      <div class="flex items-center gap-2 no-print">
-        <span class="text-xs bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full font-medium">● Live Synced</span>
-        <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold px-3 py-1.5 rounded">Download Excel</button>
-        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
-      </div>
+      <form id="loginForm" class="space-y-3">
+        <input type="password" id="clientPwd" placeholder="Enter Access Code" required autofocus
+          class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-slate-900" />
+        <p id="loginErr" class="text-xs text-red-600 font-semibold hidden">Invalid Access Code!</p>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-lg text-sm">
+          View Live Portal
+        </button>
+      </form>
     </div>
-  </header>
+  </div>
 
-  <main class="max-w-[1600px] mx-auto px-4 py-5 space-y-5">
-
-    <!-- KPI Summary Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold uppercase">Total Workforce</p>
-        <p id="kpiTotalWorkers" class="text-2xl font-bold text-slate-900 mt-1">36</p>
-      </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold uppercase">Present Today</p>
-        <p id="kpiPresentToday" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-      </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold uppercase">Complete KYC & Bank</p>
-        <p id="kpiCompleteKyc" class="text-2xl font-bold text-blue-700 mt-1">16 / 36</p>
-      </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold uppercase">Recent Bills (Last 25)</p>
-        <p id="kpiBillsTotal" class="text-2xl font-bold text-slate-900 mt-1">₹0</p>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 no-print">
-      <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Monthly Attendance Muster</button>
-      <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Manpower KYC & Bank Register (36)</button>
-      <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Hardware & Material Bills</button>
-    </div>
-
-    <!-- ==================== TAB 1: MONTHLY HORIZONTAL MUSTER CARD ==================== -->
-    <section id="tab-muster" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
-      <div class="flex flex-wrap justify-between items-center gap-3">
+  <!-- ==================== MAIN CLIENT VIEWER ==================== -->
+  <div id="appContainer" class="hidden">
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-[1600px] mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Monthly Site Attendance Muster Card</h2>
-          <p class="text-xs text-slate-500">P = Present (1.0) | P+1/2 = Night Shift 6–9 PM (1.5) | P+P = Night After 9 PM (2.0) | 1/2 = Half Day | A = Absent</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES</h1>
+            <span class="text-[11px] bg-blue-600 px-2 py-0.5 rounded font-semibold">L&T PACKAGE 2</span>
+          </div>
+          <p class="text-xs text-slate-300">Water Supply Operations • Live Muster Card, KYC, Master Plan & Material Bills</p>
         </div>
-        <div class="flex items-center gap-2 no-print">
-          <label class="text-xs font-semibold text-slate-600">Month:</label>
-          <input type="month" id="musterMonth" onchange="loadMuster()" class="border rounded-lg px-3 py-1.5 text-sm font-semibold" />
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <span class="text-xs bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full font-medium">● Live Synced</span>
+          <button id="inlineEditBtn" onclick="toggleInlineEdit()" class="bg-amber-600 hover:bg-amber-700 text-xs font-semibold px-3 py-1.5 rounded">
+            Inline Edit: OFF
+          </button>
+          <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold px-3 py-1.5 rounded">Download Excel</button>
+          <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-[1600px] mx-auto px-4 py-5 space-y-5">
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-semibold uppercase">Total Workforce</p>
+          <p id="kpiTotalWorkers" class="text-2xl font-bold text-slate-900 mt-1">36</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-semibold uppercase">Present Today</p>
+          <p id="kpiPresentToday" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-semibold uppercase">Complete KYC & Bank</p>
+          <p id="kpiCompleteKyc" class="text-2xl font-bold text-blue-700 mt-1">16 / 36</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-semibold uppercase">Total Material Bills</p>
+          <p id="kpiBillsTotal" class="text-2xl font-bold text-slate-900 mt-1">₹0</p>
         </div>
       </div>
 
-      <div class="overflow-x-auto border rounded-lg max-h-[70vh]">
-        <table class="w-full text-left border-collapse text-xs" id="musterTable">
-          <thead id="musterThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
-          <tbody id="musterTbody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: MANPOWER & KYC REGISTER ==================== -->
-    <section id="tab-workers" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Consolidated Workers UAN / PF, PAN, Aadhaar & Bank List</h2>
-          <p class="text-xs text-slate-500">36 UAN Verified • Complete KYC & Bank Records</p>
+      <!-- Navigation & Universal Quick Search -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 no-print">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Monthly Muster Card</button>
+          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Manpower KYC & Bank (36)</button>
+          <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Hardware Bills & Gallery</button>
+          <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Site Master Plan</button>
         </div>
-        <div class="flex gap-2 no-print">
-          <select id="kycFilter" onchange="renderWorkers()" class="border rounded-lg px-3 py-1.5 text-sm font-medium">
+        <div class="relative w-full md:w-80">
+          <input type="text" id="clientQuickSearch" oninput="handleQuickSearch()" placeholder="Universal Search: Worker, UAN, PAN, Bill, Site..."
+            class="w-full border-2 border-slate-300 focus:border-slate-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-medium focus:outline-none" />
+          <button type="button" onclick="document.getElementById('clientQuickSearch').value=''; handleQuickSearch();" class="absolute right-2.5 top-1.5 text-slate-500 font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: MONTHLY MASTER MUSTER CARD ==================== -->
+      <section id="tab-muster" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Monthly Site Attendance Muster Card</h2>
+            <p class="text-xs text-slate-500">P = Present (1.0) | P+1/2 = Night Shift 6–9 PM (1.5) | P+P = Night After 9 PM (2.0) | 1/2 = Half Day | A = Absent</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <label class="text-xs font-semibold text-slate-600">Month:</label>
+            <input type="month" id="musterMonth" onchange="loadMuster()" class="border rounded-lg px-3 py-1.5 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
+          <table class="w-full text-left border-collapse text-xs" id="musterTable">
+            <thead id="musterThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
+            <tbody id="musterTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MANPOWER KYC & BANK REGISTER ==================== -->
+      <section id="tab-workers" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Consolidated Workers UAN / PF, PAN & Bank List</h2>
+            <p class="text-xs text-slate-500">36 UAN Verified • Live Synced KYC & Bank Register</p>
+          </div>
+          <select id="kycFilter" onchange="renderWorkers()" class="border rounded-lg px-3 py-1.5 text-sm font-medium no-print">
             <option value="all">All Workers (36)</option>
             <option value="complete">Complete KYC & Bank</option>
             <option value="pending">Pending KYC / Bank</option>
           </select>
-          <input type="text" id="searchInput" onkeyup="renderWorkers()" placeholder="Search name, UAN, PAN..." class="border rounded-lg px-3 py-1.5 text-sm w-56" />
         </div>
-      </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs md:text-sm" id="workersTable">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
-              <th class="p-2.5">Sr.</th>
-              <th class="p-2.5">Worker Name</th>
-              <th class="p-2.5">UAN / PF Number</th>
-              <th class="p-2.5">PAN Number</th>
-              <th class="p-2.5">Aadhaar Number</th>
-              <th class="p-2.5">Account Number</th>
-              <th class="p-2.5">IFSC Code</th>
-              <th class="p-2.5">KYC Status</th>
-            </tr>
-          </thead>
-          <tbody id="workersTbody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs md:text-sm" id="workersTable">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Sr.</th>
+                <th class="p-2.5">Worker Name</th>
+                <th class="p-2.5">UAN / PF Number</th>
+                <th class="p-2.5">PAN Number</th>
+                <th class="p-2.5">Aadhaar Status</th>
+                <th class="p-2.5">Account Number</th>
+                <th class="p-2.5">IFSC Code</th>
+                <th class="p-2.5">KYC Status</th>
+              </tr>
+            </thead>
+            <tbody id="workersTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
 
-    <!-- ==================== TAB 3: HARDWARE & MATERIAL BILLS ==================== -->
-    <section id="tab-bills" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-      <div class="mb-4">
-        <h2 class="text-base font-bold text-slate-900">Site Hardware & Material Bills (Latest 25)</h2>
-        <p class="text-xs text-slate-500">Click any receipt thumbnail to inspect full-size bill copy</p>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm" id="billsTable">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
-              <th class="p-2.5">Date</th>
-              <th class="p-2.5">Site</th>
-              <th class="p-2.5">Vendor</th>
-              <th class="p-2.5">Material & Qty</th>
-              <th class="p-2.5">Payment</th>
-              <th class="p-2.5 text-right">Amount</th>
-              <th class="p-2.5">Bill Copy</th>
-            </tr>
-          </thead>
-          <tbody id="billsTbody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
+      <!-- ==================== TAB 3: HARDWARE BILLS & PHOTO GALLERY ==================== -->
+      <section id="tab-bills" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-900">Site Hardware & Material Bills</h2>
+          <p class="text-xs text-slate-500">Click any thumbnail in Photo Gallery to view full-size receipt</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm" id="billsTable">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Site</th>
+                <th class="p-2.5">Vendor</th>
+                <th class="p-2.5">Material Items & Qty</th>
+                <th class="p-2.5">Payment</th>
+                <th class="p-2.5 text-right">Amount (₹)</th>
+                <th class="p-2.5">Photo Gallery</th>
+              </tr>
+            </thead>
+            <tbody id="billsTbody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="billsTfoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </section>
 
-  </main>
+      <!-- ==================== TAB 4: SITE MASTER PLAN ==================== -->
+      <section id="tab-masterplan" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-3">Site Master Plan & Execution Progress (L&T Package 2)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm" id="planTable">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Zone / Location</th>
+                <th class="p-2.5">Work Scope</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5">Remarks / Target</th>
+              </tr>
+            </thead>
+            <tbody id="planTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <div id="imgModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
     <img id="modalImg" src="" class="max-h-[90vh] max-w-[95vw] rounded-lg shadow-2xl border-2 border-white" />
@@ -155,7 +203,26 @@
 
   <script>
     // =========================================================================
-    // 1. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
+    // 1. CLIENT LOGIN CHECK (PASSWORD: 9049)
+    // =========================================================================
+    const CLIENT_PASSWORD = "9049";
+    if (sessionStorage.getItem("ae_client_auth") === "true") {
+      document.getElementById("loginOverlay").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+    }
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("clientPwd").value.trim() === CLIENT_PASSWORD) {
+        sessionStorage.setItem("ae_client_auth", "true");
+        document.getElementById("loginOverlay").classList.add("hidden");
+        document.getElementById("appContainer").classList.remove("hidden");
+      } else {
+        document.getElementById("loginErr").classList.remove("hidden");
+      }
+    });
+
+    // =========================================================================
+    // 2. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
     // =========================================================================
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
@@ -176,14 +243,38 @@
 
     let workersCache = {};
     let monthAttCache = {};
+    let billsCache = {};
+    let planCache = {};
     let currentTab = 'muster';
+    let inlineEditEnabled = false;
+
+    function toggleInlineEdit() {
+      inlineEditEnabled = !inlineEditEnabled;
+      const btn = document.getElementById('inlineEditBtn');
+      btn.textContent = inlineEditEnabled ? 'Inline Edit: ON' : 'Inline Edit: OFF';
+      btn.className = inlineEditEnabled
+        ? 'bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded'
+        : 'bg-amber-600 hover:bg-amber-700 text-xs font-semibold px-3 py-1.5 rounded';
+      renderMuster();
+    }
 
     function switchTab(tab) {
       currentTab = tab;
-      ['muster', 'workers', 'bills'].forEach(t => {
+      ['muster', 'workers', 'bills', 'masterplan'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('btn-' + t).classList.toggle('active', t === tab);
       });
+    }
+
+    function getClientQuery() {
+      return (document.getElementById('clientQuickSearch').value || '').trim().toLowerCase();
+    }
+
+    function handleQuickSearch() {
+      renderMuster();
+      renderWorkers();
+      renderBillsTable();
+      renderPlanTable();
     }
 
     db.ref('workers').on('value', (snap) => {
@@ -201,10 +292,7 @@
       const ym = document.getElementById('musterMonth').value;
       if (attRef) attRef.off();
       attRef = db.ref('attendance_monthly/' + ym);
-      attRef.on('value', (snap) => {
-        monthAttCache = snap.val() || {};
-        renderMuster();
-      });
+      attRef.on('value', (snap) => { monthAttCache = snap.val() || {}; renderMuster(); });
     }
 
     function renderMuster() {
@@ -213,17 +301,22 @@
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
       const todayDayKey = todayStr.slice(0, 7) === ym ? todayStr.slice(8, 10) : null;
+      const q = getClientQuery();
 
       let headHtml = `<tr>
         <th class="p-2 sticky-col-1 min-w-[40px]">Sr.</th>
         <th class="p-2 sticky-col-2 min-w-[155px]">Worker Name</th>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        headHtml += `<th class="p-1 text-center min-w-[38px]">${d}</th>`;
-      }
+      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[42px]">${d}</th>`;
       headHtml += `<th class="p-2 text-right bg-slate-200 min-w-[65px]">Total Days</th></tr>`;
       document.getElementById('musterThead').innerHTML = headHtml;
 
-      const sorted = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
+      const sorted = Object.entries(workersCache)
+        .sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999))
+        .filter(([_, w], idx) => {
+          if (!q) return true;
+          return `${w.sr || idx + 1} ${w.name || ''} ${w.uan || ''} ${w.pan || ''}`.toLowerCase().includes(q);
+        });
+
       let bodyHtml = '';
       let presentToday = 0;
 
@@ -237,13 +330,27 @@
           const dk = String(d).padStart(2, '0');
           const c = wAtt[dk] || "";
           totalDays += (CODE_WEIGHTS[c] || 0);
-          let badge = '<span class="text-slate-300">-</span>';
-          if (c === 'P') badge = '<span class="bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">P</span>';
-          else if (c === 'A') badge = '<span class="bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">A</span>';
-          else if (c === 'P+1/2') badge = '<span class="bg-blue-100 text-blue-800 font-bold px-1 py-0.5 rounded text-[10px]">P+½</span>';
-          else if (c === 'P+P') badge = '<span class="bg-purple-100 text-purple-800 font-bold px-1 py-0.5 rounded text-[10px]">P+P</span>';
-          else if (c === '1/2') badge = '<span class="bg-amber-100 text-amber-800 font-bold px-1 py-0.5 rounded text-[10px]">½</span>';
-          cells += `<td class="p-1 text-center">${badge}</td>`;
+
+          if (inlineEditEnabled) {
+            cells += `<td class="p-0.5 text-center">
+              <select onchange="db.ref('attendance_monthly/${ym}/${wid}/${dk}').set(this.value || null)" class="border rounded text-[10px] font-bold px-0.5 py-0.5">
+                <option value="" ${c === "" ? "selected" : ""}>-</option>
+                <option value="P" ${c === "P" ? "selected" : ""}>P</option>
+                <option value="P+1/2" ${c === "P+1/2" ? "selected" : ""}>P+1/2</option>
+                <option value="P+P" ${c === "P+P" ? "selected" : ""}>P+P</option>
+                <option value="1/2" ${c === "1/2" ? "selected" : ""}>1/2</option>
+                <option value="A" ${c === "A" ? "selected" : ""}>A</option>
+              </select>
+            </td>`;
+          } else {
+            let badge = '<span class="text-slate-300">-</span>';
+            if (c === 'P') badge = '<span class="bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">P</span>';
+            else if (c === 'A') badge = '<span class="bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">A</span>';
+            else if (c === 'P+1/2') badge = '<span class="bg-blue-100 text-blue-800 font-bold px-1 py-0.5 rounded text-[10px]">P+½</span>';
+            else if (c === 'P+P') badge = '<span class="bg-purple-100 text-purple-800 font-bold px-1 py-0.5 rounded text-[10px]">P+P</span>';
+            else if (c === '1/2') badge = '<span class="bg-amber-100 text-amber-800 font-bold px-1 py-0.5 rounded text-[10px]">½</span>';
+            cells += `<td class="p-1 text-center">${badge}</td>`;
+          }
         }
 
         bodyHtml += `<tr class="hover:bg-slate-50">
@@ -259,7 +366,7 @@
     }
 
     function renderWorkers() {
-      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const q = getClientQuery();
       const filter = document.getElementById('kycFilter').value;
       const tbody = document.getElementById('workersTbody');
       tbody.innerHTML = '';
@@ -269,20 +376,22 @@
         const isComplete = Boolean(w.uan && w.pan && w.aadhaar && w.account && w.ifsc);
         if (filter === 'complete' && !isComplete) return;
         if (filter === 'pending' && isComplete) return;
-
-        const match = (w.name || '').toLowerCase().includes(q) || (w.uan || '').toLowerCase().includes(q) || (w.pan || '').toLowerCase().includes(q);
-        if (!match) return;
+        if (q && !`${w.sr || idx + 1} ${w.name || ''} ${w.uan || ''} ${w.pan || ''} ${w.account || ''}`.toLowerCase().includes(q)) return;
 
         const badge = isComplete
           ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full">Verified</span>'
           : '<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full">Pending</span>';
+
+        const aadhaarDisp = w.aadhaar
+          ? (w.aadhaar === "[Aadhaar Redacted]" ? '<span class="text-emerald-700 font-semibold">Verified On File</span>' : w.aadhaar)
+          : '<span class="text-red-500">Pending</span>';
 
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
           <td class="p-2.5 font-semibold">${w.sr || idx + 1}</td>
           <td class="p-2.5 font-semibold text-slate-900">${w.name}</td>
           <td class="p-2.5 font-mono text-xs">${w.uan || '-'}</td>
           <td class="p-2.5 font-mono text-xs">${w.pan || '-'}</td>
-          <td class="p-2.5 font-mono text-xs">${w.aadhaar || '-'}</td>
+          <td class="p-2.5 text-xs">${aadhaarDisp}</td>
           <td class="p-2.5 font-mono text-xs">${w.account || '-'}</td>
           <td class="p-2.5 font-mono text-xs">${w.ifsc || '-'}</td>
           <td class="p-2.5">${badge}</td>
@@ -290,40 +399,76 @@
       });
     }
 
-    db.ref('bills').limitToLast(25).on('value', (snap) => {
+    db.ref('bills').limitToLast(50).on('value', (snap) => {
+      billsCache = snap.val() || {};
+      renderBillsTable();
+    });
+
+    function renderBillsTable() {
+      const q = getClientQuery();
       const tbody = document.getElementById('billsTbody');
       tbody.innerHTML = '';
-      let total = 0;
-      const items = [];
-      snap.forEach(c => items.push(c.val()));
-      items.reverse();
+      let grandTotal = 0;
+
+      const items = Object.values(billsCache).reverse().filter(b => {
+        if (!q) return true;
+        const itemsStr = (b.items || []).map(i => `${i.desc} ${i.qty}`).join(' ');
+        return `${b.date || ''} ${b.site || ''} ${b.vendor || ''} ${b.item || ''} ${itemsStr} ${b.payment || ''} ${b.amount || ''}`.toLowerCase().includes(q);
+      });
 
       items.forEach(b => {
-        total += Number(b.amount || 0);
+        grandTotal += Number(b.amount || 0);
+        const itemsDisplay = (b.items && b.items.length)
+          ? b.items.map(it => `<div>• <b>${it.desc}</b> <span class="text-xs text-slate-500">(${it.qty || '-'})</span> ${it.amt ? '— ₹' + it.amt : ''}</div>`).join('')
+          : `${b.item || ''} <span class="text-xs text-slate-500">(${b.qty || ''})</span>`;
+
         const photosHtml = (b.photos || []).map(src =>
-          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1" />`
+          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1 hover:scale-105 transition" />`
         ).join('') || '-';
 
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
           <td class="p-2.5 whitespace-nowrap">${b.date || ''}</td>
-          <td class="p-2.5">${b.site || ''}</td>
+          <td class="p-2.5 font-medium">${b.site || ''}</td>
           <td class="p-2.5">${b.vendor || ''}</td>
-          <td class="p-2.5">${b.item || ''} (${b.qty || ''})</td>
+          <td class="p-2.5 text-xs">${itemsDisplay}</td>
           <td class="p-2.5 text-xs">${b.payment || ''}</td>
           <td class="p-2.5 text-right font-bold">₹${Number(b.amount || 0).toLocaleString('en-IN')}</td>
-          <td class="p-2.5">${photosHtml}</td>
+          <td class="p-2.5 whitespace-nowrap">${photosHtml}</td>
         </tr>`;
       });
-      document.getElementById('kpiBillsTotal').textContent = '₹' + total.toLocaleString('en-IN');
-    });
 
-    function openModal(src) {
-      document.getElementById('modalImg').src = src;
-      document.getElementById('imgModal').classList.remove('hidden');
+      document.getElementById('kpiBillsTotal').textContent = '₹' + grandTotal.toLocaleString('en-IN');
+      document.getElementById('billsTfoot').innerHTML = `<tr>
+        <td colspan="5" class="p-3 text-right uppercase text-xs text-slate-700">Grand Total Material Bills:</td>
+        <td class="p-3 text-right text-base text-slate-950">₹${grandTotal.toLocaleString('en-IN')}</td>
+        <td></td>
+      </tr>`;
     }
 
+    db.ref('master_plan').on('value', (snap) => {
+      planCache = snap.val() || {};
+      renderPlanTable();
+    });
+
+    function renderPlanTable() {
+      const q = getClientQuery();
+      const tbody = document.getElementById('planTbody');
+      tbody.innerHTML = '';
+      Object.values(planCache).forEach(p => {
+        if (q && !`${p.zone || ''} ${p.scope || ''} ${p.status || ''} ${p.remarks || ''}`.toLowerCase().includes(q)) return;
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold">${p.zone || ''}</td>
+          <td class="p-2.5">${p.scope || ''}</td>
+          <td class="p-2.5"><span class="bg-blue-100 text-blue-900 text-xs font-bold px-2 py-0.5 rounded">${p.status || ''}</span></td>
+          <td class="p-2.5 text-xs text-slate-600">${p.remarks || '-'}</td>
+        </tr>`;
+      });
+    }
+
+    function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
+
     function exportExcel() {
-      const map = { muster: 'musterTable', workers: 'workersTable', bills: 'billsTable' };
+      const map = { muster: 'musterTable', workers: 'workersTable', bills: 'billsTable', masterplan: 'planTable' };
       const wb = XLSX.utils.table_to_book(document.getElementById(map[currentTab]), { sheet: currentTab.toUpperCase() });
       XLSX.writeFile(wb, `Achyuth_Enterprises_Report_${todayStr}.xlsx`);
     }

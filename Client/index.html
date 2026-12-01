@@ -50,7 +50,7 @@
           <p class="text-xs text-slate-300">Water Supply Operations • Live Muster Card, KYC, Master Plan & Material Bills</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <span class="text-xs bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full font-medium">● Live Synced</span>
+          <span id="connBadge" class="text-xs bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full font-medium">● Active (36 Workers)</span>
           <button id="inlineEditBtn" onclick="toggleInlineEdit()" class="bg-amber-600 hover:bg-amber-700 text-xs font-semibold px-3 py-1.5 rounded">
             Inline Edit: OFF
           </button>
@@ -85,23 +85,23 @@
       <!-- Navigation & Universal Quick Search -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 no-print">
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Monthly Muster Card</button>
+          <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Attendance & Total Days</button>
           <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Manpower KYC & Bank (36)</button>
           <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Hardware Bills & Gallery</button>
           <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Site Master Plan</button>
         </div>
         <div class="relative w-full md:w-80">
-          <input type="text" id="clientQuickSearch" oninput="handleQuickSearch()" placeholder="Universal Search: Worker, UAN, PAN, Bill, Site..."
-            class="w-full border-2 border-slate-300 focus:border-slate-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-medium focus:outline-none" />
+          <input type="text" id="clientQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker Name, Sr., UAN, PAN, Bill..."
+            class="w-full border-2 border-slate-400 focus:border-slate-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-semibold focus:outline-none" />
           <button type="button" onclick="document.getElementById('clientQuickSearch').value=''; handleQuickSearch();" class="absolute right-2.5 top-1.5 text-slate-500 font-bold">✕</button>
         </div>
       </div>
 
-      <!-- ==================== TAB 1: MONTHLY MASTER MUSTER CARD ==================== -->
+      <!-- ==================== TAB 1: CLEAN ATTENDANCE & TOTAL DAYS SHEET ==================== -->
       <section id="tab-muster" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Monthly Site Attendance Muster Card</h2>
+            <h2 class="text-base font-bold text-slate-900">Monthly Site Attendance Muster & Total Days Report</h2>
             <p class="text-xs text-slate-500">P = Present (1.0) | P+1/2 = Night Shift 6–9 PM (1.5) | P+P = Night After 9 PM (2.0) | 1/2 = Half Day | A = Absent</p>
           </div>
           <div class="flex items-center gap-2 no-print">
@@ -222,7 +222,52 @@
     });
 
     // =========================================================================
-    // 2. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
+    // 2. ALL 36 WORKERS DEFAULT DATA
+    // =========================================================================
+    const MASTER_36_WORKERS = [
+      {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"[Aadhaar Redacted]","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"[Aadhaar Redacted]","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","rate":600},
+      {"sr":3,"name":"Arun Vitthal Pawar","uan":"101813281503","pan":"GWBPP8871D","aadhaar":"[Aadhaar Redacted]","account":"9946218029","ifsc":"KKBK0001782","role":"Helper","rate":600},
+      {"sr":4,"name":"Ashish Kumar","uan":"102365732681","pan":"","aadhaar":"","account":"50100895749227","ifsc":"HDFC0007845","role":"Helper","rate":600},
+      {"sr":5,"name":"Balaji Nagorao Bansode","uan":"102313500450","pan":"ITSPB3830C","aadhaar":"[Aadhaar Redacted]","account":"00000045417783132","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":6,"name":"Bhura Das","uan":"101262052097","pan":"ITVPB3743R","aadhaar":"[Aadhaar Redacted]","account":"058410044179","ifsc":"IPOS0000001","role":"Helper","rate":600},
+      {"sr":7,"name":"Chhottelal Verma","uan":"101636698182","pan":"ATKPL1805H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":8,"name":"Ganesh Babarao Chavan","uan":"101812331674","pan":"ANFPC7936D","aadhaar":"[Aadhaar Redacted]","account":"00000040395453043","ifsc":"SBIN0013283","role":"Helper","rate":600},
+      {"sr":9,"name":"Ganesh Prakash Panchal","uan":"101351093094","pan":"BSQPP9856G","aadhaar":"[Aadhaar Redacted]","account":"148810110004241","ifsc":"BKID0001488","role":"Helper","rate":600},
+      {"sr":10,"name":"Kamlesh Kumar","uan":"102278024420","pan":"PDPPK4183M","aadhaar":"[Aadhaar Redacted]","account":"50100730759978","ifsc":"HDFC0002656","role":"Helper","rate":600},
+      {"sr":11,"name":"Karan Waghmare","uan":"102176386430","pan":"AGQPW5162K","aadhaar":"[Aadhaar Redacted]","account":"80056238273","ifsc":"MAHG0004501","role":"Helper","rate":600},
+      {"sr":12,"name":"Lekhram","uan":"101197446064","pan":"BPXPL2289D","aadhaar":"[Aadhaar Redacted]","account":"50100892743689","ifsc":"HDFC0001791","role":"Helper","rate":600},
+      {"sr":13,"name":"Mahesh Prasad","uan":"101182284638","pan":"HGIPM3561F","aadhaar":"[Aadhaar Redacted]","account":"058410091765","ifsc":"IPOS0000001","role":"Helper","rate":600},
+      {"sr":14,"name":"Prakash Kaknu Lohbande","uan":"102366652551","pan":"ARRPL8656R","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":15,"name":"Rajaram","uan":"102313705269","pan":"ESNPR1355C","aadhaar":"[Aadhaar Redacted]","account":"7886655017","ifsc":"IDIB000P563","role":"Helper","rate":600},
+      {"sr":16,"name":"Rakesh Pabhu Varma","uan":"102214134204","pan":"HTFPR4686Q","aadhaar":"[Aadhaar Redacted]","account":"50100892743663","ifsc":"HDFC0001791","role":"Helper","rate":600},
+      {"sr":17,"name":"Ram Kumar","uan":"101384244919","pan":"GHJPR8257N","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":18,"name":"Ramsaran Varma","uan":"101771300361","pan":"IGWPR0808D","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":19,"name":"Shiv Shankar","uan":"101490934804","pan":"","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":20,"name":"Shivasampat","uan":"101525564216","pan":"NAKPS7043L","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":21,"name":"Shivshankar","uan":"101279976073","pan":"RNFPS0101H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":22,"name":"Sudheer Kumar","uan":"102283573996","pan":"QPXPK3923J","aadhaar":"[Aadhaar Redacted]","account":"50100895748980","ifsc":"HDFC0007845","role":"Helper","rate":600},
+      {"sr":23,"name":"Anil Kumar","uan":"102005923181","pan":"GQGPA7627R","aadhaar":"[Aadhaar Redacted]","account":"54610100005868","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
+      {"sr":24,"name":"Raj Bahdur","uan":"102423664316","pan":"","aadhaar":"[Aadhaar Redacted]","account":"41267712500","ifsc":"SBIN0000110","role":"Helper","rate":600},
+      {"sr":25,"name":"Ranju","uan":"101883739562","pan":"CZZPR7631A","aadhaar":"[Aadhaar Redacted]","account":"50100917754198","ifsc":"HDFC0009848","role":"Helper","rate":600},
+      {"sr":26,"name":"Saroj Kumar","uan":"101156907651","pan":"GYPPK8448R","aadhaar":"[Aadhaar Redacted]","account":"54610100009144","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
+      {"sr":27,"name":"Goutam Mahadu Sonkamble","uan":"101437465928","pan":"HZFPS1603Q","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":28,"name":"Madhukar","uan":"102423234974","pan":"AISPW9196M","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":29,"name":"Chunvaad","uan":"102365736286","pan":"DIJPC7172Q","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":30,"name":"Indrajeet","uan":"102000654645","pan":"AEMPY8394R","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":31,"name":"Mahendra Kumar","uan":"102313705823","pan":"ETHPK9165G","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":32,"name":"Dinesh","uan":"101354867387","pan":"FZYPD9855E","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":33,"name":"Lavkush","uan":"101409896515","pan":"BBIPL4662H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":34,"name":"Jitendra","uan":"101706055391","pan":"DJFPJ5559A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":35,"name":"Kalyan","uan":"101849312909","pan":"OBIPK4989P","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
+      {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600}
+    ];
+
+    let workersCache = {};
+    MASTER_36_WORKERS.forEach(w => { workersCache['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
+
+    // =========================================================================
+    // 3. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
     // =========================================================================
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
@@ -234,17 +279,21 @@
       appId: "YOUR_APP_ID"
     };
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    let db = null;
+    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
+    if (isFirebaseConfigured) {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      document.getElementById("connBadge").textContent = "● Firebase Live Synced";
+    }
 
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('musterMonth').value = todayStr.slice(0, 7);
 
-    let workersCache = {};
-    let monthAttCache = {};
-    let billsCache = {};
-    let planCache = {};
+    let monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + todayStr.slice(0, 7)) || "{}");
+    let billsCache = JSON.parse(localStorage.getItem("ae_bills") || "{}");
+    let planCache = JSON.parse(localStorage.getItem("ae_plan") || "{}");
     let currentTab = 'muster';
     let inlineEditEnabled = false;
 
@@ -266,30 +315,34 @@
       });
     }
 
-    function getClientQuery() {
-      return (document.getElementById('clientQuickSearch').value || '').trim().toLowerCase();
+    function getClientQuery() { return (document.getElementById('clientQuickSearch').value || '').trim().toLowerCase(); }
+    function handleQuickSearch() { renderMuster(); renderWorkers(); renderBillsTable(); renderPlanTable(); }
+
+    if (db) {
+      db.ref('workers').on('value', (snap) => {
+        const val = snap.val();
+        if (val && Object.keys(val).length > 0) workersCache = val;
+        updateWorkerKpis();
+        renderWorkers();
+        renderMuster();
+      });
     }
 
-    function handleQuickSearch() {
-      renderMuster();
-      renderWorkers();
-      renderBillsTable();
-      renderPlanTable();
-    }
-
-    db.ref('workers').on('value', (snap) => {
-      workersCache = snap.val() || {};
+    function updateWorkerKpis() {
       const list = Object.values(workersCache);
       document.getElementById('kpiTotalWorkers').textContent = list.length;
       const complete = list.filter(w => w.uan && w.pan && w.aadhaar && w.account && w.ifsc).length;
       document.getElementById('kpiCompleteKyc').textContent = `${complete} / ${list.length}`;
-      renderWorkers();
-      renderMuster();
-    });
+    }
 
     let attRef = null;
     function loadMuster() {
       const ym = document.getElementById('musterMonth').value;
+      if (!db) {
+        monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + ym) || "{}");
+        renderMuster();
+        return;
+      }
       if (attRef) attRef.off();
       attRef = db.ref('attendance_monthly/' + ym);
       attRef.on('value', (snap) => { monthAttCache = snap.val() || {}; renderMuster(); });
@@ -305,24 +358,27 @@
 
       let headHtml = `<tr>
         <th class="p-2 sticky-col-1 min-w-[40px]">Sr.</th>
-        <th class="p-2 sticky-col-2 min-w-[155px]">Worker Name</th>`;
+        <th class="p-2 sticky-col-2 min-w-[155px]">Worker Name</th>
+        <th class="p-2 min-w-[110px]">UAN</th>`;
       for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[42px]">${d}</th>`;
-      headHtml += `<th class="p-2 text-right bg-slate-200 min-w-[65px]">Total Days</th></tr>`;
+      headHtml += `
+        <th class="p-2 text-center bg-emerald-50 text-emerald-900 min-w-[50px]">P</th>
+        <th class="p-2 text-center bg-blue-50 text-blue-900 min-w-[50px]">OT</th>
+        <th class="p-2 text-center bg-red-50 text-red-900 min-w-[45px]">A</th>
+        <th class="p-2 text-right bg-slate-200 min-w-[70px]">Total Days</th>
+      </tr>`;
       document.getElementById('musterThead').innerHTML = headHtml;
 
       const sorted = Object.entries(workersCache)
         .sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999))
-        .filter(([_, w], idx) => {
-          if (!q) return true;
-          return `${w.sr || idx + 1} ${w.name || ''} ${w.uan || ''} ${w.pan || ''}`.toLowerCase().includes(q);
-        });
+        .filter(([_, w], idx) => !q || `${w.sr || idx + 1} ${w.name || ''} ${w.uan || ''} ${w.pan || ''}`.toLowerCase().includes(q));
 
       let bodyHtml = '';
       let presentToday = 0;
 
       sorted.forEach(([wid, w], idx) => {
         const wAtt = monthAttCache[wid] || {};
-        let totalDays = 0;
+        let totalDays = 0, pCount = 0, otCount = 0, aCount = 0;
         if (todayDayKey && (CODE_WEIGHTS[wAtt[todayDayKey]] || 0) > 0) presentToday++;
 
         let cells = '';
@@ -330,10 +386,13 @@
           const dk = String(d).padStart(2, '0');
           const c = wAtt[dk] || "";
           totalDays += (CODE_WEIGHTS[c] || 0);
+          if (c === 'P') pCount++;
+          if (c === 'P+1/2' || c === 'P+P') otCount++;
+          if (c === 'A') aCount++;
 
           if (inlineEditEnabled) {
             cells += `<td class="p-0.5 text-center">
-              <select onchange="db.ref('attendance_monthly/${ym}/${wid}/${dk}').set(this.value || null)" class="border rounded text-[10px] font-bold px-0.5 py-0.5">
+              <select onchange="updateClientCell('${ym}', '${wid}', '${dk}', this.value)" class="border rounded text-[10px] font-bold px-0.5 py-0.5">
                 <option value="" ${c === "" ? "selected" : ""}>-</option>
                 <option value="P" ${c === "P" ? "selected" : ""}>P</option>
                 <option value="P+1/2" ${c === "P+1/2" ? "selected" : ""}>P+1/2</option>
@@ -356,13 +415,26 @@
         bodyHtml += `<tr class="hover:bg-slate-50">
           <td class="p-2 sticky-col-1 font-semibold">${w.sr || idx + 1}</td>
           <td class="p-2 sticky-col-2 font-semibold text-slate-900 whitespace-nowrap">${w.name}</td>
+          <td class="p-2 font-mono text-[11px]">${w.uan || '-'}</td>
           ${cells}
-          <td class="p-2 text-right font-bold bg-slate-50">${totalDays}</td>
+          <td class="p-2 text-center font-semibold text-emerald-700">${pCount}</td>
+          <td class="p-2 text-center font-semibold text-blue-700">${otCount}</td>
+          <td class="p-2 text-center font-semibold text-red-700">${aCount}</td>
+          <td class="p-2 text-right font-extrabold bg-slate-100">${totalDays}</td>
         </tr>`;
       });
 
       document.getElementById('musterTbody').innerHTML = bodyHtml;
       document.getElementById('kpiPresentToday').textContent = presentToday;
+    }
+
+    function updateClientCell(ym, wid, dk, val) {
+      if (!monthAttCache[wid]) monthAttCache[wid] = {};
+      if (val === "") delete monthAttCache[wid][dk];
+      else monthAttCache[wid][dk] = val;
+      localStorage.setItem("ae_att_" + ym, JSON.stringify(monthAttCache));
+      renderMuster();
+      if (db) db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val || null);
     }
 
     function renderWorkers() {
@@ -399,10 +471,9 @@
       });
     }
 
-    db.ref('bills').limitToLast(50).on('value', (snap) => {
-      billsCache = snap.val() || {};
-      renderBillsTable();
-    });
+    if (db) {
+      db.ref('bills').limitToLast(50).on('value', (snap) => { billsCache = snap.val() || {}; renderBillsTable(); });
+    }
 
     function renderBillsTable() {
       const q = getClientQuery();
@@ -423,7 +494,7 @@
           : `${b.item || ''} <span class="text-xs text-slate-500">(${b.qty || ''})</span>`;
 
         const photosHtml = (b.photos || []).map(src =>
-          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1 hover:scale-105 transition" />`
+          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1" />`
         ).join('') || '-';
 
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
@@ -445,10 +516,9 @@
       </tr>`;
     }
 
-    db.ref('master_plan').on('value', (snap) => {
-      planCache = snap.val() || {};
-      renderPlanTable();
-    });
+    if (db) {
+      db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
+    }
 
     function renderPlanTable() {
       const q = getClientQuery();
@@ -473,6 +543,10 @@
       XLSX.writeFile(wb, `Achyuth_Enterprises_Report_${todayStr}.xlsx`);
     }
 
+    updateWorkerKpis();
+    renderWorkers();
+    renderBillsTable();
+    renderPlanTable();
     loadMuster();
   </script>
 </body>

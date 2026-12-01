@@ -12,9 +12,9 @@
     body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; }
     .tab-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
     .sticky-col-1 { position: sticky; left: 0; background: #fff; z-index: 10; }
-    .sticky-col-2 { position: sticky; left: 42px; background: #fff; z-index: 10; border-right: 2px solid #cbd5e1; }
+    .sticky-col-2 { position: sticky; left: 40px; background: #fff; z-index: 10; border-right: 2px solid #cbd5e1; }
     thead .sticky-col-1, thead .sticky-col-2 { background: #f1f5f9; z-index: 20; }
-    .att-cell { appearance: none; text-align: center; font-weight: 700; cursor: pointer; border-radius: 4px; padding: 3px 2px; font-size: 11px; width: 48px; }
+    .att-cell { appearance: none; text-align: center; font-weight: 700; cursor: pointer; border-radius: 4px; padding: 3px 2px; font-size: 11px; width: 46px; }
     .code-P { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .code-A { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .code-P12 { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
@@ -48,17 +48,19 @@
   <!-- ==================== MAIN ADMIN PORTAL ==================== -->
   <div id="appContainer" class="hidden">
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
-      <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="max-w-[1700px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN</h1>
-          <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Live Sync Portal</p>
+          <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Automated Payroll & Muster Portal</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <span id="connBadge" class="text-xs bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full">● Active (36 Workers)</span>
           <button onclick="syncMasterAndClearOldAttendance()" class="bg-red-600 hover:bg-red-700 text-xs font-bold px-3 py-1.5 rounded shadow">
             Reset Old Hajeri & Sync 36 Workers
           </button>
-          <button onclick="exportCurrentTabExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold px-3 py-1.5 rounded">Export Excel</button>
+          <button onclick="exportTwoSheetExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded shadow">
+            Export 2-Sheet Excel
+          </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
           <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded border border-slate-600">Lock</button>
         </div>
@@ -66,36 +68,38 @@
     </header>
 
     <!-- Navigation & Universal Quick Search -->
-    <div class="max-w-[1600px] mx-auto px-4 pt-4 space-y-3 no-print">
+    <div class="max-w-[1700px] mx-auto px-4 pt-4 space-y-3 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">1. Master Muster & Salary</button>
-          <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">2. Advance / हफ्ता</button>
-          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">3. Workers & KYC (36)</button>
-          <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">4. Hardware Bills</button>
-          <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">5. Site Master Plan</button>
+          <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn active px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">1. Payroll & Bank Sheet</button>
+          <button onclick="switchTab('attdays')" id="btn-attdays" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">2. Attendance Days Only</button>
+          <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">3. Advance / हफ्ता</button>
+          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">4. Workers, Salary Type & KYC (36)</button>
+          <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">5. Hardware Bills</button>
+          <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">6. Site Master Plan</button>
         </div>
         <div class="relative w-full md:w-80">
-          <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker Name, Sr., UAN, PAN, Bill..."
+          <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker, UAN, PAN, Bank, Bill..."
             class="w-full border-2 border-blue-500 focus:border-blue-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-semibold focus:outline-none bg-blue-50/40" />
           <button type="button" onclick="clearQuickSearch()" class="absolute right-2.5 top-1.5 text-slate-500 hover:text-slate-900 text-sm font-bold">✕</button>
         </div>
       </div>
     </div>
 
-    <main class="max-w-[1600px] mx-auto px-4 py-4 space-y-5">
+    <main class="max-w-[1700px] mx-auto px-4 py-4 space-y-5">
 
-      <!-- ==================== TAB 1: MASTER MUSTER & PAYROLL ==================== -->
-      <section id="tab-muster" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
+      <!-- ==================== TAB 1: PAYROLL & BANK SHEET (DAILY + FIXED MONTHLY) ==================== -->
+      <section id="tab-payroll" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
-            <h2 class="text-base font-bold text-blue-950">Monthly Master Card & Automated Salary Sheet</h2>
+            <h2 class="text-base font-bold text-blue-950">Sheet 1: Master Payroll, Leave Authority & Bank Payment Sheet</h2>
             <p class="text-xs text-slate-600 mt-0.5">
-              <span class="font-bold text-emerald-700">P</span> = 1.0 |
-              <span class="font-bold text-blue-700">P+1/2</span> = 1.5 (6–9 PM OT) |
-              <span class="font-bold text-purple-700">P+P</span> = 2.0 (After 9 PM) |
+              Codes: <span class="font-bold text-emerald-700">P</span> = 1.0 |
+              <span class="font-bold text-blue-700">P+1/2</span> = 1.5 |
+              <span class="font-bold text-purple-700">P+P</span> = 2.0 |
               <span class="font-bold text-amber-700">1/2</span> = 0.5 |
-              <span class="font-bold text-red-700">A</span> = 0
+              <span class="font-bold text-red-700">A</span> = 0 •
+              For <b>Fixed Monthly</b> staff, choose <b>Full Salary</b> or <b>Deduct Leaves</b> below.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
@@ -111,18 +115,38 @@
           <div class="bg-slate-50 p-3 rounded-lg border"><span class="text-slate-500 font-semibold">Total Man-Days:</span> <span id="sumTotalDays" class="text-base font-bold text-slate-900 ml-1">0</span></div>
           <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200"><span class="text-emerald-700 font-semibold">Gross Salary:</span> <span id="sumGrossSalary" class="text-base font-bold text-emerald-900 ml-1">₹0</span></div>
           <div class="bg-amber-50 p-3 rounded-lg border border-amber-200"><span class="text-amber-700 font-semibold">Total Advance (हफ्ता):</span> <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span></div>
-          <div class="bg-blue-50 p-3 rounded-lg border border-blue-200"><span class="text-blue-800 font-semibold">Net Payable:</span> <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span></div>
+          <div class="bg-blue-50 p-3 rounded-lg border border-blue-200"><span class="text-blue-800 font-semibold">Net Bank/Cash Payable:</span> <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span></div>
         </div>
 
         <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
-          <table class="w-full text-left border-collapse text-xs" id="musterTable">
-            <thead id="musterThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
-            <tbody id="musterTbody" class="divide-y divide-slate-200"></tbody>
+          <table class="w-full text-left border-collapse text-xs" id="payrollTable">
+            <thead id="payrollThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
+            <tbody id="payrollTbody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: ADVANCE / हफ्ता REGISTER ==================== -->
+      <!-- ==================== TAB 2: CLEAN ATTENDANCE & TOTAL DAYS SHEET ==================== -->
+      <section id="tab-attdays" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <h2 class="text-base font-bold text-blue-950">Sheet 2: Clean Attendance & Total Days Calculation Sheet (No Salary Columns)</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Shows only Worker Name, UAN, 1–31 Date Attendance & Final Total Days Calculation</p>
+          </div>
+          <button onclick="exportSingleSheet('attDaysTable', 'Attendance_Days_Only')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg no-print">
+            Download Attendance Sheet Excel
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
+          <table class="w-full text-left border-collapse text-xs" id="attDaysTable">
+            <thead id="attDaysThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
+            <tbody id="attDaysTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ADVANCE / हफ्ता REGISTER ==================== -->
       <section id="tab-advances" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
@@ -164,14 +188,14 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: WORKER MASTER & KYC ==================== -->
+      <!-- ==================== TAB 4: WORKER MASTER, PAY TYPE & KYC ==================== -->
       <section id="tab-workers" class="hidden space-y-5">
         <div id="workerFormBox" class="bg-white p-5 rounded-xl shadow-sm border-2 border-blue-200 no-print">
           <div class="flex justify-between items-center mb-3 border-b pb-2">
-            <h2 id="workerFormTitle" class="text-base font-bold text-blue-950">Add / Edit Worker Daily Rate, KYC (Aadhaar, PAN, UAN) & Bank Details</h2>
+            <h2 id="workerFormTitle" class="text-base font-bold text-blue-950">Add / Edit Worker Salary Type (Daily vs Fixed Monthly), KYC & Bank Details</h2>
             <button type="button" onclick="resetWorkerForm()" class="text-xs text-slate-500 hover:text-slate-800 underline">Clear Form</button>
           </div>
-          <form id="workerForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <form id="workerForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
             <input type="hidden" id="wId" />
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Worker Name *</label>
@@ -180,13 +204,20 @@
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Role</label>
               <select id="wRole" class="w-full border rounded-lg px-3 py-2 text-sm">
-                <option value="Helper">Helper (₹600)</option>
-                <option value="Fitter / Mason">Fitter / Mason (₹700)</option>
-                <option value="Supervisor">Supervisor (₹800)</option>
+                <option value="Helper">Helper</option>
+                <option value="Fitter / Mason">Fitter / Mason</option>
+                <option value="Supervisor">Supervisor</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Daily Rate (₹) *</label>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Payment Basis *</label>
+              <select id="wPayType" onchange="onPayTypeChange()" class="w-full border rounded-lg px-3 py-2 text-sm font-bold text-blue-950 bg-blue-50">
+                <option value="daily">Daily Wages (Per Day)</option>
+                <option value="monthly">Fixed Monthly Salary</option>
+              </select>
+            </div>
+            <div>
+              <label id="wRateLabel" class="block text-[11px] font-semibold text-slate-500 mb-0.5">Daily Rate (₹) *</label>
               <input type="number" id="wRate" value="600" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
             </div>
             <div>
@@ -205,11 +236,11 @@
               <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Bank Account No.</label>
               <input type="text" id="wAccount" placeholder="Account Number" class="w-full border rounded-lg px-3 py-2 text-sm font-mono" />
             </div>
-            <div>
+            <div class="md:col-span-2">
               <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">IFSC Code</label>
               <div class="flex gap-2">
                 <input type="text" id="wIfsc" placeholder="SBIN00..." class="w-full border rounded-lg px-3 py-2 text-sm uppercase font-mono" />
-                <button type="submit" id="saveWorkerBtn" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save</button>
+                <button type="submit" id="saveWorkerBtn" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-5 py-2 text-sm whitespace-nowrap">Save</button>
               </div>
             </div>
           </form>
@@ -217,21 +248,21 @@
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <div class="flex justify-between items-center mb-3">
-            <h3 class="text-base font-bold text-slate-800">Consolidated Workers KYC & Bank List (<span id="workerCount">0</span>)</h3>
-            <span class="text-xs text-slate-500 no-print">Click <b>Edit</b> on any row to update Aadhaar, PAN, Bank or Rate</span>
+            <h3 class="text-base font-bold text-slate-800">Consolidated Workers, Salary Basis, KYC & Bank List (<span id="workerCount">0</span>)</h3>
+            <span class="text-xs text-slate-500 no-print">Click <b>Edit</b> to switch any worker between Daily Wages & Fixed Monthly Salary</span>
           </div>
           <table class="w-full text-left border-collapse text-xs md:text-sm" id="workersTable">
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
                 <th class="p-2.5">Sr.</th>
                 <th class="p-2.5">Worker Name</th>
-                <th class="p-2.5">Rate</th>
+                <th class="p-2.5">Pay Type</th>
+                <th class="p-2.5">Rate / Salary</th>
                 <th class="p-2.5">UAN / PF</th>
                 <th class="p-2.5">PAN</th>
                 <th class="p-2.5">Aadhaar</th>
                 <th class="p-2.5">Bank A/C</th>
                 <th class="p-2.5">IFSC</th>
-                <th class="p-2.5">Status</th>
                 <th class="p-2.5 no-print">Edit / Delete</th>
               </tr>
             </thead>
@@ -240,7 +271,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: MULTI-ITEM HARDWARE BILLS ==================== -->
+      <!-- ==================== TAB 5: MULTI-ITEM HARDWARE BILLS ==================== -->
       <section id="tab-bills" class="hidden space-y-6">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">Add / Edit Multi-Item Hardware Bill (Auto-Compressed Photo Gallery)</h2>
@@ -317,7 +348,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: SITE MASTER PLAN ==================== -->
+      <!-- ==================== TAB 6: SITE MASTER PLAN ==================== -->
       <section id="tab-masterplan" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Site Master Plan & Work Progress Entry (L&T Package 2)</h2>
@@ -386,48 +417,47 @@
     }
 
     // =========================================================================
-    // 2. ALL 36 WORKERS MASTER DATA (LOADED INSTANTLY SO SEARCH ALWAYS WORKS)
+    // 2. ALL 36 WORKERS MASTER DATA
     // =========================================================================
     const MASTER_36_WORKERS = [
-      {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"[Aadhaar Redacted]","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"[Aadhaar Redacted]","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","rate":600},
-      {"sr":3,"name":"Arun Vitthal Pawar","uan":"101813281503","pan":"GWBPP8871D","aadhaar":"[Aadhaar Redacted]","account":"9946218029","ifsc":"KKBK0001782","role":"Helper","rate":600},
-      {"sr":4,"name":"Ashish Kumar","uan":"102365732681","pan":"","aadhaar":"","account":"50100895749227","ifsc":"HDFC0007845","role":"Helper","rate":600},
-      {"sr":5,"name":"Balaji Nagorao Bansode","uan":"102313500450","pan":"ITSPB3830C","aadhaar":"[Aadhaar Redacted]","account":"00000045417783132","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":6,"name":"Bhura Das","uan":"101262052097","pan":"ITVPB3743R","aadhaar":"[Aadhaar Redacted]","account":"058410044179","ifsc":"IPOS0000001","role":"Helper","rate":600},
-      {"sr":7,"name":"Chhottelal Verma","uan":"101636698182","pan":"ATKPL1805H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":8,"name":"Ganesh Babarao Chavan","uan":"101812331674","pan":"ANFPC7936D","aadhaar":"[Aadhaar Redacted]","account":"00000040395453043","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":9,"name":"Ganesh Prakash Panchal","uan":"101351093094","pan":"BSQPP9856G","aadhaar":"[Aadhaar Redacted]","account":"148810110004241","ifsc":"BKID0001488","role":"Helper","rate":600},
-      {"sr":10,"name":"Kamlesh Kumar","uan":"102278024420","pan":"PDPPK4183M","aadhaar":"[Aadhaar Redacted]","account":"50100730759978","ifsc":"HDFC0002656","role":"Helper","rate":600},
-      {"sr":11,"name":"Karan Waghmare","uan":"102176386430","pan":"AGQPW5162K","aadhaar":"[Aadhaar Redacted]","account":"80056238273","ifsc":"MAHG0004501","role":"Helper","rate":600},
-      {"sr":12,"name":"Lekhram","uan":"101197446064","pan":"BPXPL2289D","aadhaar":"[Aadhaar Redacted]","account":"50100892743689","ifsc":"HDFC0001791","role":"Helper","rate":600},
-      {"sr":13,"name":"Mahesh Prasad","uan":"101182284638","pan":"HGIPM3561F","aadhaar":"[Aadhaar Redacted]","account":"058410091765","ifsc":"IPOS0000001","role":"Helper","rate":600},
-      {"sr":14,"name":"Prakash Kaknu Lohbande","uan":"102366652551","pan":"ARRPL8656R","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":15,"name":"Rajaram","uan":"102313705269","pan":"ESNPR1355C","aadhaar":"[Aadhaar Redacted]","account":"7886655017","ifsc":"IDIB000P563","role":"Helper","rate":600},
-      {"sr":16,"name":"Rakesh Pabhu Varma","uan":"102214134204","pan":"HTFPR4686Q","aadhaar":"[Aadhaar Redacted]","account":"50100892743663","ifsc":"HDFC0001791","role":"Helper","rate":600},
-      {"sr":17,"name":"Ram Kumar","uan":"101384244919","pan":"GHJPR8257N","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":18,"name":"Ramsaran Varma","uan":"101771300361","pan":"IGWPR0808D","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":19,"name":"Shiv Shankar","uan":"101490934804","pan":"","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":20,"name":"Shivasampat","uan":"101525564216","pan":"NAKPS7043L","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":21,"name":"Shivshankar","uan":"101279976073","pan":"RNFPS0101H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":22,"name":"Sudheer Kumar","uan":"102283573996","pan":"QPXPK3923J","aadhaar":"[Aadhaar Redacted]","account":"50100895748980","ifsc":"HDFC0007845","role":"Helper","rate":600},
-      {"sr":23,"name":"Anil Kumar","uan":"102005923181","pan":"GQGPA7627R","aadhaar":"[Aadhaar Redacted]","account":"54610100005868","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
-      {"sr":24,"name":"Raj Bahdur","uan":"102423664316","pan":"","aadhaar":"[Aadhaar Redacted]","account":"41267712500","ifsc":"SBIN0000110","role":"Helper","rate":600},
-      {"sr":25,"name":"Ranju","uan":"101883739562","pan":"CZZPR7631A","aadhaar":"[Aadhaar Redacted]","account":"50100917754198","ifsc":"HDFC0009848","role":"Helper","rate":600},
-      {"sr":26,"name":"Saroj Kumar","uan":"101156907651","pan":"GYPPK8448R","aadhaar":"[Aadhaar Redacted]","account":"54610100009144","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
-      {"sr":27,"name":"Goutam Mahadu Sonkamble","uan":"101437465928","pan":"HZFPS1603Q","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":28,"name":"Madhukar","uan":"102423234974","pan":"AISPW9196M","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":29,"name":"Chunvaad","uan":"102365736286","pan":"DIJPC7172Q","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":30,"name":"Indrajeet","uan":"102000654645","pan":"AEMPY8394R","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":31,"name":"Mahendra Kumar","uan":"102313705823","pan":"ETHPK9165G","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":32,"name":"Dinesh","uan":"101354867387","pan":"FZYPD9855E","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":33,"name":"Lavkush","uan":"101409896515","pan":"BBIPL4662H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":34,"name":"Jitendra","uan":"101706055391","pan":"DJFPJ5559A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":35,"name":"Kalyan","uan":"101849312909","pan":"OBIPK4989P","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600}
+      {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"[Aadhaar Redacted]","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","payType":"daily","rate":600},
+      {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"[Aadhaar Redacted]","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","payType":"daily","rate":600},
+      {"sr":3,"name":"Arun Vitthal Pawar","uan":"101813281503","pan":"GWBPP8871D","aadhaar":"[Aadhaar Redacted]","account":"9946218029","ifsc":"KKBK0001782","role":"Helper","payType":"daily","rate":600},
+      {"sr":4,"name":"Ashish Kumar","uan":"102365732681","pan":"","aadhaar":"","account":"50100895749227","ifsc":"HDFC0007845","role":"Helper","payType":"daily","rate":600},
+      {"sr":5,"name":"Balaji Nagorao Bansode","uan":"102313500450","pan":"ITSPB3830C","aadhaar":"[Aadhaar Redacted]","account":"00000045417783132","ifsc":"SBIN0013283","role":"Helper","payType":"daily","rate":600},
+      {"sr":6,"name":"Bhura Das","uan":"101262052097","pan":"ITVPB3743R","aadhaar":"[Aadhaar Redacted]","account":"058410044179","ifsc":"IPOS0000001","role":"Helper","payType":"daily","rate":600},
+      {"sr":7,"name":"Chhottelal Verma","uan":"101636698182","pan":"ATKPL1805H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":8,"name":"Ganesh Babarao Chavan","uan":"101812331674","pan":"ANFPC7936D","aadhaar":"[Aadhaar Redacted]","account":"00000040395453043","ifsc":"SBIN0013283","role":"Helper","payType":"daily","rate":600},
+      {"sr":9,"name":"Ganesh Prakash Panchal","uan":"101351093094","pan":"BSQPP9856G","aadhaar":"[Aadhaar Redacted]","account":"148810110004241","ifsc":"BKID0001488","role":"Helper","payType":"daily","rate":600},
+      {"sr":10,"name":"Kamlesh Kumar","uan":"102278024420","pan":"PDPPK4183M","aadhaar":"[Aadhaar Redacted]","account":"50100730759978","ifsc":"HDFC0002656","role":"Helper","payType":"daily","rate":600},
+      {"sr":11,"name":"Karan Waghmare","uan":"102176386430","pan":"AGQPW5162K","aadhaar":"[Aadhaar Redacted]","account":"80056238273","ifsc":"MAHG0004501","role":"Helper","payType":"daily","rate":600},
+      {"sr":12,"name":"Lekhram","uan":"101197446064","pan":"BPXPL2289D","aadhaar":"[Aadhaar Redacted]","account":"50100892743689","ifsc":"HDFC0001791","role":"Helper","payType":"daily","rate":600},
+      {"sr":13,"name":"Mahesh Prasad","uan":"101182284638","pan":"HGIPM3561F","aadhaar":"[Aadhaar Redacted]","account":"058410091765","ifsc":"IPOS0000001","role":"Helper","payType":"daily","rate":600},
+      {"sr":14,"name":"Prakash Kaknu Lohbande","uan":"102366652551","pan":"ARRPL8656R","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":15,"name":"Rajaram","uan":"102313705269","pan":"ESNPR1355C","aadhaar":"[Aadhaar Redacted]","account":"7886655017","ifsc":"IDIB000P563","role":"Helper","payType":"daily","rate":600},
+      {"sr":16,"name":"Rakesh Pabhu Varma","uan":"102214134204","pan":"HTFPR4686Q","aadhaar":"[Aadhaar Redacted]","account":"50100892743663","ifsc":"HDFC0001791","role":"Helper","payType":"daily","rate":600},
+      {"sr":17,"name":"Ram Kumar","uan":"101384244919","pan":"GHJPR8257N","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":18,"name":"Ramsaran Varma","uan":"101771300361","pan":"IGWPR0808D","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":19,"name":"Shiv Shankar","uan":"101490934804","pan":"","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":20,"name":"Shivasampat","uan":"101525564216","pan":"NAKPS7043L","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":21,"name":"Shivshankar","uan":"101279976073","pan":"RNFPS0101H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":22,"name":"Sudheer Kumar","uan":"102283573996","pan":"QPXPK3923J","aadhaar":"[Aadhaar Redacted]","account":"50100895748980","ifsc":"HDFC0007845","role":"Helper","payType":"daily","rate":600},
+      {"sr":23,"name":"Anil Kumar","uan":"102005923181","pan":"GQGPA7627R","aadhaar":"[Aadhaar Redacted]","account":"54610100005868","ifsc":"BARB0RAJCHI","role":"Helper","payType":"daily","rate":600},
+      {"sr":24,"name":"Raj Bahdur","uan":"102423664316","pan":"","aadhaar":"[Aadhaar Redacted]","account":"41267712500","ifsc":"SBIN0000110","role":"Helper","payType":"daily","rate":600},
+      {"sr":25,"name":"Ranju","uan":"101883739562","pan":"CZZPR7631A","aadhaar":"[Aadhaar Redacted]","account":"50100917754198","ifsc":"HDFC0009848","role":"Helper","payType":"daily","rate":600},
+      {"sr":26,"name":"Saroj Kumar","uan":"101156907651","pan":"GYPPK8448R","aadhaar":"[Aadhaar Redacted]","account":"54610100009144","ifsc":"BARB0RAJCHI","role":"Helper","payType":"daily","rate":600},
+      {"sr":27,"name":"Goutam Mahadu Sonkamble","uan":"101437465928","pan":"HZFPS1603Q","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":28,"name":"Madhukar","uan":"102423234974","pan":"AISPW9196M","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":29,"name":"Chunvaad","uan":"102365736286","pan":"DIJPC7172Q","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":30,"name":"Indrajeet","uan":"102000654645","pan":"AEMPY8394R","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":31,"name":"Mahendra Kumar","uan":"102313705823","pan":"ETHPK9165G","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":32,"name":"Dinesh","uan":"101354867387","pan":"FZYPD9855E","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":33,"name":"Lavkush","uan":"101409896515","pan":"BBIPL4662H","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":34,"name":"Jitendra","uan":"101706055391","pan":"DJFPJ5559A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":35,"name":"Kalyan","uan":"101849312909","pan":"OBIPK4989P","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
+      {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600}
     ];
 
-    // Default workersCache populated immediately so search NEVER shows empty
     let workersCache = {};
     MASTER_36_WORKERS.forEach(w => { workersCache['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
 
@@ -450,8 +480,6 @@
       firebase.initializeApp(firebaseConfig);
       db = firebase.database();
       document.getElementById("connBadge").textContent = "● Firebase Live Synced";
-    } else {
-      document.getElementById("connBadge").textContent = "● Local Mode (Paste Firebase Config for Cloud Sync)";
     }
 
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
@@ -463,42 +491,42 @@
     document.getElementById('billDate').value = todayStr;
 
     let monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + todayStr.slice(0, 7)) || "{}");
+    let monthLeavePolicyCache = JSON.parse(localStorage.getItem("ae_leave_pol_" + todayStr.slice(0, 7)) || "{}");
     let monthAdvCache = JSON.parse(localStorage.getItem("ae_adv_" + todayStr.slice(0, 7)) || "{}");
     let billsCache = JSON.parse(localStorage.getItem("ae_bills") || "{}");
     let planCache = JSON.parse(localStorage.getItem("ae_plan") || "{}");
-    let currentTab = 'muster';
+    let currentTab = 'payroll';
 
     function switchTab(tab) {
       currentTab = tab;
-      ['muster', 'advances', 'workers', 'bills', 'masterplan'].forEach(t => {
+      ['payroll', 'attdays', 'advances', 'workers', 'bills', 'masterplan'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('btn-' + t).classList.toggle('active', t === tab);
       });
     }
 
-    // =========================================================================
-    // UNIVERSAL QUICK SEARCH
-    // =========================================================================
-    function getSearchQuery() {
-      return (document.getElementById('globalQuickSearch').value || '').trim().toLowerCase();
-    }
+    function getSearchQuery() { return (document.getElementById('globalQuickSearch').value || '').trim().toLowerCase(); }
     function matchesWorkerSearch(w, idx) {
       const q = getSearchQuery();
       if (!q) return true;
       const srVal = String(w.sr || (idx + 1));
-      const combined = `${srVal} ${w.name || ''} ${w.uan || ''} ${w.pan || ''} ${w.account || ''} ${w.ifsc || ''} ${w.role || ''}`.toLowerCase();
-      return combined.includes(q);
+      return `${srVal} ${w.name || ''} ${w.uan || ''} ${w.pan || ''} ${w.account || ''} ${w.ifsc || ''} ${w.role || ''} ${w.payType || ''}`.toLowerCase().includes(q);
     }
     function handleQuickSearch() {
-      renderMusterTable();
+      renderAllTables();
+    }
+    function clearQuickSearch() {
+      document.getElementById('globalQuickSearch').value = '';
+      renderAllTables();
+    }
+
+    function renderAllTables() {
+      renderPayrollTable();
+      renderAttDaysTable();
       renderAdvancesTable();
       renderWorkers();
       renderBillsTable();
       renderPlanTable();
-    }
-    function clearQuickSearch() {
-      document.getElementById('globalQuickSearch').value = '';
-      handleQuickSearch();
     }
 
     async function syncMasterAndClearOldAttendance() {
@@ -513,69 +541,72 @@
         await db.ref('attendance_monthly').remove();
         await db.ref('attendance').remove();
       }
-      renderWorkers();
-      renderMusterTable();
+      renderAllTables();
       alert("✓ 36 Workers update zale ani juni hajeri delete zali!");
     }
 
-    // =========================================================================
-    // 4. LOAD WORKERS FROM FIREBASE (IF CONFIGURED)
-    // =========================================================================
     if (db) {
       db.ref('workers').on('value', (snap) => {
         const val = snap.val();
-        if (val && Object.keys(val).length > 0) {
-          workersCache = val;
-        } else {
-          db.ref('workers').set(workersCache);
-        }
+        if (val && Object.keys(val).length > 0) workersCache = val;
+        else db.ref('workers').set(workersCache);
         populateAdvanceDropdown();
-        renderWorkers();
-        renderMusterTable();
+        renderAllTables();
       });
     }
 
     // =========================================================================
-    // 5. MONTHLY MUSTER & SALARY SHEET
+    // 4. LOAD MONTHLY DATA (ATTENDANCE, LEAVE AUTHORITY, ADVANCES)
     // =========================================================================
-    let attListener = null, advListener = null;
+    let attListener = null, advListener = null, polListener = null;
     function loadMonthlyData() {
       const ym = document.getElementById('musterMonth').value;
       if (!db) {
         monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + ym) || "{}");
+        monthLeavePolicyCache = JSON.parse(localStorage.getItem("ae_leave_pol_" + ym) || "{}");
         monthAdvCache = JSON.parse(localStorage.getItem("ae_adv_" + ym) || "{}");
-        renderMusterTable();
-        renderAdvancesTable();
+        renderAllTables();
         return;
       }
       if (attListener) attListener.off();
       if (advListener) advListener.off();
+      if (polListener) polListener.off();
 
       attListener = db.ref('attendance_monthly/' + ym);
-      attListener.on('value', (snap) => { monthAttCache = snap.val() || {}; renderMusterTable(); });
+      attListener.on('value', (snap) => { monthAttCache = snap.val() || {}; renderPayrollTable(); renderAttDaysTable(); });
+
+      polListener = db.ref('leave_policy/' + ym);
+      polListener.on('value', (snap) => { monthLeavePolicyCache = snap.val() || {}; renderPayrollTable(); });
 
       advListener = db.ref('advances/' + ym);
-      advListener.on('value', (snap) => { monthAdvCache = snap.val() || {}; renderMusterTable(); renderAdvancesTable(); });
+      advListener.on('value', (snap) => { monthAdvCache = snap.val() || {}; renderPayrollTable(); renderAdvancesTable(); });
     }
 
-    function renderMusterTable() {
+    // =========================================================================
+    // 5. SHEET 1: PAYROLL & BANK SHEET (DAILY + FIXED MONTHLY + LEAVE SWITCH)
+    // =========================================================================
+    function renderPayrollTable() {
       const ym = document.getElementById('musterMonth').value;
       if (!ym) return;
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
 
       let headHtml = `<tr>
-        <th class="p-2 sticky-col-1 min-w-[42px]">Sr.</th>
-        <th class="p-2 sticky-col-2 min-w-[160px]">Worker Name</th>
-        <th class="p-2 min-w-[60px] text-right">Rate</th>`;
-      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[50px]">${d}</th>`;
+        <th class="p-2 sticky-col-1 min-w-[40px]">Sr.</th>
+        <th class="p-2 sticky-col-2 min-w-[155px]">Worker Name</th>
+        <th class="p-2 min-w-[85px]">Pay Type</th>
+        <th class="p-2 min-w-[75px] text-right">Rate/Sal</th>
+        <th class="p-2 min-w-[125px]">Monthly Leave Rule</th>`;
+      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[48px]">${d}</th>`;
       headHtml += `
-        <th class="p-2 text-right bg-slate-200 min-w-[65px]">Days</th>
-        <th class="p-2 text-right bg-emerald-100 text-emerald-900 min-w-[85px]">Total Pay</th>
+        <th class="p-2 text-right bg-slate-200 min-w-[60px]">Days</th>
+        <th class="p-2 text-right bg-emerald-100 text-emerald-900 min-w-[85px]">Gross Pay</th>
         <th class="p-2 text-right bg-amber-100 text-amber-900 min-w-[80px]">Advance</th>
         <th class="p-2 text-right bg-blue-100 text-blue-950 min-w-[90px]">Net Pay</th>
+        <th class="p-2 min-w-[140px]">Bank Account</th>
+        <th class="p-2 min-w-[95px]">IFSC</th>
       </tr>`;
-      document.getElementById('musterThead').innerHTML = headHtml;
+      document.getElementById('payrollThead').innerHTML = headHtml;
 
       const advTotalsByWorker = {};
       Object.values(monthAdvCache).forEach(a => {
@@ -589,20 +620,21 @@
       let bodyHtml = '';
       let grandDays = 0, grandGross = 0, grandAdv = 0, grandNet = 0;
 
-      if (sortedWorkers.length === 0) {
-        bodyHtml = `<tr><td colspan="${daysInMonth + 7}" class="p-4 text-center text-slate-500">No matching worker found for "${getSearchQuery()}"</td></tr>`;
-      }
-
       sortedWorkers.forEach(([wid, w], idx) => {
         const wAtt = monthAttCache[wid] || {};
+        const payType = w.payType || 'daily';
         const rate = Number(w.rate || 600);
+        const leaveRule = monthLeavePolicyCache[wid] || 'full'; // 'full' = no cut, 'deduct' = cut absent days
+
         let totalDays = 0;
+        let absentDays = 0;
         let cellsHtml = '';
 
         for (let d = 1; d <= daysInMonth; d++) {
           const dk = String(d).padStart(2, '0');
           const code = wAtt[dk] || "";
           totalDays += (CODE_WEIGHTS[code] || 0);
+          if (code === "A") absentDays += 1;
           const cls = CODE_CLASSES[code] || "code-EMPTY";
           cellsHtml += `<td class="p-0.5 text-center">
             <select onchange="updateDayCode('${wid}', '${dk}', this)" class="att-cell ${cls}">
@@ -616,28 +648,122 @@
           </td>`;
         }
 
-        const grossPay = Math.round(totalDays * rate);
+        // Salary calculation logic
+        let grossPay = 0;
+        if (payType === 'monthly') {
+          if (leaveRule === 'deduct') {
+            const perDaySal = rate / daysInMonth;
+            const payableDays = Math.max(0, daysInMonth - absentDays);
+            grossPay = Math.round(perDaySal * payableDays);
+          } else {
+            grossPay = Math.round(rate); // Full fixed monthly salary without leave deduction
+          }
+        } else {
+          grossPay = Math.round(totalDays * rate);
+        }
+
         const adv = advTotalsByWorker[wid] || 0;
         const netPay = grossPay - adv;
         grandDays += totalDays; grandGross += grossPay; grandAdv += adv; grandNet += netPay;
 
+        const payBadge = payType === 'monthly'
+          ? '<span class="bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded text-[10px]">Monthly</span>'
+          : '<span class="bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded text-[10px]">Daily</span>';
+
+        const leaveControlHtml = payType === 'monthly'
+          ? `<select onchange="updateLeaveRule('${wid}', this.value)" class="border rounded px-1.5 py-1 text-[11px] font-bold ${leaveRule === 'full' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-red-50 text-red-800 border-red-300'}">
+              <option value="full" ${leaveRule === 'full' ? 'selected' : ''}>Full Salary (No Cut)</option>
+              <option value="deduct" ${leaveRule === 'deduct' ? 'selected' : ''}>Deduct Leaves (-${absentDays}A)</option>
+            </select>`
+          : '<span class="text-slate-400 text-[11px]">Per-Day Basis</span>';
+
         bodyHtml += `<tr class="hover:bg-slate-50">
           <td class="p-2 sticky-col-1 font-semibold">${w.sr || idx + 1}</td>
           <td class="p-2 sticky-col-2 font-semibold text-slate-900 whitespace-nowrap">${w.name}</td>
-          <td class="p-2 text-right font-medium">₹${rate}</td>
+          <td class="p-2">${payBadge}</td>
+          <td class="p-2 text-right font-bold">₹${rate.toLocaleString('en-IN')}</td>
+          <td class="p-2 whitespace-nowrap">${leaveControlHtml}</td>
           ${cellsHtml}
           <td class="p-2 text-right font-bold bg-slate-50">${totalDays}</td>
           <td class="p-2 text-right font-bold text-emerald-800 bg-emerald-50/50">₹${grossPay.toLocaleString('en-IN')}</td>
           <td class="p-2 text-right font-semibold text-amber-800 bg-amber-50/50">₹${adv.toLocaleString('en-IN')}</td>
           <td class="p-2 text-right font-extrabold text-blue-950 bg-blue-50/60">₹${netPay.toLocaleString('en-IN')}</td>
+          <td class="p-2 font-mono text-[11px]">${w.account || '-'}</td>
+          <td class="p-2 font-mono text-[11px]">${w.ifsc || '-'}</td>
         </tr>`;
       });
 
-      document.getElementById('musterTbody').innerHTML = bodyHtml;
+      document.getElementById('payrollTbody').innerHTML = bodyHtml;
       document.getElementById('sumTotalDays').textContent = grandDays;
       document.getElementById('sumGrossSalary').textContent = '₹' + grandGross.toLocaleString('en-IN');
       document.getElementById('sumTotalAdvance').textContent = '₹' + grandAdv.toLocaleString('en-IN');
       document.getElementById('sumNetPayable').textContent = '₹' + grandNet.toLocaleString('en-IN');
+    }
+
+    function updateLeaveRule(wid, rule) {
+      const ym = document.getElementById('musterMonth').value;
+      monthLeavePolicyCache[wid] = rule;
+      localStorage.setItem("ae_leave_pol_" + ym, JSON.stringify(monthLeavePolicyCache));
+      renderPayrollTable();
+      if (db) db.ref(`leave_policy/${ym}/${wid}`).set(rule);
+    }
+
+    // =========================================================================
+    // 6. SHEET 2: CLEAN ATTENDANCE & TOTAL DAYS ONLY (NO MONEY COLUMNS)
+    // =========================================================================
+    function renderAttDaysTable() {
+      const ym = document.getElementById('musterMonth').value;
+      if (!ym) return;
+      const [year, month] = ym.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      let headHtml = `<tr>
+        <th class="p-2 sticky-col-1 min-w-[40px]">Sr.</th>
+        <th class="p-2 sticky-col-2 min-w-[160px]">Worker Name</th>
+        <th class="p-2 min-w-[115px]">UAN / PF Number</th>`;
+      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[38px]">${d}</th>`;
+      headHtml += `
+        <th class="p-2 text-center bg-emerald-50 text-emerald-900 min-w-[55px]">P (1.0)</th>
+        <th class="p-2 text-center bg-blue-50 text-blue-900 min-w-[60px]">OT (1.5/2)</th>
+        <th class="p-2 text-center bg-red-50 text-red-900 min-w-[50px]">Absent</th>
+        <th class="p-2 text-right bg-slate-200 text-slate-900 min-w-[75px]">Total Days</th>
+      </tr>`;
+      document.getElementById('attDaysThead').innerHTML = headHtml;
+
+      const sortedWorkers = Object.entries(workersCache)
+        .sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999))
+        .filter(([_, w], idx) => matchesWorkerSearch(w, idx));
+
+      let bodyHtml = '';
+      sortedWorkers.forEach(([wid, w], idx) => {
+        const wAtt = monthAttCache[wid] || {};
+        let totalDays = 0, pCount = 0, otCount = 0, aCount = 0;
+        let cellsHtml = '';
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = String(d).padStart(2, '0');
+          const c = wAtt[dk] || "";
+          totalDays += (CODE_WEIGHTS[code = c] || 0);
+          if (c === 'P') pCount++;
+          if (c === 'P+1/2' || c === 'P+P') otCount++;
+          if (c === 'A') aCount++;
+
+          cellsHtml += `<td class="p-1 text-center font-bold">${c || '-'}</td>`;
+        }
+
+        bodyHtml += `<tr class="hover:bg-slate-50">
+          <td class="p-2 sticky-col-1 font-semibold">${w.sr || idx + 1}</td>
+          <td class="p-2 sticky-col-2 font-semibold text-slate-900 whitespace-nowrap">${w.name}</td>
+          <td class="p-2 font-mono text-xs">${w.uan || '-'}</td>
+          ${cellsHtml}
+          <td class="p-2 text-center font-semibold text-emerald-700">${pCount}</td>
+          <td class="p-2 text-center font-semibold text-blue-700">${otCount}</td>
+          <td class="p-2 text-center font-semibold text-red-700">${aCount}</td>
+          <td class="p-2 text-right font-extrabold bg-slate-100">${totalDays}</td>
+        </tr>`;
+      });
+
+      document.getElementById('attDaysTbody').innerHTML = bodyHtml;
     }
 
     function updateDayCode(wid, dk, sel) {
@@ -648,7 +774,8 @@
       if (val === "") delete monthAttCache[wid][dk];
       else monthAttCache[wid][dk] = val;
       localStorage.setItem("ae_att_" + ym, JSON.stringify(monthAttCache));
-      renderMusterTable();
+      renderPayrollTable();
+      renderAttDaysTable();
       if (db) {
         if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
         else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
@@ -667,12 +794,13 @@
         updates[`${wid}/${dk}`] = "P";
       });
       localStorage.setItem("ae_att_" + ym, JSON.stringify(monthAttCache));
-      renderMusterTable();
+      renderPayrollTable();
+      renderAttDaysTable();
       if (db) await db.ref(`attendance_monthly/${ym}`).update(updates);
     }
 
     // =========================================================================
-    // 6. ADVANCE / हफ्ता EDIT & DELETE
+    // 7. ADVANCE / हफ्ता EDIT & DELETE
     // =========================================================================
     function populateAdvanceDropdown() {
       const sel = document.getElementById('advWorkerId');
@@ -694,7 +822,7 @@
       monthAdvCache[editId] = payload;
       localStorage.setItem("ae_adv_" + ym, JSON.stringify(monthAdvCache));
       renderAdvancesTable();
-      renderMusterTable();
+      renderPayrollTable();
       if (db) await db.ref(`advances/${ym}/${editId}`).set(payload);
       document.getElementById('advEditId').value = '';
       document.getElementById('advAmount').value = '';
@@ -745,23 +873,30 @@
       delete monthAdvCache[id];
       localStorage.setItem("ae_adv_" + ym, JSON.stringify(monthAdvCache));
       renderAdvancesTable();
-      renderMusterTable();
+      renderPayrollTable();
       if (db) await db.ref(`advances/${ym}/${id}`).remove();
     }
 
     // =========================================================================
-    // 7. WORKER MASTER & KYC (WITH FULL EDIT & DELETE)
+    // 8. WORKER MASTER, PAY TYPE & KYC
     // =========================================================================
-    document.getElementById('wRole').addEventListener('change', (e) => {
-      const r = e.target.value;
-      document.getElementById('wRate').value = r.includes('700') ? 700 : (r.includes('800') ? 800 : 600);
-    });
+    function onPayTypeChange() {
+      const pt = document.getElementById('wPayType').value;
+      document.getElementById('wRateLabel').textContent = pt === 'monthly' ? 'Fixed Monthly Salary (₹) *' : 'Daily Rate (₹) *';
+      if (pt === 'monthly' && Number(document.getElementById('wRate').value) < 2000) {
+        document.getElementById('wRate').value = 20000;
+      } else if (pt === 'daily' && Number(document.getElementById('wRate').value) > 2000) {
+        document.getElementById('wRate').value = 600;
+      }
+    }
 
     function resetWorkerForm() {
       document.getElementById('workerForm').reset();
       document.getElementById('wId').value = '';
+      document.getElementById('wPayType').value = 'daily';
+      document.getElementById('wRateLabel').textContent = 'Daily Rate (₹) *';
       document.getElementById('wRate').value = 600;
-      document.getElementById('workerFormTitle').textContent = "Add / Edit Worker Daily Rate, KYC (Aadhaar, PAN, UAN) & Bank Details";
+      document.getElementById('workerFormTitle').textContent = "Add / Edit Worker Salary Type (Daily vs Fixed Monthly), KYC & Bank Details";
       document.getElementById('saveWorkerBtn').textContent = "Save";
     }
 
@@ -775,6 +910,7 @@
         sr: id && workersCache[id] ? workersCache[id].sr : (Object.keys(workersCache).length + 1),
         name: document.getElementById('wName').value.trim(),
         role: document.getElementById('wRole').value,
+        payType: document.getElementById('wPayType').value,
         rate: Number(document.getElementById('wRate').value) || 600,
         uan: document.getElementById('wUan').value.trim(),
         pan: document.getElementById('wPan').value.trim().toUpperCase(),
@@ -784,11 +920,10 @@
       };
       const targetId = id || ('W_' + String(data.sr).padStart(2, '0'));
       workersCache[targetId] = data;
-      renderWorkers();
-      renderMusterTable();
+      renderAllTables();
       populateAdvanceDropdown();
       if (db) await db.ref('workers/' + targetId).set(data);
-      alert(id ? "✓ Worker details updated!" : "✓ New worker added!");
+      alert(id ? "✓ Worker updated!" : "✓ New worker added!");
       resetWorkerForm();
     });
 
@@ -800,28 +935,22 @@
         .filter(([_, w], idx) => matchesWorkerSearch(w, idx));
 
       document.getElementById('workerCount').textContent = entries.length;
-      if (entries.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-slate-500">No matching worker found for "${getSearchQuery()}"</td></tr>`;
-        return;
-      }
-
       entries.forEach(([id, w], idx) => {
         const hasRealAadhaar = w.aadhaar && w.aadhaar !== "[Aadhaar Redacted]";
-        const isComplete = w.uan && w.pan && w.aadhaar && w.account && w.ifsc;
-        const badge = isComplete
-          ? '<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Complete</span>'
-          : '<span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Pending</span>';
+        const ptBadge = w.payType === 'monthly'
+          ? '<span class="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-0.5 rounded-full">Monthly Fixed</span>'
+          : '<span class="bg-slate-100 text-slate-700 text-xs font-semibold px-2 py-0.5 rounded-full">Daily Wages</span>';
 
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
           <td class="p-2.5 font-semibold">${w.sr || idx + 1}</td>
           <td class="p-2.5 font-semibold text-slate-900">${w.name}</td>
-          <td class="p-2.5 font-bold">₹${w.rate || 600}</td>
+          <td class="p-2.5">${ptBadge}</td>
+          <td class="p-2.5 font-bold">₹${Number(w.rate || 600).toLocaleString('en-IN')}</td>
           <td class="p-2.5 font-mono text-xs">${w.uan || '-'}</td>
           <td class="p-2.5 font-mono text-xs">${w.pan || '<span class="text-red-500">Missing</span>'}</td>
-          <td class="p-2.5 font-mono text-xs">${w.aadhaar ? (hasRealAadhaar ? w.aadhaar : '<span class="text-emerald-700 font-semibold">Saved (Click Edit)</span>') : '<span class="text-red-500">Missing</span>'}</td>
+          <td class="p-2.5 font-mono text-xs">${w.aadhaar ? (hasRealAadhaar ? w.aadhaar : '<span class="text-emerald-700 font-semibold">Saved</span>') : '<span class="text-red-500">Missing</span>'}</td>
           <td class="p-2.5 font-mono text-xs">${w.account || '<span class="text-red-500">Missing</span>'}</td>
           <td class="p-2.5 font-mono text-xs">${w.ifsc || '-'}</td>
-          <td class="p-2.5">${badge}</td>
           <td class="p-2.5 no-print space-x-1.5 whitespace-nowrap">
             <button onclick="editWorker('${id}')" class="bg-blue-600 text-white hover:bg-blue-700 px-2.5 py-1 rounded text-xs font-bold">Edit</button>
             <button onclick="deleteWorker('${id}', '${w.name}')" class="bg-red-100 text-red-700 hover:bg-red-200 px-2.5 py-1 rounded text-xs font-bold">Delete</button>
@@ -836,13 +965,15 @@
       document.getElementById('wId').value = id;
       document.getElementById('wName').value = w.name || '';
       document.getElementById('wRole').value = w.role || 'Helper';
+      document.getElementById('wPayType').value = w.payType || 'daily';
+      document.getElementById('wRateLabel').textContent = w.payType === 'monthly' ? 'Fixed Monthly Salary (₹) *' : 'Daily Rate (₹) *';
       document.getElementById('wRate').value = w.rate || 600;
       document.getElementById('wUan').value = w.uan || '';
       document.getElementById('wPan').value = w.pan || '';
       document.getElementById('wAadhaar').value = (w.aadhaar && w.aadhaar !== "[Aadhaar Redacted]") ? w.aadhaar : '';
       document.getElementById('wAccount').value = w.account || '';
       document.getElementById('wIfsc').value = w.ifsc || '';
-      document.getElementById('workerFormTitle').textContent = `Editing Worker: ${w.name} (Sr. ${w.sr || ''})`;
+      document.getElementById('workerFormTitle').textContent = `Editing: ${w.name} (Sr. ${w.sr || ''})`;
       document.getElementById('saveWorkerBtn').textContent = "Update";
       document.getElementById('workerFormBox').scrollIntoView({ behavior: 'smooth' });
     }
@@ -850,13 +981,12 @@
     async function deleteWorker(id, name) {
       if (!confirm(`Remove ${name}?`)) return;
       delete workersCache[id];
-      renderWorkers();
-      renderMusterTable();
+      renderAllTables();
       if (db) await db.ref('workers/' + id).remove();
     }
 
     // =========================================================================
-    // 8. MULTI-ITEM HARDWARE BILLS
+    // 9. MULTI-ITEM HARDWARE BILLS
     // =========================================================================
     function addBillItemRow(desc = '', qty = '', amt = '') {
       const div = document.createElement('div');
@@ -953,10 +1083,7 @@
     });
 
     if (db) {
-      db.ref('bills').limitToLast(50).on('value', (snap) => {
-        billsCache = snap.val() || {};
-        renderBillsTable();
-      });
+      db.ref('bills').limitToLast(50).on('value', (snap) => { billsCache = snap.val() || {}; renderBillsTable(); });
     }
 
     function renderBillsTable() {
@@ -965,14 +1092,11 @@
       tbody.innerHTML = '';
       let grandTotal = 0;
 
-      const list = Object.entries(billsCache)
-        .map(([id, v]) => ({ id, ...v }))
-        .reverse()
-        .filter(b => {
-          if (!q) return true;
-          const itemsStr = (b.items || []).map(i => `${i.desc} ${i.qty}`).join(' ');
-          return `${b.date || ''} ${b.site || ''} ${b.vendor || ''} ${b.item || ''} ${itemsStr} ${b.payment || ''} ${b.amount || ''}`.toLowerCase().includes(q);
-        });
+      const list = Object.entries(billsCache).map(([id, v]) => ({ id, ...v })).reverse().filter(b => {
+        if (!q) return true;
+        const itemsStr = (b.items || []).map(i => `${i.desc} ${i.qty}`).join(' ');
+        return `${b.date || ''} ${b.site || ''} ${b.vendor || ''} ${b.item || ''} ${itemsStr} ${b.payment || ''} ${b.amount || ''}`.toLowerCase().includes(q);
+      });
 
       list.forEach(b => {
         grandTotal += Number(b.amount || 0);
@@ -981,7 +1105,7 @@
           : `${b.item || ''} <span class="text-xs text-slate-500">(${b.qty || ''})</span>`;
 
         const photosHtml = (b.photos || []).map(src =>
-          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1 hover:scale-105 transition" />`
+          `<img src="${src}" loading="lazy" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border cursor-pointer inline-block mr-1" />`
         ).join('') || '-';
 
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
@@ -993,8 +1117,8 @@
           <td class="p-2.5 text-right font-bold">₹${Number(b.amount || 0).toLocaleString('en-IN')}</td>
           <td class="p-2.5 whitespace-nowrap">${photosHtml}</td>
           <td class="p-2.5 no-print space-x-1.5 whitespace-nowrap">
-            <button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold hover:bg-blue-200">Edit</button>
-            <button onclick="deleteBill('${b.id}')" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold hover:bg-red-200">Delete</button>
+            <button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
+            <button onclick="deleteBill('${b.id}')" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
           </td>
         </tr>`;
       });
@@ -1030,7 +1154,7 @@
     }
 
     // =========================================================================
-    // 9. SITE MASTER PLAN
+    // 10. SITE MASTER PLAN
     // =========================================================================
     document.getElementById('planForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1050,10 +1174,7 @@
     });
 
     if (db) {
-      db.ref('master_plan').on('value', (snap) => {
-        planCache = snap.val() || {};
-        renderPlanTable();
-      });
+      db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
     }
 
     function renderPlanTable() {
@@ -1096,17 +1217,28 @@
 
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
 
-    function exportCurrentTabExcel() {
-      const map = { muster: 'musterTable', advances: 'advancesTable', workers: 'workersTable', bills: 'billsTable', masterplan: 'planTable' };
-      const wb = XLSX.utils.table_to_book(document.getElementById(map[currentTab]), { sheet: currentTab.toUpperCase() });
-      XLSX.writeFile(wb, `Achyuth_Enterprises_${currentTab}_${todayStr}.xlsx`);
+    // =========================================================================
+    // 11. EXPORT 2-SHEET EXCEL FILE (SHEET 1: PAYROLL & BANK + SHEET 2: DAYS ONLY)
+    // =========================================================================
+    function exportTwoSheetExcel() {
+      const ym = document.getElementById('musterMonth').value || todayStr.slice(0, 7);
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.table_to_sheet(document.getElementById('payrollTable'));
+      const ws2 = XLSX.utils.table_to_sheet(document.getElementById('attDaysTable'));
+      XLSX.utils.book_append_sheet(wb, ws1, 'Payroll & Bank Sheet');
+      XLSX.utils.book_append_sheet(wb, ws2, 'Attendance Days Only');
+      XLSX.writeFile(wb, `Achyuth_Enterprises_Complete_${ym}.xlsx`);
+    }
+
+    function exportSingleSheet(tableId, label) {
+      const ym = document.getElementById('musterMonth').value || todayStr.slice(0, 7);
+      const wb = XLSX.utils.table_to_book(document.getElementById(tableId), { sheet: label });
+      XLSX.writeFile(wb, `Achyuth_Enterprises_${label}_${ym}.xlsx`);
     }
 
     // Initial render immediately on load
     populateAdvanceDropdown();
-    renderWorkers();
-    renderBillsTable();
-    renderPlanTable();
+    renderAllTables();
     loadMonthlyData();
   </script>
 </body>

@@ -51,10 +51,10 @@
       <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN</h1>
-          <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • 100% Live Sync Portal</p>
+          <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Live Sync Portal</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <span class="text-xs bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full">● Live Synced</span>
+          <span id="connBadge" class="text-xs bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full">● Active (36 Workers)</span>
           <button onclick="syncMasterAndClearOldAttendance()" class="bg-red-600 hover:bg-red-700 text-xs font-bold px-3 py-1.5 rounded shadow">
             Reset Old Hajeri & Sync 36 Workers
           </button>
@@ -75,10 +75,9 @@
           <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">4. Hardware Bills</button>
           <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">5. Site Master Plan</button>
         </div>
-        <!-- Universal Quick Search -->
         <div class="relative w-full md:w-80">
-          <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Universal Search: Worker, UAN, PAN, Bill, Site..."
-            class="w-full border-2 border-blue-400 focus:border-blue-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-medium focus:outline-none bg-blue-50/30" />
+          <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker Name, Sr., UAN, PAN, Bill..."
+            class="w-full border-2 border-blue-500 focus:border-blue-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-semibold focus:outline-none bg-blue-50/40" />
           <button type="button" onclick="clearQuickSearch()" class="absolute right-2.5 top-1.5 text-slate-500 hover:text-slate-900 text-sm font-bold">✕</button>
         </div>
       </div>
@@ -126,7 +125,7 @@
       <!-- ==================== TAB 2: ADVANCE / हफ्ता REGISTER ==================== -->
       <section id="tab-advances" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 id="advFormTitle" class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
           <form id="advanceForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
             <input type="hidden" id="advEditId" />
             <div>
@@ -387,23 +386,7 @@
     }
 
     // =========================================================================
-    // 2. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
-    // =========================================================================
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    // =========================================================================
-    // 3. ALL 36 WORKERS FROM EXCEL SHEET
+    // 2. ALL 36 WORKERS MASTER DATA (LOADED INSTANTLY SO SEARCH ALWAYS WORKS)
     // =========================================================================
     const MASTER_36_WORKERS = [
       {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"[Aadhaar Redacted]","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","rate":600},
@@ -444,6 +427,33 @@
       {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"[Aadhaar Redacted]","account":"","ifsc":"","role":"Helper","rate":600}
     ];
 
+    // Default workersCache populated immediately so search NEVER shows empty
+    let workersCache = {};
+    MASTER_36_WORKERS.forEach(w => { workersCache['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
+
+    // =========================================================================
+    // 3. TUMCHA FIREBASE CONFIG ITHE PASTE KARA
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let db = null;
+    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
+    if (isFirebaseConfigured) {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      document.getElementById("connBadge").textContent = "● Firebase Live Synced";
+    } else {
+      document.getElementById("connBadge").textContent = "● Local Mode (Paste Firebase Config for Cloud Sync)";
+    }
+
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
     const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP" };
 
@@ -452,11 +462,10 @@
     document.getElementById('advDate').value = todayStr;
     document.getElementById('billDate').value = todayStr;
 
-    let workersCache = {};
-    let monthAttCache = {};
-    let monthAdvCache = {};
-    let billsCache = {};
-    let planCache = {};
+    let monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + todayStr.slice(0, 7)) || "{}");
+    let monthAdvCache = JSON.parse(localStorage.getItem("ae_adv_" + todayStr.slice(0, 7)) || "{}");
+    let billsCache = JSON.parse(localStorage.getItem("ae_bills") || "{}");
+    let planCache = JSON.parse(localStorage.getItem("ae_plan") || "{}");
     let currentTab = 'muster';
 
     function switchTab(tab) {
@@ -468,7 +477,7 @@
     }
 
     // =========================================================================
-    // UNIVERSAL QUICK SEARCH (Works across Workers, Muster, Advances, Bills, Plan)
+    // UNIVERSAL QUICK SEARCH
     // =========================================================================
     function getSearchQuery() {
       return (document.getElementById('globalQuickSearch').value || '').trim().toLowerCase();
@@ -495,28 +504,36 @@
     async function syncMasterAndClearOldAttendance() {
       if (!confirm("Tumchi navin 36 workers list load hoil ani juni sagali hajeri delete hoil. Continue?")) return;
       const obj = {};
-      MASTER_36_WORKERS.forEach(w => { obj['W_' + String(w.sr).padStart(2, '0')] = w; });
-      await db.ref('workers').set(obj);
-      await db.ref('attendance_monthly').remove();
-      await db.ref('attendance').remove();
+      MASTER_36_WORKERS.forEach(w => { obj['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
+      workersCache = obj;
+      monthAttCache = {};
+      localStorage.removeItem("ae_att_" + document.getElementById('musterMonth').value);
+      if (db) {
+        await db.ref('workers').set(obj);
+        await db.ref('attendance_monthly').remove();
+        await db.ref('attendance').remove();
+      }
+      renderWorkers();
+      renderMusterTable();
       alert("✓ 36 Workers update zale ani juni hajeri delete zali!");
     }
 
     // =========================================================================
-    // 4. LOAD WORKERS
+    // 4. LOAD WORKERS FROM FIREBASE (IF CONFIGURED)
     // =========================================================================
-    db.ref('workers').on('value', (snap) => {
-      workersCache = snap.val() || {};
-      if (Object.keys(workersCache).length === 0) {
-        const obj = {};
-        MASTER_36_WORKERS.forEach(w => { obj['W_' + String(w.sr).padStart(2, '0')] = w; });
-        db.ref('workers').set(obj);
-        return;
-      }
-      populateAdvanceDropdown();
-      renderWorkers();
-      renderMusterTable();
-    });
+    if (db) {
+      db.ref('workers').on('value', (snap) => {
+        const val = snap.val();
+        if (val && Object.keys(val).length > 0) {
+          workersCache = val;
+        } else {
+          db.ref('workers').set(workersCache);
+        }
+        populateAdvanceDropdown();
+        renderWorkers();
+        renderMusterTable();
+      });
+    }
 
     // =========================================================================
     // 5. MONTHLY MUSTER & SALARY SHEET
@@ -524,6 +541,13 @@
     let attListener = null, advListener = null;
     function loadMonthlyData() {
       const ym = document.getElementById('musterMonth').value;
+      if (!db) {
+        monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + ym) || "{}");
+        monthAdvCache = JSON.parse(localStorage.getItem("ae_adv_" + ym) || "{}");
+        renderMusterTable();
+        renderAdvancesTable();
+        return;
+      }
       if (attListener) attListener.off();
       if (advListener) advListener.off();
 
@@ -620,8 +644,15 @@
       const ym = document.getElementById('musterMonth').value;
       const val = sel.value;
       sel.className = 'att-cell ' + (CODE_CLASSES[val] || 'code-EMPTY');
-      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
-      else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
+      if (!monthAttCache[wid]) monthAttCache[wid] = {};
+      if (val === "") delete monthAttCache[wid][dk];
+      else monthAttCache[wid][dk] = val;
+      localStorage.setItem("ae_att_" + ym, JSON.stringify(monthAttCache));
+      renderMusterTable();
+      if (db) {
+        if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
+        else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
+      }
     }
 
     async function markTodayPresentAll() {
@@ -630,8 +661,14 @@
       const dk = todayStr.slice(8, 10);
       if (!confirm(`Mark all workers 'P' for ${todayStr}?`)) return;
       const updates = {};
-      Object.keys(workersCache).forEach(wid => { updates[`${wid}/${dk}`] = "P"; });
-      await db.ref(`attendance_monthly/${ym}`).update(updates);
+      Object.keys(workersCache).forEach(wid => {
+        if (!monthAttCache[wid]) monthAttCache[wid] = {};
+        monthAttCache[wid][dk] = "P";
+        updates[`${wid}/${dk}`] = "P";
+      });
+      localStorage.setItem("ae_att_" + ym, JSON.stringify(monthAttCache));
+      renderMusterTable();
+      if (db) await db.ref(`attendance_monthly/${ym}`).update(updates);
     }
 
     // =========================================================================
@@ -645,7 +682,7 @@
 
     document.getElementById('advanceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const editId = document.getElementById('advEditId').value;
+      const editId = document.getElementById('advEditId').value || ('ADV_' + Date.now());
       const date = document.getElementById('advDate').value;
       const ym = date.slice(0, 7);
       const wid = document.getElementById('advWorkerId').value;
@@ -654,8 +691,11 @@
         amount: Number(document.getElementById('advAmount').value) || 0,
         note: document.getElementById('advNote').value.trim()
       };
-      if (editId) await db.ref(`advances/${ym}/${editId}`).update(payload);
-      else await db.ref(`advances/${ym}`).push(payload);
+      monthAdvCache[editId] = payload;
+      localStorage.setItem("ae_adv_" + ym, JSON.stringify(monthAdvCache));
+      renderAdvancesTable();
+      renderMusterTable();
+      if (db) await db.ref(`advances/${ym}/${editId}`).set(payload);
       document.getElementById('advEditId').value = '';
       document.getElementById('advAmount').value = '';
       document.getElementById('advNote').value = '';
@@ -672,7 +712,7 @@
         .sort((a, b) => b.date.localeCompare(a.date));
 
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">No matching advance entries found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">No advance entries found.</td></tr>';
         return;
       }
       list.forEach(a => {
@@ -683,7 +723,7 @@
           <td class="p-2.5 text-right font-bold text-amber-800">₹${Number(a.amount).toLocaleString('en-IN')}</td>
           <td class="p-2.5 no-print space-x-2">
             <button onclick="editAdvance('${ym}', '${a.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold hover:bg-blue-200">Edit</button>
-            <button onclick="if(confirm('Delete?')) db.ref('advances/${ym}/${a.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold hover:bg-red-200">Delete</button>
+            <button onclick="deleteAdvance('${ym}', '${a.id}')" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold hover:bg-red-200">Delete</button>
           </td>
         </tr>`;
       });
@@ -698,6 +738,15 @@
       document.getElementById('advAmount').value = a.amount;
       document.getElementById('advNote').value = a.note || '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deleteAdvance(ym, id) {
+      if (!confirm('Delete?')) return;
+      delete monthAdvCache[id];
+      localStorage.setItem("ae_adv_" + ym, JSON.stringify(monthAdvCache));
+      renderAdvancesTable();
+      renderMusterTable();
+      if (db) await db.ref(`advances/${ym}/${id}`).remove();
     }
 
     // =========================================================================
@@ -723,6 +772,7 @@
       const existingAadhaar = id && workersCache[id] ? workersCache[id].aadhaar : "";
 
       const data = {
+        sr: id && workersCache[id] ? workersCache[id].sr : (Object.keys(workersCache).length + 1),
         name: document.getElementById('wName').value.trim(),
         role: document.getElementById('wRole').value,
         rate: Number(document.getElementById('wRate').value) || 600,
@@ -732,15 +782,13 @@
         account: document.getElementById('wAccount').value.trim(),
         ifsc: document.getElementById('wIfsc').value.trim().toUpperCase()
       };
-      if (id) {
-        await db.ref('workers/' + id).update(data);
-        alert("✓ Worker details updated!");
-      } else {
-        const nextSr = Object.keys(workersCache).length + 1;
-        data.sr = nextSr;
-        await db.ref('workers/W_' + String(nextSr).padStart(2, '0')).set(data);
-        alert("✓ New worker added!");
-      }
+      const targetId = id || ('W_' + String(data.sr).padStart(2, '0'));
+      workersCache[targetId] = data;
+      renderWorkers();
+      renderMusterTable();
+      populateAdvanceDropdown();
+      if (db) await db.ref('workers/' + targetId).set(data);
+      alert(id ? "✓ Worker details updated!" : "✓ New worker added!");
       resetWorkerForm();
     });
 
@@ -776,7 +824,7 @@
           <td class="p-2.5">${badge}</td>
           <td class="p-2.5 no-print space-x-1.5 whitespace-nowrap">
             <button onclick="editWorker('${id}')" class="bg-blue-600 text-white hover:bg-blue-700 px-2.5 py-1 rounded text-xs font-bold">Edit</button>
-            <button onclick="if(confirm('Remove ${w.name}?')) db.ref('workers/${id}').remove()" class="bg-red-100 text-red-700 hover:bg-red-200 px-2 py-1 rounded text-xs font-bold">Delete</button>
+            <button onclick="deleteWorker('${id}', '${w.name}')" class="bg-red-100 text-red-700 hover:bg-red-200 px-2.5 py-1 rounded text-xs font-bold">Delete</button>
           </td>
         </tr>`;
       });
@@ -799,8 +847,16 @@
       document.getElementById('workerFormBox').scrollIntoView({ behavior: 'smooth' });
     }
 
+    async function deleteWorker(id, name) {
+      if (!confirm(`Remove ${name}?`)) return;
+      delete workersCache[id];
+      renderWorkers();
+      renderMusterTable();
+      if (db) await db.ref('workers/' + id).remove();
+    }
+
     // =========================================================================
-    // 8. MULTI-ITEM HARDWARE BILLS + SEARCH + EDIT/DELETE
+    // 8. MULTI-ITEM HARDWARE BILLS
     // =========================================================================
     function addBillItemRow(desc = '', qty = '', amt = '') {
       const div = document.createElement('div');
@@ -846,7 +902,7 @@
       e.preventDefault();
       const btn = document.getElementById('saveBillBtn');
       const status = document.getElementById('photoStatus');
-      const editId = document.getElementById('billEditId').value;
+      const editId = document.getElementById('billEditId').value || ('BILL_' + Date.now());
       const files = document.getElementById('billPhotos').files;
       btn.disabled = true; btn.textContent = 'Saving...';
 
@@ -859,7 +915,7 @@
           if (desc) itemsList.push({ desc, qty, amt });
         });
 
-        let photos = editId && billsCache[editId]?.photos ? [...billsCache[editId].photos] : [];
+        let photos = billsCache[editId]?.photos ? [...billsCache[editId].photos] : [];
         for (let i = 0; i < files.length; i++) {
           status.textContent = `Compressing photo ${i + 1} of ${files.length}...`;
           photos.push(await compressImage(files[i]));
@@ -877,8 +933,10 @@
           updatedAt: Date.now()
         };
 
-        if (editId) await db.ref('bills/' + editId).update(payload);
-        else await db.ref('bills').push(payload);
+        billsCache[editId] = payload;
+        localStorage.setItem("ae_bills", JSON.stringify(billsCache));
+        renderBillsTable();
+        if (db) await db.ref('bills/' + editId).set(payload);
 
         document.getElementById('billForm').reset();
         document.getElementById('billEditId').value = '';
@@ -894,10 +952,12 @@
       }
     });
 
-    db.ref('bills').limitToLast(50).on('value', (snap) => {
-      billsCache = snap.val() || {};
-      renderBillsTable();
-    });
+    if (db) {
+      db.ref('bills').limitToLast(50).on('value', (snap) => {
+        billsCache = snap.val() || {};
+        renderBillsTable();
+      });
+    }
 
     function renderBillsTable() {
       const q = getSearchQuery();
@@ -934,7 +994,7 @@
           <td class="p-2.5 whitespace-nowrap">${photosHtml}</td>
           <td class="p-2.5 no-print space-x-1.5 whitespace-nowrap">
             <button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold hover:bg-blue-200">Edit</button>
-            <button onclick="if(confirm('Delete bill?')) db.ref('bills/${b.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold hover:bg-red-200">Delete</button>
+            <button onclick="deleteBill('${b.id}')" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold hover:bg-red-200">Delete</button>
           </td>
         </tr>`;
       });
@@ -961,28 +1021,40 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    async function deleteBill(id) {
+      if (!confirm('Delete bill?')) return;
+      delete billsCache[id];
+      localStorage.setItem("ae_bills", JSON.stringify(billsCache));
+      renderBillsTable();
+      if (db) await db.ref('bills/' + id).remove();
+    }
+
     // =========================================================================
-    // 9. SITE MASTER PLAN (WITH EDIT & DELETE + SEARCH)
+    // 9. SITE MASTER PLAN
     // =========================================================================
     document.getElementById('planForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const editId = document.getElementById('planEditId').value;
+      const editId = document.getElementById('planEditId').value || ('PLAN_' + Date.now());
       const payload = {
         zone: document.getElementById('planZone').value.trim(),
         scope: document.getElementById('planScope').value.trim(),
         status: document.getElementById('planStatus').value,
         remarks: document.getElementById('planRemarks').value.trim()
       };
-      if (editId) await db.ref('master_plan/' + editId).update(payload);
-      else await db.ref('master_plan').push(payload);
+      planCache[editId] = payload;
+      localStorage.setItem("ae_plan", JSON.stringify(planCache));
+      renderPlanTable();
+      if (db) await db.ref('master_plan/' + editId).set(payload);
       document.getElementById('planForm').reset();
       document.getElementById('planEditId').value = '';
     });
 
-    db.ref('master_plan').on('value', (snap) => {
-      planCache = snap.val() || {};
-      renderPlanTable();
-    });
+    if (db) {
+      db.ref('master_plan').on('value', (snap) => {
+        planCache = snap.val() || {};
+        renderPlanTable();
+      });
+    }
 
     function renderPlanTable() {
       const q = getSearchQuery();
@@ -997,7 +1069,7 @@
           <td class="p-2.5 text-xs text-slate-600">${p.remarks || '-'}</td>
           <td class="p-2.5 no-print space-x-1.5">
             <button onclick="editPlan('${id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
-            <button onclick="if(confirm('Delete?')) db.ref('master_plan/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+            <button onclick="deletePlan('${id}')" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
           </td>
         </tr>`;
       });
@@ -1014,6 +1086,14 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    async function deletePlan(id) {
+      if (!confirm('Delete?')) return;
+      delete planCache[id];
+      localStorage.setItem("ae_plan", JSON.stringify(planCache));
+      renderPlanTable();
+      if (db) await db.ref('master_plan/' + id).remove();
+    }
+
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
 
     function exportCurrentTabExcel() {
@@ -1022,6 +1102,11 @@
       XLSX.writeFile(wb, `Achyuth_Enterprises_${currentTab}_${todayStr}.xlsx`);
     }
 
+    // Initial render immediately on load
+    populateAdvanceDropdown();
+    renderWorkers();
+    renderBillsTable();
+    renderPlanTable();
     loadMonthlyData();
   </script>
 </body>

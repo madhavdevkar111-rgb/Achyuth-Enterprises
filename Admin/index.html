@@ -67,7 +67,6 @@
       </div>
     </header>
 
-    <!-- Navigation & Universal Quick Search -->
     <div class="max-w-[1700px] mx-auto px-4 pt-4 space-y-3 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
         <div class="flex flex-wrap gap-2">
@@ -458,11 +457,11 @@
     }
 
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT",
-      storageBucket: "YOUR_PROJECT.appspot.com",
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "achyuth-enterprises.firebaseapp.com",
+      databaseURL: "https://achyuth-enterprises-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "achyuth-enterprises",
+      storageBucket: "achyuth-enterprises.appspot.com",
       messagingSenderId: "YOUR_SENDER_ID",
       appId: "YOUR_APP_ID"
     };
@@ -540,8 +539,6 @@
         if (val && Object.keys(val).length > 0) {
           workersCache = val;
           localStorage.setItem("ae_workers_local", JSON.stringify(workersCache));
-        } else {
-          db.ref('workers').set(workersCache);
         }
         populateAdvanceDropdown();
         renderAllTables();
@@ -1178,9 +1175,6 @@
 
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
 
-    // =========================================================================
-    // PROFESSIONAL EXCELJS EXPORT (LIVE FORMULAS + COLORS + DROPDOWNS)
-    // =========================================================================
     async function exportCleanMasterExcel() {
       const ym = document.getElementById('musterMonth').value || todayStr.slice(0, 7);
       const [year, month] = ym.split('-').map(Number);
@@ -1192,41 +1186,26 @@
       });
 
       const sortedWorkers = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
-
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'Achyuth Enterprises';
 
       const colLetter = (n) => {
         let s = '';
-        while (n > 0) {
-          let m = (n - 1) % 26;
-          s = String.fromCharCode(65 + m) + s;
-          n = Math.floor((n - m) / 26);
-        }
+        while (n > 0) { let m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - m) / 26); }
         return s;
       };
-
       const codeStyles = {
-        'P':     { fill: 'FFDCFCE7', font: 'FF166534' },
-        'A':     { fill: 'FFFEE2E2', font: 'FF991B1B' },
-        'P+1/2': { fill: 'FFDBEAFE', font: 'FF1E40AF' },
-        'P+P':   { fill: 'FFF3E8FF', font: 'FF6B21A8' },
-        '1/2':   { fill: 'FFFEF3C7', font: 'FF92400E' }
+        'P': { fill: 'FFDCFCE7', font: 'FF166534' }, 'A': { fill: 'FFFEE2E2', font: 'FF991B1B' },
+        'P+1/2': { fill: 'FFDBEAFE', font: 'FF1E40AF' }, 'P+P': { fill: 'FFF3E8FF', font: 'FF6B21A8' },
+        '1/2': { fill: 'FFFEF3C7', font: 'FF92400E' }
       };
-
       const borderThin = {
-        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
       };
 
-      // SHEET 1: PAYROLL & BANK SHEET
-      const ws1 = workbook.addWorksheet('Payroll & Bank Sheet', {
-        views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }]
-      });
-      const totalCols1 = 5 + daysInMonth + 6;
-      const lastCol1 = colLetter(totalCols1);
+      const ws1 = workbook.addWorksheet('Payroll & Bank Sheet', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
+      const lastCol1 = colLetter(5 + daysInMonth + 6);
 
       ws1.mergeCells(`A1:${lastCol1}1`);
       ws1.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
@@ -1336,12 +1315,8 @@
         else col.width = 15;
       });
 
-      // SHEET 2: ATTENDANCE DAYS ONLY
-      const ws2 = workbook.addWorksheet('Attendance Days Only', {
-        views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }]
-      });
-      const totalCols2 = 3 + daysInMonth + 4;
-      const lastCol2 = colLetter(totalCols2);
+      const ws2 = workbook.addWorksheet('Attendance Days Only', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
+      const lastCol2 = colLetter(3 + daysInMonth + 4);
 
       ws2.mergeCells(`A1:${lastCol2}1`);
       ws2.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
@@ -1414,7 +1389,6 @@
         else col.width = 12;
       });
 
-      // SHEET 3: WORKERS KYC & BANK MASTER
       const ws3 = workbook.addWorksheet('Workers KYC & Bank');
       ws3.mergeCells('A1:J1');
       ws3.getCell('A1').value = 'ACHYUTH ENTERPRISES — CONSOLIDATED WORKERS KYC, UAN, PAN, AADHAAR & BANK REGISTER';

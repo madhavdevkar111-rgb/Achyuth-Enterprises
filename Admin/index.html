@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Achyuth Enterprises - Admin Portal (L&T Package 2)</title>
+  <title>Achyuth Enterprises - Admin Dashboard (L&T Package 2)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -12,7 +12,7 @@
     body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; }
     .tab-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
     .sticky-col-1 { position: sticky; left: 0; background: #fff; z-index: 10; }
-    .sticky-col-2 { position: sticky; left: 40px; background: #fff; z-index: 10; border-right: 2px solid #cbd5e1; }
+    .sticky-col-2 { position: sticky; left: 42px; background: #fff; z-index: 10; border-right: 2px solid #cbd5e1; }
     thead .sticky-col-1, thead .sticky-col-2 { background: #f1f5f9; z-index: 20; }
     .att-cell { appearance: none; text-align: center; font-weight: 700; cursor: pointer; border-radius: 4px; padding: 3px 2px; font-size: 11px; width: 46px; }
     .code-P { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
@@ -32,14 +32,14 @@
       <div class="w-12 h-12 bg-blue-900 text-white rounded-xl mx-auto flex items-center justify-center font-bold text-xl">AE</div>
       <div>
         <h2 class="text-lg font-bold text-slate-900">ACHYUTH ENTERPRISES</h2>
-        <p class="text-xs text-slate-500">Admin Portal Login • L&T Package 2</p>
+        <p class="text-xs text-slate-500">Admin Operations Dashboard • L&T Package 2</p>
       </div>
       <form id="loginForm" class="space-y-3">
         <input type="password" id="adminPwd" placeholder="Enter Admin Password" required autofocus
           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-blue-800" />
         <p id="loginErr" class="text-xs text-red-600 font-semibold hidden">Incorrect Password! Try again.</p>
         <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm">
-          Unlock Admin Portal
+          Unlock Admin Dashboard
         </button>
       </form>
     </div>
@@ -50,16 +50,19 @@
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-[1700px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN</h1>
-          <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Automated Payroll & Muster Portal</p>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN DASHBOARD</h1>
+          <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Real-Time Cloud Sync</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <span id="connBadge" class="text-xs bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full">● Active (36 Workers)</span>
-          <button onclick="syncMasterAndClearOldAttendance()" class="bg-red-600 hover:bg-red-700 text-xs font-bold px-3 py-1.5 rounded shadow">
-            Reset Old Hajeri & Sync 36 Workers
+          <span id="connBadge" class="text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-full">● Connecting...</span>
+          <button onclick="seedInitial36Workers()" class="bg-indigo-600 hover:bg-indigo-700 text-xs font-bold px-3 py-1.5 rounded shadow">
+            Load 36 Master Workers
           </button>
           <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded shadow">
             Export Master Excel (3 Sheets)
+          </button>
+          <button onclick="exportBillsExcel()" class="bg-amber-600 hover:bg-amber-700 text-xs font-bold px-3 py-1.5 rounded shadow">
+            Export Bills Excel
           </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
           <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded border border-slate-600">Lock</button>
@@ -67,13 +70,38 @@
       </div>
     </header>
 
-    <div class="max-w-[1700px] mx-auto px-4 pt-4 space-y-3 no-print">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+    <div class="max-w-[1700px] mx-auto px-4 pt-4 space-y-3">
+      <!-- Executive KPI Dashboard Strip -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-bold uppercase">Active Workforce</p>
+          <p id="kpiWorkers" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-bold uppercase">Present Today</p>
+          <p id="kpiPresent" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-bold uppercase">Monthly Net Payroll</p>
+          <p id="kpiNetPay" class="text-xl font-extrabold text-blue-900 mt-0.5">₹0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-bold uppercase">Monthly Advance (हफ्ता)</p>
+          <p id="kpiAdv" class="text-xl font-extrabold text-amber-700 mt-0.5">₹0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm col-span-2 md:col-span-1">
+          <p class="text-[11px] text-slate-500 font-bold uppercase">Total Hardware Bills</p>
+          <p id="kpiBills" class="text-xl font-extrabold text-slate-900 mt-0.5">₹0</p>
+        </div>
+      </div>
+
+      <!-- Navigation & Quick Search -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm no-print">
         <div class="flex flex-wrap gap-2">
           <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn active px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">1. Payroll & Bank Sheet</button>
           <button onclick="switchTab('attdays')" id="btn-attdays" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">2. Attendance Days Only</button>
           <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">3. Advance / हफ्ता</button>
-          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">4. Workers, Salary Type & KYC (36)</button>
+          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">4. Workers & KYC</button>
           <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">5. Hardware Bills</button>
           <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">6. Site Master Plan</button>
         </div>
@@ -247,7 +275,7 @@
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <div class="flex justify-between items-center mb-3">
             <h3 class="text-base font-bold text-slate-800">Consolidated Workers, Salary Basis, KYC & Bank List (<span id="workerCount">0</span>)</h3>
-            <span class="text-xs text-slate-500 no-print">Click <b>Edit</b> to enter/update Aadhaar Number, Bank Details or Salary Type</span>
+            <span class="text-xs text-slate-500 no-print">Click <b>Edit</b> to update Aadhaar, Bank Details or Salary Type</span>
           </div>
           <table class="w-full text-left border-collapse text-xs md:text-sm" id="workersTable">
             <thead>
@@ -272,7 +300,12 @@
       <!-- ==================== TAB 5: MULTI-ITEM HARDWARE BILLS ==================== -->
       <section id="tab-bills" class="hidden space-y-6">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">Add / Edit Multi-Item Hardware Bill (Auto-Compressed Photo Gallery)</h2>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b pb-2">
+            <h2 class="text-base font-bold text-blue-950">Add / Edit Multi-Item Hardware Bill (Auto-Compressed Photo Gallery)</h2>
+            <button type="button" onclick="exportBillsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+              Download Bills Excel (.xlsx)
+            </button>
+          </div>
           <form id="billForm" class="space-y-4">
             <input type="hidden" id="billEditId" />
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -326,7 +359,12 @@
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h3 class="text-base font-bold text-slate-800 mb-3">Hardware & Material Bills Register</h3>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-800">Hardware & Material Bills Register</h3>
+            <button type="button" onclick="exportBillsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">
+              Export Bills Excel
+            </button>
+          </div>
           <table class="w-full text-left border-collapse text-sm" id="billsTable">
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
@@ -450,29 +488,30 @@
       {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600}
     ];
 
-    let workersCache = JSON.parse(localStorage.getItem("ae_workers_local") || "null");
-    if (!workersCache || Object.keys(workersCache).length === 0) {
-      workersCache = {};
-      MASTER_36_WORKERS.forEach(w => { workersCache['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
-    }
-
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
+      apiKey: "AIzaSyDhfFLAehx5B_rPZ67_R94jVeByUnFK0qM",
       authDomain: "achyuth-enterprises.firebaseapp.com",
       databaseURL: "https://achyuth-enterprises-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "achyuth-enterprises",
-      storageBucket: "achyuth-enterprises.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      storageBucket: "achyuth-enterprises.firebasestorage.app",
+      messagingSenderId: "27818794125",
+      appId: "1:27818794125:web:62c03cb2b6a71df06d56c4",
+      measurementId: "G-001N7PDHDG"
     };
 
-    let db = null;
-    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
-    if (isFirebaseConfigured) {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-      document.getElementById("connBadge").textContent = "● Firebase Live Synced";
-    }
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    db.ref('.info/connected').on('value', (snap) => {
+      const badge = document.getElementById("connBadge");
+      if (snap.val() === true) {
+        badge.textContent = "● Live Cloud Synced";
+        badge.className = "text-xs bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full font-semibold";
+      } else {
+        badge.textContent = "● Reconnecting...";
+        badge.className = "text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-full font-semibold";
+      }
+    });
 
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
     const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP" };
@@ -482,11 +521,12 @@
     document.getElementById('advDate').value = todayStr;
     document.getElementById('billDate').value = todayStr;
 
-    let monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + todayStr.slice(0, 7)) || "{}");
-    let monthLeavePolicyCache = JSON.parse(localStorage.getItem("ae_leave_pol_" + todayStr.slice(0, 7)) || "{}");
-    let monthAdvCache = JSON.parse(localStorage.getItem("ae_adv_" + todayStr.slice(0, 7)) || "{}");
-    let billsCache = JSON.parse(localStorage.getItem("ae_bills") || "{}");
-    let planCache = JSON.parse(localStorage.getItem("ae_plan") || "{}");
+    let workersCache = {};
+    let monthAttCache = {};
+    let monthLeavePolicyCache = {};
+    let monthAdvCache = {};
+    let billsCache = {};
+    let planCache = {};
     let currentTab = 'payroll';
 
     function switchTab(tab) {
@@ -514,59 +554,91 @@
       renderWorkers();
       renderBillsTable();
       renderPlanTable();
+      updateDashboardKPIs();
     }
 
-    async function syncMasterAndClearOldAttendance() {
-      if (!confirm("Tumchi navin 36 workers list load hoil ani juni sagali hajeri delete hoil. Continue?")) return;
+    async function seedInitial36Workers() {
+      if (!confirm("Load/overwrite 36 master workers into Firebase?")) return;
       const obj = {};
       MASTER_36_WORKERS.forEach(w => { obj['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
-      workersCache = obj;
-      monthAttCache = {};
-      localStorage.setItem("ae_workers_local", JSON.stringify(workersCache));
-      localStorage.removeItem("ae_att_" + document.getElementById('musterMonth').value);
-      if (db) {
-        await db.ref('workers').set(obj);
-        await db.ref('attendance_monthly').remove();
-        await db.ref('attendance').remove();
-      }
-      renderAllTables();
-      alert("✓ 36 Workers update zale ani juni hajeri delete zali!");
+      await db.ref('workers').set(obj);
+      alert("✓ 36 Master Workers loaded into Firebase!");
     }
 
-    if (db) {
-      db.ref('workers').on('value', (snap) => {
-        const val = snap.val();
-        if (val && Object.keys(val).length > 0) {
-          workersCache = val;
-          localStorage.setItem("ae_workers_local", JSON.stringify(workersCache));
-        }
-        populateAdvanceDropdown();
-        renderAllTables();
-      });
-    }
+    db.ref('workers').on('value', (snap) => {
+      workersCache = snap.val() || {};
+      populateAdvanceDropdown();
+      renderAllTables();
+    });
 
     let attListener = null, advListener = null, polListener = null;
     function loadMonthlyData() {
       const ym = document.getElementById('musterMonth').value;
-      if (!db) {
-        monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + ym) || "{}");
-        monthLeavePolicyCache = JSON.parse(localStorage.getItem("ae_leave_pol_" + ym) || "{}");
-        monthAdvCache = JSON.parse(localStorage.getItem("ae_adv_" + ym) || "{}");
-        renderAllTables();
-        return;
-      }
       if (attListener) attListener.off();
       if (advListener) advListener.off();
       if (polListener) polListener.off();
 
       attListener = db.ref('attendance_monthly/' + ym);
-      attListener.on('value', (snap) => { monthAttCache = snap.val() || {}; renderPayrollTable(); renderAttDaysTable(); });
+      attListener.on('value', (snap) => { monthAttCache = snap.val() || {}; renderPayrollTable(); renderAttDaysTable(); updateDashboardKPIs(); });
 
       polListener = db.ref('leave_policy/' + ym);
-      polListener.on('value', (snap) => { monthLeavePolicyCache = snap.val() || {}; renderPayrollTable(); });
+      polListener.on('value', (snap) => { monthLeavePolicyCache = snap.val() || {}; renderPayrollTable(); updateDashboardKPIs(); });
 
       advListener = db.ref('advances/' + ym);
-      advListener.on('value', (snap) => { monthAdvCache = snap.val() || {}; renderPayrollTable(); renderAdvancesTable(); });
+      advListener.on('value', (snap) => { monthAdvCache = snap.val() || {}; renderPayrollTable(); renderAdvancesTable(); updateDashboardKPIs(); });
+    }
+
+    function computePayrollTotals() {
+      const ym = document.getElementById('musterMonth').value;
+      const [year, month] = ym.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const todayDayKey = todayStr.slice(0, 7) === ym ? todayStr.slice(8, 10) : null;
+
+      const advTotalsByWorker = {};
+      Object.values(monthAdvCache).forEach(a => {
+        advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Number(a.amount || 0);
+      });
+
+      let grandDays = 0, grandGross = 0, grandAdv = 0, grandNet = 0, presentToday = 0;
+
+      Object.entries(workersCache).forEach(([wid, w]) => {
+        const wAtt = monthAttCache[wid] || {};
+        if (todayDayKey && (CODE_WEIGHTS[wAtt[todayDayKey]] || 0) > 0) presentToday++;
+
+        const payType = w.payType || 'daily';
+        const rate = Number(w.rate || 600);
+        const leaveRule = monthLeavePolicyCache[wid] || 'full';
+
+        let totalDays = 0, absentDays = 0;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const code = wAtt[String(d).padStart(2, '0')] || "";
+          totalDays += (CODE_WEIGHTS[code] || 0);
+          if (code === "A") absentDays += 1;
+        }
+
+        const grossPay = payType === 'monthly'
+          ? (leaveRule === 'deduct' ? Math.round((rate / daysInMonth) * Math.max(0, daysInMonth - absentDays)) : Math.round(rate))
+          : Math.round(totalDays * rate);
+        const adv = advTotalsByWorker[wid] || 0;
+        const netPay = grossPay - adv;
+
+        grandDays += totalDays; grandGross += grossPay; grandAdv += adv; grandNet += netPay;
+      });
+
+      return { grandDays, grandGross, grandAdv, grandNet, presentToday };
+    }
+
+    function updateDashboardKPIs() {
+      const wCount = Object.keys(workersCache).length;
+      const totals = computePayrollTotals();
+      let billsTotal = 0;
+      Object.values(billsCache).forEach(b => { billsTotal += Number(b.amount || 0); });
+
+      document.getElementById('kpiWorkers').textContent = wCount;
+      document.getElementById('kpiPresent').textContent = totals.presentToday;
+      document.getElementById('kpiNetPay').textContent = '₹' + totals.grandNet.toLocaleString('en-IN');
+      document.getElementById('kpiAdv').textContent = '₹' + totals.grandAdv.toLocaleString('en-IN');
+      document.getElementById('kpiBills').textContent = '₹' + billsTotal.toLocaleString('en-IN');
     }
 
     function renderPayrollTable() {
@@ -576,7 +648,7 @@
       const daysInMonth = new Date(year, month, 0).getDate();
 
       let headHtml = `<tr>
-        <th class="p-2 sticky-col-1 min-w-[40px]">Sr.</th>
+        <th class="p-2 sticky-col-1 min-w-[42px]">Sr.</th>
         <th class="p-2 sticky-col-2 min-w-[155px]">Worker Name</th>
         <th class="p-2 min-w-[85px]">Pay Type</th>
         <th class="p-2 min-w-[75px] text-right">Rate/Sal</th>
@@ -602,7 +674,7 @@
         .filter(([_, w], idx) => matchesWorkerSearch(w, idx));
 
       let bodyHtml = '';
-      let grandDays = 0, grandGross = 0, grandAdv = 0, grandNet = 0;
+      let viewDays = 0, viewGross = 0, viewAdv = 0, viewNet = 0;
 
       sortedWorkers.forEach(([wid, w], idx) => {
         const wAtt = monthAttCache[wid] || {};
@@ -629,18 +701,13 @@
           </td>`;
         }
 
-        let grossPay = 0;
-        if (payType === 'monthly') {
-          grossPay = leaveRule === 'deduct'
-            ? Math.round((rate / daysInMonth) * Math.max(0, daysInMonth - absentDays))
-            : Math.round(rate);
-        } else {
-          grossPay = Math.round(totalDays * rate);
-        }
-
+        const grossPay = payType === 'monthly'
+          ? (leaveRule === 'deduct' ? Math.round((rate / daysInMonth) * Math.max(0, daysInMonth - absentDays)) : Math.round(rate))
+          : Math.round(totalDays * rate);
         const adv = advTotalsByWorker[wid] || 0;
         const netPay = grossPay - adv;
-        grandDays += totalDays; grandGross += grossPay; grandAdv += adv; grandNet += netPay;
+
+        viewDays += totalDays; viewGross += grossPay; viewAdv += adv; viewNet += netPay;
 
         const payBadge = payType === 'monthly'
           ? '<span class="bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded text-[10px]">Monthly</span>'
@@ -670,18 +737,15 @@
       });
 
       document.getElementById('payrollTbody').innerHTML = bodyHtml;
-      document.getElementById('sumTotalDays').textContent = grandDays;
-      document.getElementById('sumGrossSalary').textContent = '₹' + grandGross.toLocaleString('en-IN');
-      document.getElementById('sumTotalAdvance').textContent = '₹' + grandAdv.toLocaleString('en-IN');
-      document.getElementById('sumNetPayable').textContent = '₹' + grandNet.toLocaleString('en-IN');
+      document.getElementById('sumTotalDays').textContent = viewDays;
+      document.getElementById('sumGrossSalary').textContent = '₹' + viewGross.toLocaleString('en-IN');
+      document.getElementById('sumTotalAdvance').textContent = '₹' + viewAdv.toLocaleString('en-IN');
+      document.getElementById('sumNetPayable').textContent = '₹' + viewNet.toLocaleString('en-IN');
     }
 
     function updateLeaveRule(wid, rule) {
       const ym = document.getElementById('musterMonth').value;
-      monthLeavePolicyCache[wid] = rule;
-      localStorage.setItem("ae_leave_pol_" + ym, JSON.stringify(monthLeavePolicyCache));
-      renderPayrollTable();
-      if (db) db.ref(`leave_policy/${ym}/${wid}`).set(rule);
+      db.ref(`leave_policy/${ym}/${wid}`).set(rule);
     }
 
     function renderAttDaysTable() {
@@ -691,7 +755,7 @@
       const daysInMonth = new Date(year, month, 0).getDate();
 
       let headHtml = `<tr>
-        <th class="p-2 sticky-col-1 min-w-[40px]">Sr.</th>
+        <th class="p-2 sticky-col-1 min-w-[42px]">Sr.</th>
         <th class="p-2 sticky-col-2 min-w-[160px]">Worker Name</th>
         <th class="p-2 min-w-[115px]">UAN / PF Number</th>`;
       for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[38px]">${d}</th>`;
@@ -741,16 +805,8 @@
       const ym = document.getElementById('musterMonth').value;
       const val = sel.value;
       sel.className = 'att-cell ' + (CODE_CLASSES[val] || 'code-EMPTY');
-      if (!monthAttCache[wid]) monthAttCache[wid] = {};
-      if (val === "") delete monthAttCache[wid][dk];
-      else monthAttCache[wid][dk] = val;
-      localStorage.setItem("ae_att_" + ym, JSON.stringify(monthAttCache));
-      renderPayrollTable();
-      renderAttDaysTable();
-      if (db) {
-        if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
-        else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
-      }
+      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
+      else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
     }
 
     async function markTodayPresentAll() {
@@ -759,15 +815,8 @@
       const dk = todayStr.slice(8, 10);
       if (!confirm(`Mark all workers 'P' for ${todayStr}?`)) return;
       const updates = {};
-      Object.keys(workersCache).forEach(wid => {
-        if (!monthAttCache[wid]) monthAttCache[wid] = {};
-        monthAttCache[wid][dk] = "P";
-        updates[`${wid}/${dk}`] = "P";
-      });
-      localStorage.setItem("ae_att_" + ym, JSON.stringify(monthAttCache));
-      renderPayrollTable();
-      renderAttDaysTable();
-      if (db) await db.ref(`attendance_monthly/${ym}`).update(updates);
+      Object.keys(workersCache).forEach(wid => { updates[`${wid}/${dk}`] = "P"; });
+      await db.ref(`attendance_monthly/${ym}`).update(updates);
     }
 
     function populateAdvanceDropdown() {
@@ -778,7 +827,7 @@
 
     document.getElementById('advanceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const editId = document.getElementById('advEditId').value || ('ADV_' + Date.now());
+      const editId = document.getElementById('advEditId').value;
       const date = document.getElementById('advDate').value;
       const ym = date.slice(0, 7);
       const wid = document.getElementById('advWorkerId').value;
@@ -787,11 +836,8 @@
         amount: Number(document.getElementById('advAmount').value) || 0,
         note: document.getElementById('advNote').value.trim()
       };
-      monthAdvCache[editId] = payload;
-      localStorage.setItem("ae_adv_" + ym, JSON.stringify(monthAdvCache));
-      renderAdvancesTable();
-      renderPayrollTable();
-      if (db) await db.ref(`advances/${ym}/${editId}`).set(payload);
+      if (editId) await db.ref(`advances/${ym}/${editId}`).update(payload);
+      else await db.ref(`advances/${ym}`).push(payload);
       document.getElementById('advEditId').value = '';
       document.getElementById('advAmount').value = '';
       document.getElementById('advNote').value = '';
@@ -819,7 +865,7 @@
           <td class="p-2.5 text-right font-bold text-amber-800">₹${Number(a.amount).toLocaleString('en-IN')}</td>
           <td class="p-2.5 no-print space-x-2">
             <button onclick="editAdvance('${ym}', '${a.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold hover:bg-blue-200">Edit</button>
-            <button onclick="deleteAdvance('${ym}', '${a.id}')" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold hover:bg-red-200">Delete</button>
+            <button onclick="if(confirm('Delete?')) db.ref('advances/${ym}/${a.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold hover:bg-red-200">Delete</button>
           </td>
         </tr>`;
       });
@@ -834,15 +880,6 @@
       document.getElementById('advAmount').value = a.amount;
       document.getElementById('advNote').value = a.note || '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    async function deleteAdvance(ym, id) {
-      if (!confirm('Delete?')) return;
-      delete monthAdvCache[id];
-      localStorage.setItem("ae_adv_" + ym, JSON.stringify(monthAdvCache));
-      renderAdvancesTable();
-      renderPayrollTable();
-      if (db) await db.ref(`advances/${ym}/${id}`).remove();
     }
 
     function onPayTypeChange() {
@@ -866,7 +903,6 @@
       e.preventDefault();
       const id = document.getElementById('wId').value;
       const data = {
-        sr: id && workersCache[id] ? workersCache[id].sr : (Object.keys(workersCache).length + 1),
         name: document.getElementById('wName').value.trim(),
         role: document.getElementById('wRole').value,
         payType: document.getElementById('wPayType').value,
@@ -877,13 +913,15 @@
         account: document.getElementById('wAccount').value.trim(),
         ifsc: document.getElementById('wIfsc').value.trim().toUpperCase()
       };
-      const targetId = id || ('W_' + String(data.sr).padStart(2, '0'));
-      workersCache[targetId] = data;
-      localStorage.setItem("ae_workers_local", JSON.stringify(workersCache));
-      renderAllTables();
-      populateAdvanceDropdown();
-      if (db) await db.ref('workers/' + targetId).set(data);
-      alert(id ? "✓ Worker updated!" : "✓ New worker added!");
+      if (id) {
+        await db.ref('workers/' + id).update(data);
+        alert("✓ Worker updated live!");
+      } else {
+        const nextSr = Object.keys(workersCache).length + 1;
+        data.sr = nextSr;
+        await db.ref('workers/W_' + String(nextSr).padStart(2, '0')).set(data);
+        alert("✓ New worker added live!");
+      }
       resetWorkerForm();
     });
 
@@ -916,7 +954,7 @@
           <td class="p-2.5 font-mono text-xs">${w.ifsc || '-'}</td>
           <td class="p-2.5 no-print space-x-1.5 whitespace-nowrap">
             <button onclick="editWorker('${id}')" class="bg-blue-600 text-white hover:bg-blue-700 px-2.5 py-1 rounded text-xs font-bold">Edit</button>
-            <button onclick="deleteWorker('${id}', '${w.name}')" class="bg-red-100 text-red-700 hover:bg-red-200 px-2.5 py-1 rounded text-xs font-bold">Delete</button>
+            <button onclick="if(confirm('Remove ${w.name}?')) db.ref('workers/${id}').remove()" class="bg-red-100 text-red-700 hover:bg-red-200 px-2.5 py-1 rounded text-xs font-bold">Delete</button>
           </td>
         </tr>`;
       });
@@ -939,14 +977,6 @@
       document.getElementById('workerFormTitle').textContent = `Editing: ${w.name} (Sr. ${w.sr || ''})`;
       document.getElementById('saveWorkerBtn').textContent = "Update";
       document.getElementById('workerFormBox').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    async function deleteWorker(id, name) {
-      if (!confirm(`Remove ${name}?`)) return;
-      delete workersCache[id];
-      localStorage.setItem("ae_workers_local", JSON.stringify(workersCache));
-      renderAllTables();
-      if (db) await db.ref('workers/' + id).remove();
     }
 
     function addBillItemRow(desc = '', qty = '', amt = '') {
@@ -977,11 +1007,11 @@
           img.src = e.target.result;
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const scale = img.width > 850 ? (850 / img.width) : 1;
+            const scale = img.width > 800 ? (800 / img.width) : 1;
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.6));
+            resolve(canvas.toDataURL('image/jpeg', 0.55));
           };
           img.onerror = reject;
         };
@@ -993,7 +1023,7 @@
       e.preventDefault();
       const btn = document.getElementById('saveBillBtn');
       const status = document.getElementById('photoStatus');
-      const editId = document.getElementById('billEditId').value || ('BILL_' + Date.now());
+      const editId = document.getElementById('billEditId').value;
       const files = document.getElementById('billPhotos').files;
       btn.disabled = true; btn.textContent = 'Saving...';
 
@@ -1006,7 +1036,7 @@
           if (desc) itemsList.push({ desc, qty, amt });
         });
 
-        let photos = billsCache[editId]?.photos ? [...billsCache[editId].photos] : [];
+        let photos = editId && billsCache[editId]?.photos ? [...billsCache[editId].photos] : [];
         for (let i = 0; i < files.length; i++) {
           status.textContent = `Compressing photo ${i + 1} of ${files.length}...`;
           photos.push(await compressImage(files[i]));
@@ -1024,28 +1054,28 @@
           updatedAt: Date.now()
         };
 
-        billsCache[editId] = payload;
-        localStorage.setItem("ae_bills", JSON.stringify(billsCache));
-        renderBillsTable();
-        if (db) await db.ref('bills/' + editId).set(payload);
+        if (editId) await db.ref('bills/' + editId).update(payload);
+        else await db.ref('bills').push(payload);
 
         document.getElementById('billForm').reset();
         document.getElementById('billEditId').value = '';
         document.getElementById('billDate').value = todayStr;
         document.getElementById('billItemsContainer').innerHTML = '';
         addBillItemRow();
-        status.textContent = '✓ Bill saved!';
+        status.textContent = '✓ Bill saved live!';
         setTimeout(() => status.textContent = '', 3000);
       } catch (err) {
-        alert('Error: ' + err.message);
+        alert('Bill save hotana adchan aali. Photos thode kami karun punha prayatna kara.');
       } finally {
         btn.disabled = false; btn.textContent = 'Save Bill Live';
       }
     });
 
-    if (db) {
-      db.ref('bills').limitToLast(50).on('value', (snap) => { billsCache = snap.val() || {}; renderBillsTable(); });
-    }
+    db.ref('bills').on('value', (snap) => {
+      billsCache = snap.val() || {};
+      renderBillsTable();
+      updateDashboardKPIs();
+    });
 
     function renderBillsTable() {
       const q = getSearchQuery();
@@ -1079,7 +1109,7 @@
           <td class="p-2.5 whitespace-nowrap">${photosHtml}</td>
           <td class="p-2.5 no-print space-x-1.5 whitespace-nowrap">
             <button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
-            <button onclick="deleteBill('${b.id}')" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+            <button onclick="if(confirm('Delete bill?')) db.ref('bills/${b.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
           </td>
         </tr>`;
       });
@@ -1106,34 +1136,109 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function deleteBill(id) {
-      if (!confirm('Delete bill?')) return;
-      delete billsCache[id];
-      localStorage.setItem("ae_bills", JSON.stringify(billsCache));
-      renderBillsTable();
-      if (db) await db.ref('bills/' + id).remove();
+    async function exportBillsExcel() {
+      const q = getSearchQuery();
+      const list = Object.values(billsCache)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+        .filter(b => {
+          if (!q) return true;
+          const itemsStr = (b.items || []).map(i => `${i.desc} ${i.qty}`).join(' ');
+          return `${b.date || ''} ${b.site || ''} ${b.vendor || ''} ${b.item || ''} ${itemsStr} ${b.payment || ''} ${b.amount || ''}`.toLowerCase().includes(q);
+        });
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Achyuth Enterprises';
+      const ws = workbook.addWorksheet('Hardware Bills');
+
+      const borderThin = {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+      };
+
+      ws.mergeCells('A1:H1');
+      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
+      ws.getCell('A1').font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      ws.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+      ws.getRow(1).height = 28;
+
+      ws.mergeCells('A2:H2');
+      ws.getCell('A2').value = `HARDWARE & MATERIAL BILLS REGISTER — GENERATED ON: ${todayStr}`;
+      ws.getCell('A2').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
+      ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+      ws.getRow(2).height = 20;
+
+      const hRow = ws.getRow(4);
+      hRow.values = ['Sr.', 'Date', 'Site Location', 'Vendor / Shop', 'Material Items & Qty', 'Payment Mode', 'Photos Count', 'Amount (₹)'];
+      hRow.height = 24;
+      hRow.eachCell((cell) => {
+        cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = borderThin;
+      });
+
+      list.forEach((b, idx) => {
+        const rNum = 5 + idx;
+        const itemsText = (b.items && b.items.length)
+          ? b.items.map(it => `${it.desc}${it.qty ? ' (' + it.qty + ')' : ''}${it.amt ? ' - ₹' + it.amt : ''}`).join(' | ')
+          : `${b.item || ''}${b.qty ? ' (' + b.qty + ')' : ''}`;
+        const photoCount = (b.photos && Array.isArray(b.photos)) ? b.photos.length : 0;
+
+        const row = ws.getRow(rNum);
+        row.values = [idx + 1, b.date || '', b.site || '', b.vendor || '', itemsText, b.payment || '', photoCount, Number(b.amount || 0)];
+        row.height = 22;
+        row.eachCell((cell, colNum) => {
+          cell.border = borderThin;
+          cell.font = { size: 10 };
+          cell.alignment = { vertical: 'middle', horizontal: colNum === 8 ? 'right' : (colNum === 1 || colNum === 7 ? 'center' : 'left'), wrapText: true };
+        });
+        row.getCell(8).numFmt = '₹#,##0';
+        row.getCell(8).font = { bold: true, size: 10 };
+      });
+
+      const endRow = 4 + Math.max(list.length, 1);
+      const totRow = ws.getRow(endRow + 1);
+      totRow.getCell(4).value = 'GRAND TOTAL BILLS';
+      totRow.getCell(8).value = { formula: `SUM(H5:H${endRow})` };
+      totRow.height = 24;
+      totRow.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      totRow.getCell(8).numFmt = '₹#,##0';
+
+      ws.autoFilter = `A4:H${endRow}`;
+      ws.columns = [
+        { width: 7 }, { width: 14 }, { width: 22 }, { width: 24 },
+        { width: 42 }, { width: 16 }, { width: 13 }, { width: 16 }
+      ];
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Achyuth_Enterprises_Hardware_Bills_${todayStr}.xlsx`;
+      link.click();
     }
 
     document.getElementById('planForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const editId = document.getElementById('planEditId').value || ('PLAN_' + Date.now());
+      const editId = document.getElementById('planEditId').value;
       const payload = {
         zone: document.getElementById('planZone').value.trim(),
         scope: document.getElementById('planScope').value.trim(),
         status: document.getElementById('planStatus').value,
         remarks: document.getElementById('planRemarks').value.trim()
       };
-      planCache[editId] = payload;
-      localStorage.setItem("ae_plan", JSON.stringify(planCache));
-      renderPlanTable();
-      if (db) await db.ref('master_plan/' + editId).set(payload);
+      if (editId) await db.ref('master_plan/' + editId).update(payload);
+      else await db.ref('master_plan').push(payload);
       document.getElementById('planForm').reset();
       document.getElementById('planEditId').value = '';
     });
 
-    if (db) {
-      db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
-    }
+    db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
 
     function renderPlanTable() {
       const q = getSearchQuery();
@@ -1148,7 +1253,7 @@
           <td class="p-2.5 text-xs text-slate-600">${p.remarks || '-'}</td>
           <td class="p-2.5 no-print space-x-1.5">
             <button onclick="editPlan('${id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
-            <button onclick="deletePlan('${id}')" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+            <button onclick="if(confirm('Delete?')) db.ref('master_plan/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
           </td>
         </tr>`;
       });
@@ -1163,14 +1268,6 @@
       document.getElementById('planStatus').value = p.status || 'In Progress';
       document.getElementById('planRemarks').value = p.remarks || '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    async function deletePlan(id) {
-      if (!confirm('Delete?')) return;
-      delete planCache[id];
-      localStorage.setItem("ae_plan", JSON.stringify(planCache));
-      renderPlanTable();
-      if (db) await db.ref('master_plan/' + id).remove();
     }
 
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
@@ -1425,8 +1522,6 @@
       link.click();
     }
 
-    populateAdvanceDropdown();
-    renderAllTables();
     loadMonthlyData();
   </script>
 </body>

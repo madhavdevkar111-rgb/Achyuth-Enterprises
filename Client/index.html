@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Achyuth Enterprises - Live Site & Workforce Portal (L&T Package 2)</title>
+  <title>Achyuth Enterprises - Live Site & Workforce Dashboard (L&T Package 2)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -25,14 +25,14 @@
       <div class="w-12 h-12 bg-slate-900 text-white rounded-xl mx-auto flex items-center justify-center font-bold text-xl">AE</div>
       <div>
         <h2 class="text-lg font-bold text-slate-900">ACHYUTH ENTERPRISES</h2>
-        <p class="text-xs text-slate-500">Client & Site Monitoring Portal • L&T Package 2</p>
+        <p class="text-xs text-slate-500">Client & Site Monitoring Dashboard • L&T Package 2</p>
       </div>
       <form id="loginForm" class="space-y-3">
         <input type="password" id="clientPwd" placeholder="Enter Access Code" required autofocus
           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-slate-900" />
         <p id="loginErr" class="text-xs text-red-600 font-semibold hidden">Invalid Access Code!</p>
         <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-lg text-sm">
-          View Live Portal
+          View Live Dashboard
         </button>
       </form>
     </div>
@@ -50,14 +50,17 @@
           <p class="text-xs text-slate-300">Water Supply Operations • Live Muster Card, KYC, Master Plan & Material Bills</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <span id="connBadge" class="text-xs bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full font-medium">● Active (36 Workers)</span>
+          <span id="connBadge" class="text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-full font-medium">● Connecting...</span>
           <button id="inlineEditBtn" onclick="toggleInlineEdit()" class="bg-amber-600 hover:bg-amber-700 text-xs font-semibold px-3 py-1.5 rounded">
             Inline Edit: OFF
           </button>
           <button onclick="exportClientProperExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded">
             Download Master Excel
           </button>
-          <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
+          <button onclick="exportBillsExcel()" class="bg-blue-600 hover:bg-blue-700 text-xs font-bold px-3 py-1.5 rounded">
+            Download Bills Excel
+          </button>
+          <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
         </div>
       </div>
     </header>
@@ -67,7 +70,7 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs text-slate-500 font-semibold uppercase">Total Workforce</p>
-          <p id="kpiTotalWorkers" class="text-2xl font-bold text-slate-900 mt-1">36</p>
+          <p id="kpiTotalWorkers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs text-slate-500 font-semibold uppercase">Present Today</p>
@@ -75,7 +78,7 @@
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs text-slate-500 font-semibold uppercase">Complete KYC & Bank</p>
-          <p id="kpiCompleteKyc" class="text-2xl font-bold text-blue-700 mt-1">0 / 36</p>
+          <p id="kpiCompleteKyc" class="text-2xl font-bold text-blue-700 mt-1">0 / 0</p>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs text-slate-500 font-semibold uppercase">Total Material Bills</p>
@@ -86,12 +89,12 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 no-print">
         <div class="flex flex-wrap gap-2">
           <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Attendance & Total Days</button>
-          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Manpower KYC & Bank (36)</button>
+          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Manpower KYC & Bank</button>
           <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Hardware Bills & Gallery</button>
           <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Site Master Plan</button>
         </div>
         <div class="relative w-full md:w-80">
-          <input type="text" id="clientQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker Name, Sr., UAN, PAN, Bill..."
+          <input type="text" id="clientQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker, UAN, PAN, Bank, Bill..."
             class="w-full border-2 border-slate-400 focus:border-slate-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-semibold focus:outline-none" />
           <button type="button" onclick="document.getElementById('clientQuickSearch').value=''; handleQuickSearch();" class="absolute right-2.5 top-1.5 text-slate-500 font-bold">✕</button>
         </div>
@@ -121,10 +124,10 @@
         <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Consolidated Workers UAN / PF, PAN, Aadhaar & Bank List</h2>
-            <p class="text-xs text-slate-500">36 UAN Verified • Live Synced KYC & Bank Register</p>
+            <p class="text-xs text-slate-500">Live Synced KYC & Bank Register</p>
           </div>
           <select id="kycFilter" onchange="renderWorkers()" class="border rounded-lg px-3 py-1.5 text-sm font-medium no-print">
-            <option value="all">All Workers (36)</option>
+            <option value="all">All Workers</option>
             <option value="complete">Complete KYC & Bank</option>
             <option value="pending">Pending KYC / Bank</option>
           </select>
@@ -150,9 +153,14 @@
       </section>
 
       <section id="tab-bills" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <div class="mb-4">
-          <h2 class="text-base font-bold text-slate-900">Site Hardware & Material Bills</h2>
-          <p class="text-xs text-slate-500">Click any thumbnail in Photo Gallery to view full-size receipt</p>
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Site Hardware & Material Bills</h2>
+            <p class="text-xs text-slate-500">Click any thumbnail in Photo Gallery to view full-size receipt</p>
+          </div>
+          <button type="button" onclick="exportBillsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded no-print">
+            Download Bills Excel
+          </button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm" id="billsTable">
@@ -214,76 +222,39 @@
       }
     });
 
-    const MASTER_36_WORKERS = [
-      {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","rate":600},
-      {"sr":3,"name":"Arun Vitthal Pawar","uan":"101813281503","pan":"GWBPP8871D","aadhaar":"","account":"9946218029","ifsc":"KKBK0001782","role":"Helper","rate":600},
-      {"sr":4,"name":"Ashish Kumar","uan":"102365732681","pan":"","aadhaar":"","account":"50100895749227","ifsc":"HDFC0007845","role":"Helper","rate":600},
-      {"sr":5,"name":"Balaji Nagorao Bansode","uan":"102313500450","pan":"ITSPB3830C","aadhaar":"","account":"00000045417783132","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":6,"name":"Bhura Das","uan":"101262052097","pan":"ITVPB3743R","aadhaar":"","account":"058410044179","ifsc":"IPOS0000001","role":"Helper","rate":600},
-      {"sr":7,"name":"Chhottelal Verma","uan":"101636698182","pan":"ATKPL1805H","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":8,"name":"Ganesh Babarao Chavan","uan":"101812331674","pan":"ANFPC7936D","aadhaar":"","account":"00000040395453043","ifsc":"SBIN0013283","role":"Helper","rate":600},
-      {"sr":9,"name":"Ganesh Prakash Panchal","uan":"101351093094","pan":"BSQPP9856G","aadhaar":"","account":"148810110004241","ifsc":"BKID0001488","role":"Helper","rate":600},
-      {"sr":10,"name":"Kamlesh Kumar","uan":"102278024420","pan":"PDPPK4183M","aadhaar":"","account":"50100730759978","ifsc":"HDFC0002656","role":"Helper","rate":600},
-      {"sr":11,"name":"Karan Waghmare","uan":"102176386430","pan":"AGQPW5162K","aadhaar":"","account":"80056238273","ifsc":"MAHG0004501","role":"Helper","rate":600},
-      {"sr":12,"name":"Lekhram","uan":"101197446064","pan":"BPXPL2289D","aadhaar":"","account":"50100892743689","ifsc":"HDFC0001791","role":"Helper","rate":600},
-      {"sr":13,"name":"Mahesh Prasad","uan":"101182284638","pan":"HGIPM3561F","aadhaar":"","account":"058410091765","ifsc":"IPOS0000001","role":"Helper","rate":600},
-      {"sr":14,"name":"Prakash Kaknu Lohbande","uan":"102366652551","pan":"ARRPL8656R","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":15,"name":"Rajaram","uan":"102313705269","pan":"ESNPR1355C","aadhaar":"","account":"7886655017","ifsc":"IDIB000P563","role":"Helper","rate":600},
-      {"sr":16,"name":"Rakesh Pabhu Varma","uan":"102214134204","pan":"HTFPR4686Q","aadhaar":"","account":"50100892743663","ifsc":"HDFC0001791","role":"Helper","rate":600},
-      {"sr":17,"name":"Ram Kumar","uan":"101384244919","pan":"GHJPR8257N","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":18,"name":"Ramsaran Varma","uan":"101771300361","pan":"IGWPR0808D","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":19,"name":"Shiv Shankar","uan":"101490934804","pan":"","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":20,"name":"Shivasampat","uan":"101525564216","pan":"NAKPS7043L","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":21,"name":"Shivshankar","uan":"101279976073","pan":"RNFPS0101H","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":22,"name":"Sudheer Kumar","uan":"102283573996","pan":"QPXPK3923J","aadhaar":"","account":"50100895748980","ifsc":"HDFC0007845","role":"Helper","rate":600},
-      {"sr":23,"name":"Anil Kumar","uan":"102005923181","pan":"GQGPA7627R","aadhaar":"","account":"54610100005868","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
-      {"sr":24,"name":"Raj Bahdur","uan":"102423664316","pan":"","aadhaar":"","account":"41267712500","ifsc":"SBIN0000110","role":"Helper","rate":600},
-      {"sr":25,"name":"Ranju","uan":"101883739562","pan":"CZZPR7631A","aadhaar":"","account":"50100917754198","ifsc":"HDFC0009848","role":"Helper","rate":600},
-      {"sr":26,"name":"Saroj Kumar","uan":"101156907651","pan":"GYPPK8448R","aadhaar":"","account":"54610100009144","ifsc":"BARB0RAJCHI","role":"Helper","rate":600},
-      {"sr":27,"name":"Goutam Mahadu Sonkamble","uan":"101437465928","pan":"HZFPS1603Q","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":28,"name":"Madhukar","uan":"102423234974","pan":"AISPW9196M","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":29,"name":"Chunvaad","uan":"102365736286","pan":"DIJPC7172Q","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":30,"name":"Indrajeet","uan":"102000654645","pan":"AEMPY8394R","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":31,"name":"Mahendra Kumar","uan":"102313705823","pan":"ETHPK9165G","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":32,"name":"Dinesh","uan":"101354867387","pan":"FZYPD9855E","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":33,"name":"Lavkush","uan":"101409896515","pan":"BBIPL4662H","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":34,"name":"Jitendra","uan":"101706055391","pan":"DJFPJ5559A","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":35,"name":"Kalyan","uan":"101849312909","pan":"OBIPK4989P","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600},
-      {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"","account":"","ifsc":"","role":"Helper","rate":600}
-    ];
-
-    let workersCache = JSON.parse(localStorage.getItem("ae_workers_local") || "null");
-    if (!workersCache || Object.keys(workersCache).length === 0) {
-      workersCache = {};
-      MASTER_36_WORKERS.forEach(w => { workersCache['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
-    }
-
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
+      apiKey: "AIzaSyDhfFLAehx5B_rPZ67_R94jVeByUnFK0qM",
       authDomain: "achyuth-enterprises.firebaseapp.com",
       databaseURL: "https://achyuth-enterprises-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "achyuth-enterprises",
-      storageBucket: "achyuth-enterprises.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      storageBucket: "achyuth-enterprises.firebasestorage.app",
+      messagingSenderId: "27818794125",
+      appId: "1:27818794125:web:62c03cb2b6a71df06d56c4",
+      measurementId: "G-001N7PDHDG"
     };
 
-    let db = null;
-    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
-    if (isFirebaseConfigured) {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-      document.getElementById("connBadge").textContent = "● Firebase Live Synced";
-    }
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    db.ref('.info/connected').on('value', (snap) => {
+      const badge = document.getElementById("connBadge");
+      if (snap.val() === true) {
+        badge.textContent = "● Live Cloud Synced";
+        badge.className = "text-xs bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full font-medium";
+      } else {
+        badge.textContent = "● Reconnecting...";
+        badge.className = "text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-full font-medium";
+      }
+    });
 
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('musterMonth').value = todayStr.slice(0, 7);
 
-    let monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + todayStr.slice(0, 7)) || "{}");
-    let billsCache = JSON.parse(localStorage.getItem("ae_bills") || "{}");
-    let planCache = JSON.parse(localStorage.getItem("ae_plan") || "{}");
+    let workersCache = {};
+    let monthAttCache = {};
+    let billsCache = {};
+    let planCache = {};
     let currentTab = 'muster';
     let inlineEditEnabled = false;
 
@@ -308,18 +279,12 @@
     function getClientQuery() { return (document.getElementById('clientQuickSearch').value || '').trim().toLowerCase(); }
     function handleQuickSearch() { renderMuster(); renderWorkers(); renderBillsTable(); renderPlanTable(); }
 
-    if (db) {
-      db.ref('workers').on('value', (snap) => {
-        const val = snap.val();
-        if (val && Object.keys(val).length > 0) {
-          workersCache = val;
-          localStorage.setItem("ae_workers_local", JSON.stringify(workersCache));
-        }
-        updateWorkerKpis();
-        renderWorkers();
-        renderMuster();
-      });
-    }
+    db.ref('workers').on('value', (snap) => {
+      workersCache = snap.val() || {};
+      updateWorkerKpis();
+      renderWorkers();
+      renderMuster();
+    });
 
     function updateWorkerKpis() {
       const list = Object.values(workersCache);
@@ -331,11 +296,6 @@
     let attRef = null;
     function loadMuster() {
       const ym = document.getElementById('musterMonth').value;
-      if (!db) {
-        monthAttCache = JSON.parse(localStorage.getItem("ae_att_" + ym) || "{}");
-        renderMuster();
-        return;
-      }
       if (attRef) attRef.off();
       attRef = db.ref('attendance_monthly/' + ym);
       attRef.on('value', (snap) => { monthAttCache = snap.val() || {}; renderMuster(); });
@@ -422,12 +382,8 @@
     }
 
     function updateClientCell(ym, wid, dk, val) {
-      if (!monthAttCache[wid]) monthAttCache[wid] = {};
-      if (val === "") delete monthAttCache[wid][dk];
-      else monthAttCache[wid][dk] = val;
-      localStorage.setItem("ae_att_" + ym, JSON.stringify(monthAttCache));
-      renderMuster();
-      if (db) db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val || null);
+      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
+      else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
     }
 
     function renderWorkers() {
@@ -464,9 +420,7 @@
       });
     }
 
-    if (db) {
-      db.ref('bills').limitToLast(50).on('value', (snap) => { billsCache = snap.val() || {}; renderBillsTable(); });
-    }
+    db.ref('bills').on('value', (snap) => { billsCache = snap.val() || {}; renderBillsTable(); });
 
     function renderBillsTable() {
       const q = getClientQuery();
@@ -509,9 +463,91 @@
       </tr>`;
     }
 
-    if (db) {
-      db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
+    async function exportBillsExcel() {
+      const q = getClientQuery();
+      const list = Object.values(billsCache)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+        .filter(b => {
+          if (!q) return true;
+          const itemsStr = (b.items || []).map(i => `${i.desc} ${i.qty}`).join(' ');
+          return `${b.date || ''} ${b.site || ''} ${b.vendor || ''} ${b.item || ''} ${itemsStr} ${b.payment || ''} ${b.amount || ''}`.toLowerCase().includes(q);
+        });
+
+      const workbook = new ExcelJS.Workbook();
+      const ws = workbook.addWorksheet('Hardware Bills');
+      const borderThin = {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+      };
+
+      ws.mergeCells('A1:H1');
+      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
+      ws.getCell('A1').font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+      ws.getRow(1).height = 28;
+
+      ws.mergeCells('A2:H2');
+      ws.getCell('A2').value = `HARDWARE & MATERIAL BILLS REPORT — GENERATED ON: ${todayStr}`;
+      ws.getCell('A2').font = { size: 10, bold: true, color: { argb: 'FF0F172A' } };
+      ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      ws.getRow(2).height = 20;
+
+      const hRow = ws.getRow(4);
+      hRow.values = ['Sr.', 'Date', 'Site Location', 'Vendor / Shop', 'Material Items & Qty', 'Payment Mode', 'Photos Count', 'Amount (₹)'];
+      hRow.height = 24;
+      hRow.eachCell((cell) => {
+        cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = borderThin;
+      });
+
+      list.forEach((b, idx) => {
+        const rNum = 5 + idx;
+        const itemsText = (b.items && b.items.length)
+          ? b.items.map(it => `${it.desc}${it.qty ? ' (' + it.qty + ')' : ''}${it.amt ? ' - ₹' + it.amt : ''}`).join(' | ')
+          : `${b.item || ''}${b.qty ? ' (' + b.qty + ')' : ''}`;
+        const photoCount = (b.photos && Array.isArray(b.photos)) ? b.photos.length : 0;
+
+        const row = ws.getRow(rNum);
+        row.values = [idx + 1, b.date || '', b.site || '', b.vendor || '', itemsText, b.payment || '', photoCount, Number(b.amount || 0)];
+        row.height = 22;
+        row.eachCell((cell, colNum) => {
+          cell.border = borderThin;
+          cell.font = { size: 10 };
+          cell.alignment = { vertical: 'middle', horizontal: colNum === 8 ? 'right' : (colNum === 1 || colNum === 7 ? 'center' : 'left'), wrapText: true };
+        });
+        row.getCell(8).numFmt = '₹#,##0';
+        row.getCell(8).font = { bold: true, size: 10 };
+      });
+
+      const endRow = 4 + Math.max(list.length, 1);
+      const totRow = ws.getRow(endRow + 1);
+      totRow.getCell(4).value = 'GRAND TOTAL BILLS';
+      totRow.getCell(8).value = { formula: `SUM(H5:H${endRow})` };
+      totRow.height = 24;
+      totRow.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      totRow.getCell(8).numFmt = '₹#,##0';
+
+      ws.autoFilter = `A4:H${endRow}`;
+      ws.columns = [
+        { width: 7 }, { width: 14 }, { width: 22 }, { width: 24 },
+        { width: 42 }, { width: 16 }, { width: 13 }, { width: 16 }
+      ];
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Achyuth_Enterprises_Hardware_Bills_${todayStr}.xlsx`;
+      link.click();
     }
+
+    db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
 
     function renderPlanTable() {
       const q = getClientQuery();
@@ -657,11 +693,7 @@
       link.click();
     }
 
-    updateWorkerKpis();
-    renderWorkers();
-    renderBillsTable();
-    renderPlanTable();
-    loadMuster();
+    loadMonthlyData();
   </script>
 </body>
 </html>

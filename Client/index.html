@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Achyuth Enterprises - Live Site & Workforce Dashboard (L&T Package 2)</title>
+  <title>Achyuth Enterprises - Client Portal (L&T Package 2)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -25,14 +25,14 @@
       <div class="w-12 h-12 bg-slate-900 text-white rounded-xl mx-auto flex items-center justify-center font-bold text-xl">AE</div>
       <div>
         <h2 class="text-lg font-bold text-slate-900">ACHYUTH ENTERPRISES</h2>
-        <p class="text-xs text-slate-500">Client & Site Monitoring Dashboard • L&T Package 2</p>
+        <p class="text-xs text-slate-500">Client & Site Monitoring Portal • L&T Package 2</p>
       </div>
       <form id="loginForm" class="space-y-3">
         <input type="password" id="clientPwd" placeholder="Enter Access Code" required autofocus
           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-slate-900" />
         <p id="loginErr" class="text-xs text-red-600 font-semibold hidden">Invalid Access Code!</p>
         <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-lg text-sm">
-          View Live Dashboard
+          Open Client Portal
         </button>
       </form>
     </div>
@@ -51,16 +51,19 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <span id="connBadge" class="text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-full font-medium">● Connecting...</span>
-          <button id="inlineEditBtn" onclick="toggleInlineEdit()" class="bg-amber-600 hover:bg-amber-700 text-xs font-semibold px-3 py-1.5 rounded">
-            Inline Edit: OFF
+          <button onclick="forceSyncNow()" class="bg-indigo-600 hover:bg-indigo-700 text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+            Refresh Live Data
           </button>
-          <button onclick="exportClientProperExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded">
-            Download Master Excel
+          <button id="inlineEditBtn" onclick="toggleInlineEdit()" class="bg-amber-600 hover:bg-amber-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+            Quick Edit: OFF
           </button>
-          <button onclick="exportBillsExcel()" class="bg-blue-600 hover:bg-blue-700 text-xs font-bold px-3 py-1.5 rounded">
-            Download Bills Excel
+          <button onclick="exportClientProperExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+            Generate Attendance Excel
           </button>
-          <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
+          <button onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow">
+            Generate Invoice Excel
+          </button>
+          <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg">Print / PDF</button>
         </div>
       </div>
     </header>
@@ -81,15 +84,15 @@
           <p id="kpiCompleteKyc" class="text-2xl font-bold text-blue-700 mt-1">0 / 0</p>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs text-slate-500 font-semibold uppercase">Total Material Bills</p>
+          <p class="text-xs text-slate-500 font-semibold uppercase">Total Material Invoices</p>
           <p id="kpiBillsTotal" class="text-2xl font-bold text-slate-900 mt-1">₹0</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 no-print">
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Attendance & Total Days</button>
-          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Manpower KYC & Bank</button>
+          <button onclick="switchTab('muster')" id="btn-muster" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Attendance & Days</button>
+          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Workforce KYC & Bank</button>
           <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Hardware Bills & Gallery</button>
           <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white">Site Master Plan</button>
         </div>
@@ -141,7 +144,7 @@
                 <th class="p-2.5">Worker Name</th>
                 <th class="p-2.5">UAN / PF Number</th>
                 <th class="p-2.5">PAN Number</th>
-                <th class="p-2.5">Aadhaar Number</th>
+                <th class="p-2.5">Aadhaar</th>
                 <th class="p-2.5">Account Number</th>
                 <th class="p-2.5">IFSC Code</th>
                 <th class="p-2.5">KYC Status</th>
@@ -158,8 +161,8 @@
             <h2 class="text-base font-bold text-slate-900">Site Hardware & Material Bills</h2>
             <p class="text-xs text-slate-500">Click any thumbnail in Photo Gallery to view full-size receipt</p>
           </div>
-          <button type="button" onclick="exportBillsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded no-print">
-            Download Bills Excel
+          <button type="button" onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-4 py-1.5 rounded-lg no-print">
+            Generate Invoice Excel
           </button>
         </div>
         <div class="overflow-x-auto">
@@ -217,6 +220,7 @@
         sessionStorage.setItem("ae_client_auth", "true");
         document.getElementById("loginOverlay").classList.add("hidden");
         document.getElementById("appContainer").classList.remove("hidden");
+        forceSyncNow();
       } else {
         document.getElementById("loginErr").classList.remove("hidden");
       }
@@ -239,7 +243,7 @@
     db.ref('.info/connected').on('value', (snap) => {
       const badge = document.getElementById("connBadge");
       if (snap.val() === true) {
-        badge.textContent = "● Live Cloud Synced";
+        badge.textContent = "● Live Cloud Sync";
         badge.className = "text-xs bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full font-medium";
       } else {
         badge.textContent = "● Reconnecting...";
@@ -247,8 +251,16 @@
       }
     });
 
+    function getLocalDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateStr();
     document.getElementById('musterMonth').value = todayStr.slice(0, 7);
 
     let workersCache = {};
@@ -261,10 +273,10 @@
     function toggleInlineEdit() {
       inlineEditEnabled = !inlineEditEnabled;
       const btn = document.getElementById('inlineEditBtn');
-      btn.textContent = inlineEditEnabled ? 'Inline Edit: ON' : 'Inline Edit: OFF';
+      btn.textContent = inlineEditEnabled ? 'Quick Edit: ON' : 'Quick Edit: OFF';
       btn.className = inlineEditEnabled
-        ? 'bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded'
-        : 'bg-amber-600 hover:bg-amber-700 text-xs font-semibold px-3 py-1.5 rounded';
+        ? 'bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded-lg'
+        : 'bg-amber-600 hover:bg-amber-700 text-xs font-semibold px-3 py-1.5 rounded-lg';
       renderMuster();
     }
 
@@ -296,9 +308,32 @@
     let attRef = null;
     function loadMuster() {
       const ym = document.getElementById('musterMonth').value;
+      if (!ym) return;
       if (attRef) attRef.off();
       attRef = db.ref('attendance_monthly/' + ym);
-      attRef.on('value', (snap) => { monthAttCache = snap.val() || {}; renderMuster(); });
+      attRef.on('value', (snap) => {
+        monthAttCache = snap.val() || {};
+        renderMuster();
+      });
+    }
+
+    async function forceSyncNow() {
+      const ym = document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
+      const [wSnap, aSnap, bSnap, pSnap] = await Promise.all([
+        db.ref('workers').once('value'),
+        db.ref('attendance_monthly/' + ym).once('value'),
+        db.ref('bills').once('value'),
+        db.ref('master_plan').once('value')
+      ]);
+      workersCache = wSnap.val() || {};
+      monthAttCache = aSnap.val() || {};
+      billsCache = bSnap.val() || {};
+      planCache = pSnap.val() || {};
+      updateWorkerKpis();
+      renderMuster();
+      renderWorkers();
+      renderBillsTable();
+      renderPlanTable();
     }
 
     function renderMuster() {
@@ -306,7 +341,8 @@
       if (!ym) return;
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
-      const todayDayKey = todayStr.slice(0, 7) === ym ? todayStr.slice(8, 10) : null;
+      const curDate = getLocalDateStr();
+      const todayDayKey = curDate.slice(0, 7) === ym ? curDate.slice(8, 10) : null;
       const q = getClientQuery();
 
       let headHtml = `<tr>
@@ -404,7 +440,7 @@
           : '<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full">Pending</span>';
 
         const aadhaarDisp = (w.aadhaar && w.aadhaar.trim() !== "")
-          ? `<span class="font-mono text-xs font-semibold text-slate-900">${w.aadhaar}</span>`
+          ? `<span class="font-mono text-xs font-semibold text-slate-900">[Aadhaar Saved]</span>`
           : '<span class="text-red-500 text-xs">Pending</span>';
 
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
@@ -457,7 +493,7 @@
 
       document.getElementById('kpiBillsTotal').textContent = '₹' + grandTotal.toLocaleString('en-IN');
       document.getElementById('billsTfoot').innerHTML = `<tr>
-        <td colspan="5" class="p-3 text-right uppercase text-xs text-slate-700">Grand Total Material Bills:</td>
+        <td colspan="5" class="p-3 text-right uppercase text-xs text-slate-700">Grand Total Material Invoices:</td>
         <td class="p-3 text-right text-base text-slate-950">₹${grandTotal.toLocaleString('en-IN')}</td>
         <td></td>
       </tr>`;
@@ -465,6 +501,7 @@
 
     async function exportBillsExcel() {
       const q = getClientQuery();
+      const curDate = getLocalDateStr();
       const list = Object.values(billsCache)
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
         .filter(b => {
@@ -474,7 +511,7 @@
         });
 
       const workbook = new ExcelJS.Workbook();
-      const ws = workbook.addWorksheet('Hardware Bills');
+      const ws = workbook.addWorksheet('Invoices');
       const borderThin = {
         top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
         bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
@@ -487,13 +524,13 @@
       ws.getRow(1).height = 28;
 
       ws.mergeCells('A2:H2');
-      ws.getCell('A2').value = `HARDWARE & MATERIAL BILLS REPORT — GENERATED ON: ${todayStr}`;
+      ws.getCell('A2').value = `HARDWARE & MATERIAL INVOICE REPORT — GENERATED ON: ${curDate}`;
       ws.getCell('A2').font = { size: 10, bold: true, color: { argb: 'FF0F172A' } };
       ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
       ws.getRow(2).height = 20;
 
       const hRow = ws.getRow(4);
-      hRow.values = ['Sr.', 'Date', 'Site Location', 'Vendor / Shop', 'Material Items & Qty', 'Payment Mode', 'Photos Count', 'Amount (₹)'];
+      hRow.values = ['Sr.', 'Date', 'Site Location', 'Vendor / Shop', 'Material Items & Qty', 'Payment Mode', 'Amount (₹)', 'Invoice Photo'];
       hRow.height = 24;
       hRow.eachCell((cell) => {
         cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
@@ -507,50 +544,63 @@
         const itemsText = (b.items && b.items.length)
           ? b.items.map(it => `${it.desc}${it.qty ? ' (' + it.qty + ')' : ''}${it.amt ? ' - ₹' + it.amt : ''}`).join(' | ')
           : `${b.item || ''}${b.qty ? ' (' + b.qty + ')' : ''}`;
-        const photoCount = (b.photos && Array.isArray(b.photos)) ? b.photos.length : 0;
+        const photosArr = Array.isArray(b.photos) ? b.photos.filter(p => typeof p === 'string' && p.startsWith('data:image')) : [];
 
         const row = ws.getRow(rNum);
-        row.values = [idx + 1, b.date || '', b.site || '', b.vendor || '', itemsText, b.payment || '', photoCount, Number(b.amount || 0)];
-        row.height = 22;
+        row.values = [idx + 1, b.date || '', b.site || '', b.vendor || '', itemsText, b.payment || '', Number(b.amount || 0), ''];
+        row.height = photosArr.length > 0 ? 78 : 22;
+
         row.eachCell((cell, colNum) => {
           cell.border = borderThin;
           cell.font = { size: 10 };
-          cell.alignment = { vertical: 'middle', horizontal: colNum === 8 ? 'right' : (colNum === 1 || colNum === 7 ? 'center' : 'left'), wrapText: true };
+          cell.alignment = { vertical: 'middle', horizontal: colNum === 7 ? 'right' : (colNum === 1 ? 'center' : 'left'), wrapText: true };
         });
-        row.getCell(8).numFmt = '₹#,##0';
-        row.getCell(8).font = { bold: true, size: 10 };
+        row.getCell(7).numFmt = '₹#,##0';
+        row.getCell(7).font = { bold: true, size: 10 };
+
+        photosArr.slice(0, 2).forEach((dataUrl, pIdx) => {
+          try {
+            const base64Data = dataUrl.split(',')[1];
+            const ext = dataUrl.includes('image/png') ? 'png' : 'jpeg';
+            const imgId = workbook.addImage({ base64: base64Data, extension: ext });
+            ws.addImage(imgId, {
+              tl: { col: 7 + (pIdx * 0.95), row: rNum - 1 + 0.1 },
+              ext: { width: 85, height: 95 }
+            });
+          } catch (e) {}
+        });
       });
 
       const endRow = 4 + Math.max(list.length, 1);
       const totRow = ws.getRow(endRow + 1);
-      totRow.getCell(4).value = 'GRAND TOTAL BILLS';
-      totRow.getCell(8).value = { formula: `SUM(H5:H${endRow})` };
+      totRow.getCell(4).value = 'GRAND TOTAL INVOICES';
+      totRow.getCell(7).value = { formula: `SUM(G5:G${endRow})` };
       totRow.height = 24;
       totRow.eachCell({ includeEmpty: true }, (c) => {
         c.font = { bold: true, size: 11 };
         c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
         c.border = borderThin;
       });
-      totRow.getCell(8).numFmt = '₹#,##0';
+      totRow.getCell(7).numFmt = '₹#,##0';
 
       ws.autoFilter = `A4:H${endRow}`;
       ws.columns = [
         { width: 7 }, { width: 14 }, { width: 22 }, { width: 24 },
-        { width: 42 }, { width: 16 }, { width: 13 }, { width: 16 }
+        { width: 40 }, { width: 16 }, { width: 16 }, { width: 26 }
       ];
 
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Achyuth_Enterprises_Hardware_Bills_${todayStr}.xlsx`;
+      link.download = `Achyuth_Enterprises_Invoice_${curDate}.xlsx`;
       link.click();
     }
 
     db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
 
     function renderPlanTable() {
-      const q = getClientQuery();
+      const q = getSearchQuery();
       const tbody = document.getElementById('planTbody');
       tbody.innerHTML = '';
       Object.values(planCache).forEach(p => {
@@ -567,7 +617,7 @@
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
 
     async function exportClientProperExcel() {
-      const ym = document.getElementById('musterMonth').value || todayStr.slice(0, 7);
+      const ym = document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
       const sortedWorkers = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
@@ -689,11 +739,11 @@
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Achyuth_Enterprises_Site_Report_${ym}.xlsx`;
+      link.download = `Achyuth_Enterprises_Attendance_${ym}.xlsx`;
       link.click();
     }
 
-    loadMonthlyData();
+    loadMuster();
   </script>
 </body>
 </html>

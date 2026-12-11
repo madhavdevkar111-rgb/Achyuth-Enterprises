@@ -58,11 +58,8 @@
           <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
             Generate Master Payroll Excel
           </button>
-          <button onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow">
-            Generate Invoice Excel
-          </button>
-          <button onclick="exportValveInvoiceExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
-            Generate Valve & Material Invoice Excel
+          <button onclick="exportAllOperationsSummaryExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow">
+            Export All Summary Excel
           </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg">Print / PDF</button>
           <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded-lg border border-slate-600">Lock</button>
@@ -99,7 +96,7 @@
         </div>
       </div>
 
-      <!-- Navigation & Quick Search (All Existing Tabs + New Operational Tabs) -->
+      <!-- Navigation & Quick Search -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm no-print">
         <div class="flex flex-wrap gap-1.5">
           <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn active px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Payroll & Bank</button>
@@ -184,7 +181,12 @@
       <!-- ==================== TAB 3: ADVANCE / हफ्ता REGISTER ==================== -->
       <section id="tab-advances" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
+            <h2 class="text-base font-bold text-blue-950">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
+            <button type="button" onclick="exportAdvanceOnlyExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow">
+              Export Advance Excel
+            </button>
+          </div>
           <form id="advanceForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
             <input type="hidden" id="advEditId" />
             <div>
@@ -207,7 +209,12 @@
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h3 class="text-base font-bold text-slate-800 mb-3">Date-Wise Advance History</h3>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-800">Date-Wise Advance History</h3>
+            <button type="button" onclick="exportAdvanceOnlyExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg no-print">
+              Export Advance Excel
+            </button>
+          </div>
           <table class="w-full text-left border-collapse text-sm" id="advancesTable">
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
@@ -312,7 +319,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b pb-2">
             <h2 class="text-base font-bold text-blue-950">Add / Edit Multi-Item Hardware Invoice</h2>
             <button type="button" onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-4 py-1.5 rounded-lg shadow">
-              Generate Invoice Excel
+              Export Bills Excel
             </button>
           </div>
           <form id="billForm" class="space-y-4">
@@ -371,7 +378,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <h3 class="text-base font-bold text-slate-800">Hardware & Material Bills Register</h3>
             <button type="button" onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg no-print">
-              Generate Invoice Excel
+              Export Bills Excel
             </button>
           </div>
           <table class="w-full text-left border-collapse text-sm" id="billsTable">
@@ -393,10 +400,15 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 6: JCB LOGS (BUCKET ₹900/HR, BREAKER ₹1300/HR) ==================== -->
+      <!-- ==================== TAB 6: JCB LOGS ==================== -->
       <section id="tab-jcb" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">JCB Daily Time & Billing Log (Bucket ₹900/hr | Breaker ₹1,300/hr)</h2>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
+            <h2 class="text-base font-bold text-blue-950">JCB Daily Time & Billing Log (Bucket ₹900/hr | Breaker ₹1,300/hr)</h2>
+            <button type="button" onclick="exportJcbExcel()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+              Export JCB Excel
+            </button>
+          </div>
           <form id="jcbForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
             <input type="hidden" id="jcbEditId" />
             <div>
@@ -437,7 +449,12 @@
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h3 class="text-base font-bold text-slate-800 mb-3">JCB Running Hours & Billing Register</h3>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-800">JCB Running Hours & Billing Register</h3>
+            <button type="button" onclick="exportJcbExcel()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg no-print">
+              Export JCB Excel
+            </button>
+          </div>
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
@@ -458,10 +475,15 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 7: MACHINERY (MUD PUMP, DG, HAND BREAKER) ==================== -->
+      <!-- ==================== TAB 7: MACHINERY ==================== -->
       <section id="tab-machinery" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Machinery Log (Mud Pump | DG | Hand Breaker)</h2>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
+            <h2 class="text-base font-bold text-blue-950">Machinery Log (Mud Pump | DG | Hand Breaker)</h2>
+            <button type="button" onclick="exportMachineryExcel()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+              Export Machinery Excel
+            </button>
+          </div>
           <form id="machForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
             <input type="hidden" id="machEditId" />
             <div>
@@ -500,7 +522,12 @@
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h3 class="text-base font-bold text-slate-800 mb-3">Machinery Register (Mud Pump, DG & Hand Breaker)</h3>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-800">Machinery Register (Mud Pump, DG & Hand Breaker)</h3>
+            <button type="button" onclick="exportMachineryExcel()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg no-print">
+              Export Machinery Excel
+            </button>
+          </div>
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
@@ -523,7 +550,12 @@
       <!-- ==================== TAB 8: DISPOSABLE ==================== -->
       <section id="tab-disposable" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Disposable Trips & Items Entry</h2>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
+            <h2 class="text-base font-bold text-blue-950">Disposable Trips & Items Entry</h2>
+            <button type="button" onclick="exportDisposableExcel()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+              Export Disposable Excel
+            </button>
+          </div>
           <form id="dispForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
             <input type="hidden" id="dispEditId" />
             <input type="date" id="dispDate" required class="border rounded-lg px-3 py-2 text-sm" />
@@ -538,7 +570,12 @@
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h3 class="text-base font-bold text-slate-800 mb-3">Disposable Register</h3>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-800">Disposable Register</h3>
+            <button type="button" onclick="exportDisposableExcel()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg no-print">
+              Export Disposable Excel
+            </button>
+          </div>
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
@@ -559,7 +596,12 @@
       <!-- ==================== TAB 9: TRANSPORT ==================== -->
       <section id="tab-transport" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Transport & Shifting Entry</h2>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
+            <h2 class="text-base font-bold text-blue-950">Transport & Shifting Entry</h2>
+            <button type="button" onclick="exportTransportExcel()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+              Export Transport Excel
+            </button>
+          </div>
           <form id="trnForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
             <input type="hidden" id="trnEditId" />
             <input type="date" id="trnDate" required class="border rounded-lg px-3 py-2 text-sm" />
@@ -574,7 +616,12 @@
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h3 class="text-base font-bold text-slate-800 mb-3">Transport Register</h3>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-800">Transport Register</h3>
+            <button type="button" onclick="exportTransportExcel()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg no-print">
+              Export Transport Excel
+            </button>
+          </div>
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
@@ -592,13 +639,13 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 10: VALVES, COLLARS, GASKETS, PATCH CLAMP, JIFFY, ADAPTER ==================== -->
+      <!-- ==================== TAB 10: VALVES & FITTINGS ==================== -->
       <section id="tab-valves" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
             <h2 class="text-base font-bold text-blue-950">Sluice Valve, Collar, Gasket, Patch Clamp, Jiffy & Adapter Billing</h2>
             <button type="button" onclick="exportValveInvoiceExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow">
-              Generate Valve & Material Invoice Excel
+              Export Valves Invoice Excel
             </button>
           </div>
           <form id="valveForm" class="grid grid-cols-1 md:grid-cols-7 gap-3">
@@ -656,7 +703,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <h3 class="text-base font-bold text-slate-800">Valves, Collars, Gaskets, Patch Clamps, Jiffy & Adapter Register</h3>
             <button type="button" onclick="exportValveInvoiceExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg no-print">
-              Generate Valve & Material Invoice Excel
+              Export Valves Invoice Excel
             </button>
           </div>
           <table class="w-full text-left border-collapse text-sm">
@@ -776,6 +823,15 @@
       return `${y}-${m}-${d}`;
     }
 
+    function getSelectedMonth() {
+      return document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
+    }
+
+    function isSameMonth(dateStr, ym) {
+      if (!ym) return true;
+      return String(dateStr || '').startsWith(ym);
+    }
+
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
     const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP" };
 
@@ -839,7 +895,7 @@
 
     let attListener = null, advListener = null, polListener = null;
     function loadMonthlyData() {
-      const ym = document.getElementById('musterMonth').value;
+      const ym = getSelectedMonth();
       if (attListener) attListener.off();
       if (advListener) advListener.off();
       if (polListener) polListener.off();
@@ -852,10 +908,18 @@
 
       advListener = db.ref('advances/' + ym);
       advListener.on('value', (snap) => { monthAdvCache = snap.val() || {}; renderPayrollTable(); renderAdvancesTable(); updateDashboardKPIs(); });
+
+      renderBillsTable();
+      renderJcbTable();
+      renderMachTable();
+      renderDispTable();
+      renderTrnTable();
+      renderValveTable();
+      updateDashboardKPIs();
     }
 
     function computePayrollTotals() {
-      const ym = document.getElementById('musterMonth').value;
+      const ym = getSelectedMonth();
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
       const curDate = getLocalDateStr();
@@ -896,16 +960,17 @@
     }
 
     function updateDashboardKPIs() {
+      const ym = getSelectedMonth();
       const wCount = Object.keys(workersCache).length;
       const totals = computePayrollTotals();
       let billsTotal = 0;
-      Object.values(billsCache).forEach(b => { billsTotal += Number(b.amount || 0); });
+      Object.values(billsCache).filter(b => isSameMonth(b.date, ym)).forEach(b => { billsTotal += Number(b.amount || 0); });
 
       let opsTotal = 0;
-      Object.values(jcbCache).forEach(x => opsTotal += Number(x.amount || 0));
-      Object.values(machCache).forEach(x => opsTotal += Number(x.amount || 0));
-      Object.values(dispCache).forEach(x => opsTotal += Number(x.amount || 0));
-      Object.values(trnCache).forEach(x => opsTotal += Number(x.amount || 0));
+      Object.values(jcbCache).filter(x => isSameMonth(x.date, ym)).forEach(x => opsTotal += Number(x.amount || 0));
+      Object.values(machCache).filter(x => isSameMonth(x.date, ym)).forEach(x => opsTotal += Number(x.amount || 0));
+      Object.values(dispCache).filter(x => isSameMonth(x.date, ym)).forEach(x => opsTotal += Number(x.amount || 0));
+      Object.values(trnCache).filter(x => isSameMonth(x.date, ym)).forEach(x => opsTotal += Number(x.amount || 0));
 
       document.getElementById('kpiWorkers').textContent = wCount;
       document.getElementById('kpiPresent').textContent = totals.presentToday;
@@ -916,7 +981,7 @@
     }
 
     function renderPayrollTable() {
-      const ym = document.getElementById('musterMonth').value;
+      const ym = getSelectedMonth();
       if (!ym) return;
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
@@ -1018,12 +1083,12 @@
     }
 
     function updateLeaveRule(wid, rule) {
-      const ym = document.getElementById('musterMonth').value;
+      const ym = getSelectedMonth();
       db.ref(`leave_policy/${ym}/${wid}`).set(rule);
     }
 
     function renderAttDaysTable() {
-      const ym = document.getElementById('musterMonth').value;
+      const ym = getSelectedMonth();
       if (!ym) return;
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
@@ -1076,7 +1141,7 @@
     }
 
     function updateDayCode(wid, dk, sel) {
-      const ym = document.getElementById('musterMonth').value;
+      const ym = getSelectedMonth();
       const val = sel.value;
       sel.className = 'att-cell ' + (CODE_CLASSES[val] || 'code-EMPTY');
       if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
@@ -1084,7 +1149,7 @@
     }
 
     async function markTodayPresentAll() {
-      const ym = document.getElementById('musterMonth').value;
+      const ym = getSelectedMonth();
       const curDate = getLocalDateStr();
       if (ym !== curDate.slice(0, 7)) { alert("Please select current month (" + curDate.slice(0, 7) + ") first."); return; }
       const dk = curDate.slice(8, 10);
@@ -1121,7 +1186,7 @@
     });
 
     function renderAdvancesTable() {
-      const ym = document.getElementById('musterMonth').value;
+      const ym = getSelectedMonth();
       const q = getSearchQuery();
       const tbody = document.getElementById('advancesTbody');
       tbody.innerHTML = '';
@@ -1351,12 +1416,14 @@
     db.ref('bills').on('value', (snap) => { billsCache = snap.val() || {}; renderBillsTable(); updateDashboardKPIs(); });
 
     function renderBillsTable() {
+      const ym = getSelectedMonth();
       const q = getSearchQuery();
       const tbody = document.getElementById('billsTbody');
       tbody.innerHTML = '';
       let grandTotal = 0;
 
       const list = Object.entries(billsCache).map(([id, v]) => ({ id, ...v })).reverse().filter(b => {
+        if (!isSameMonth(b.date, ym)) return false;
         if (!q) return true;
         const itemsStr = (b.items || []).map(i => `${i.desc} ${i.qty}`).join(' ');
         return `${b.date || ''} ${b.site || ''} ${b.vendor || ''} ${b.item || ''} ${itemsStr} ${b.payment || ''} ${b.amount || ''}`.toLowerCase().includes(q);
@@ -1388,7 +1455,7 @@
       });
 
       document.getElementById('billsTfoot').innerHTML = `<tr>
-        <td colspan="5" class="p-3 text-right uppercase text-xs text-slate-700">Grand Total Material Invoices:</td>
+        <td colspan="5" class="p-3 text-right uppercase text-xs text-slate-700">Total Material Invoices (${ym}):</td>
         <td class="p-3 text-right text-base text-blue-950">₹${grandTotal.toLocaleString('en-IN')}</td>
         <td colspan="2"></td>
       </tr>`;
@@ -1409,7 +1476,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== JCB LOGIC (BUCKET 900/HR, BREAKER 1300/HR) ====================
+    // ==================== JCB LOGIC ====================
     function recalcJcb() {
       const type = document.getElementById('jcbType').value;
       const start = document.getElementById('jcbStart').value;
@@ -1454,13 +1521,14 @@
     db.ref('jcb_logs').on('value', (snap) => { jcbCache = snap.val() || {}; renderJcbTable(); updateDashboardKPIs(); });
 
     function renderJcbTable() {
+      const ym = getSelectedMonth();
       const q = getSearchQuery();
       const tbody = document.getElementById('jcbTbody');
       tbody.innerHTML = '';
       let totHrs = 0, totAmt = 0;
 
       const list = Object.entries(jcbCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
-        !q || `${x.date || ''} ${x.site || ''} ${x.type || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+        isSameMonth(x.date, ym) && (!q || `${x.date || ''} ${x.site || ''} ${x.type || ''} ${x.remark || ''}`.toLowerCase().includes(q))
       );
 
       list.forEach(x => {
@@ -1483,7 +1551,7 @@
       });
 
       document.getElementById('jcbTfoot').innerHTML = `<tr>
-        <td colspan="4" class="p-3 text-right uppercase text-xs">Total JCB Hours & Amount:</td>
+        <td colspan="4" class="p-3 text-right uppercase text-xs">Total JCB (${ym}):</td>
         <td class="p-3 text-right">${totHrs} hrs</td>
         <td></td>
         <td class="p-3 text-right text-base text-blue-950">₹${totAmt.toLocaleString('en-IN')}</td>
@@ -1505,7 +1573,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== MACHINERY (MUD PUMP, DG, HAND BREAKER) ====================
+    // ==================== MACHINERY ====================
     function recalcMach() {
       const h = Number(document.getElementById('machHours').value || 0);
       const r = Number(document.getElementById('machRate').value || 0);
@@ -1533,12 +1601,13 @@
     db.ref('machinery_logs').on('value', (snap) => { machCache = snap.val() || {}; renderMachTable(); updateDashboardKPIs(); });
 
     function renderMachTable() {
+      const ym = getSelectedMonth();
       const q = getSearchQuery();
       const tbody = document.getElementById('machTbody');
       tbody.innerHTML = '';
       let tot = 0;
       const list = Object.entries(machCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
-        !q || `${x.date || ''} ${x.type || ''} ${x.site || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+        isSameMonth(x.date, ym) && (!q || `${x.date || ''} ${x.type || ''} ${x.site || ''} ${x.remark || ''}`.toLowerCase().includes(q))
       );
       list.forEach(x => {
         tot += Number(x.amount || 0);
@@ -1556,7 +1625,7 @@
           </td>
         </tr>`;
       });
-      document.getElementById('machTfoot').innerHTML = `<tr><td colspan="5" class="p-3 text-right uppercase text-xs">Total Machinery:</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+      document.getElementById('machTfoot').innerHTML = `<tr><td colspan="5" class="p-3 text-right uppercase text-xs">Total Machinery (${ym}):</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
     }
 
     function editMach(id) {
@@ -1595,12 +1664,13 @@
     db.ref('disposable_logs').on('value', (snap) => { dispCache = snap.val() || {}; renderDispTable(); updateDashboardKPIs(); });
 
     function renderDispTable() {
+      const ym = getSelectedMonth();
       const q = getSearchQuery();
       const tbody = document.getElementById('dispTbody');
       tbody.innerHTML = '';
       let tot = 0;
       Object.entries(dispCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
-        !q || `${x.date || ''} ${x.site || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+        isSameMonth(x.date, ym) && (!q || `${x.date || ''} ${x.site || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q))
       ).forEach(x => {
         tot += Number(x.amount || 0);
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
@@ -1615,7 +1685,7 @@
           </td>
         </tr>`;
       });
-      document.getElementById('dispTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right uppercase text-xs">Total Disposable:</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+      document.getElementById('dispTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right uppercase text-xs">Total Disposable (${ym}):</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
     }
 
     function editDisp(id) {
@@ -1651,12 +1721,13 @@
     db.ref('transport_logs').on('value', (snap) => { trnCache = snap.val() || {}; renderTrnTable(); updateDashboardKPIs(); });
 
     function renderTrnTable() {
+      const ym = getSelectedMonth();
       const q = getSearchQuery();
       const tbody = document.getElementById('trnTbody');
       tbody.innerHTML = '';
       let tot = 0;
       Object.entries(trnCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
-        !q || `${x.date || ''} ${x.site || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+        isSameMonth(x.date, ym) && (!q || `${x.date || ''} ${x.site || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q))
       ).forEach(x => {
         tot += Number(x.amount || 0);
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
@@ -1671,7 +1742,7 @@
           </td>
         </tr>`;
       });
-      document.getElementById('trnTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right uppercase text-xs">Total Transport:</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+      document.getElementById('trnTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right uppercase text-xs">Total Transport (${ym}):</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
     }
 
     function editTrn(id) {
@@ -1686,7 +1757,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== VALVES, COLLARS, GASKETS, PATCH CLAMP, JIFFY, ADAPTER ====================
+    // ==================== VALVES & FITTINGS ====================
     function recalcValve() {
       const q = Number(document.getElementById('valveQty').value || 0);
       const r = Number(document.getElementById('valveRate').value || 0);
@@ -1719,13 +1790,14 @@
     db.ref('valve_materials').on('value', (snap) => { valveCache = snap.val() || {}; renderValveTable(); });
 
     function renderValveTable() {
+      const ym = getSelectedMonth();
       const q = getSearchQuery();
       const tbody = document.getElementById('valveTbody');
       tbody.innerHTML = '';
       let totAmt = 0, totTrn = 0;
 
       Object.entries(valveCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
-        !q || `${x.date || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+        isSameMonth(x.date, ym) && (!q || `${x.date || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q))
       ).forEach(x => {
         totAmt += Number(x.amount || 0);
         totTrn += Number(x.transport || 0);
@@ -1745,7 +1817,7 @@
       });
 
       document.getElementById('valveTfoot').innerHTML = `<tr>
-        <td colspan="4" class="p-3 text-right uppercase text-xs">Total Transport & Material Amount:</td>
+        <td colspan="4" class="p-3 text-right uppercase text-xs">Total Valves & Fittings (${ym}):</td>
         <td class="p-3 text-right">₹${totTrn.toLocaleString('en-IN')}</td>
         <td class="p-3 text-right text-base text-blue-950">₹${totAmt.toLocaleString('en-IN')}</td>
         <td colspan="2"></td>
@@ -1764,92 +1836,6 @@
       document.getElementById('valveAmount').value = x.amount || 0;
       document.getElementById('valveRemark').value = x.remark || '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // Export Valve & Material Invoice in 00001.xlsx OCT sheet Tax Invoice layout
-    async function exportValveInvoiceExcel() {
-      const ym = document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
-      const list = Object.values(valveCache)
-        .filter(x => !ym || (x.date || '').startsWith(ym))
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-
-      const workbook = new ExcelJS.Workbook();
-      workbook.creator = 'Achyuth Enterprises';
-      const ws = workbook.addWorksheet('Tax Invoice');
-
-      const borderThin = {
-        top: { style: 'thin', color: { argb: 'FF0F172A' } }, left: { style: 'thin', color: { argb: 'FF0F172A' } },
-        bottom: { style: 'thin', color: { argb: 'FF0F172A' } }, right: { style: 'thin', color: { argb: 'FF0F172A' } }
-      };
-
-      ws.mergeCells('A1:G1');
-      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES';
-      ws.getCell('A1').font = { name: 'Calibri', size: 15, bold: true };
-      ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
-
-      ws.mergeCells('A4:G4');
-      ws.getCell('A4').value = 'Tax Invoice';
-      ws.getCell('A4').font = { name: 'Calibri', size: 12, bold: true };
-      ws.getCell('A4').alignment = { horizontal: 'center', vertical: 'middle' };
-
-      ws.getCell('A5').value = 'To,';
-      ws.getCell('B5').value = 'Larsen & Turbo Limited (Pune)';
-      ws.getCell('E5').value = 'Invoice No';
-      ws.getCell('F5').value = '55';
-
-      ws.getCell('A6').value = 'Pune 24x7 Project Package 2';
-      ws.getCell('E6').value = 'Invoice Date';
-      ws.getCell('F6').value = `${ym}-01`;
-
-      const hRow = ws.getRow(8);
-      hRow.values = ['SR NO', 'DATE', 'DESCRIPTION', 'QTY', 'RATE', 'TRANSPORT', 'AMOUNT', 'Remark'];
-      hRow.font = { bold: true, size: 10 };
-      hRow.eachCell((c) => {
-        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
-        c.border = borderThin;
-        c.alignment = { horizontal: 'center', vertical: 'middle' };
-      });
-
-      list.forEach((item, idx) => {
-        const rNum = 9 + idx;
-        const row = ws.getRow(rNum);
-        row.values = [
-          idx + 1,
-          item.date || '',
-          item.desc || '',
-          Number(item.qty || 0),
-          Number(item.rate || 0),
-          Number(item.transport || 0),
-          Number(item.amount || 0),
-          item.remark || ''
-        ];
-        row.eachCell((c, colNum) => {
-          c.border = borderThin;
-          c.font = { size: 10 };
-          if (colNum >= 5 && colNum <= 7) c.numFmt = '#,##0';
-        });
-      });
-
-      const endRow = 8 + Math.max(list.length, 1);
-      const totRow = ws.getRow(endRow + 1);
-      totRow.getCell(5).value = 'Total';
-      totRow.getCell(5).font = { bold: true };
-      totRow.getCell(7).value = { formula: `SUM(G9:G${endRow})` };
-      totRow.getCell(7).font = { bold: true };
-      totRow.getCell(7).numFmt = '#,##0';
-      totRow.getCell(7).border = borderThin;
-
-      ws.columns = [
-        { width: 10 }, { width: 14 }, { width: 36 }, { width: 10 },
-        { width: 12 }, { width: 14 }, { width: 16 }, { width: 18 }
-      ];
-
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `Achyuth_Enterprises_Valve_Invoice_${ym}.xlsx`;
-      link.click();
     }
 
     // ==================== SITE MASTER PLAN ====================
@@ -1902,11 +1888,276 @@
 
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
 
+    function makeBorderThin() {
+      return {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+      };
+    }
+
+    async function downloadSimpleRegister(sheetTitle, subTitle, headers, rowsData, totalColIdx, filePrefix, colWidths) {
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Achyuth Enterprises';
+      const ws = workbook.addWorksheet(sheetTitle.slice(0, 31));
+      const borderThin = makeBorderThin();
+      const lastCol = String.fromCharCode(64 + headers.length);
+
+      ws.mergeCells(`A1:${lastCol}1`);
+      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
+      ws.getCell('A1').font = { size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      ws.getRow(1).height = 26;
+
+      ws.mergeCells(`A2:${lastCol}2`);
+      ws.getCell('A2').value = subTitle;
+      ws.getCell('A2').font = { size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
+      ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+      ws.getRow(2).height = 20;
+
+      const hRow = ws.getRow(4);
+      hRow.values = headers;
+      hRow.height = 22;
+      hRow.eachCell((c) => {
+        c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        c.alignment = { horizontal: 'center', vertical: 'middle' };
+        c.border = borderThin;
+      });
+
+      rowsData.forEach((rVals, idx) => {
+        const r = ws.getRow(5 + idx);
+        r.values = rVals;
+        r.height = 20;
+        r.eachCell((c, colNum) => {
+          c.border = borderThin;
+          c.font = { size: 10 };
+          if (colNum === totalColIdx) { c.numFmt = '₹#,##0'; c.font = { bold: true, size: 10 }; }
+        });
+      });
+
+      const endRow = 4 + Math.max(rowsData.length, 1);
+      const totRow = ws.getRow(endRow + 1);
+      totRow.getCell(2).value = 'TOTAL';
+      const colLet = String.fromCharCode(64 + totalColIdx);
+      totRow.getCell(totalColIdx).value = { formula: `SUM(${colLet}5:${colLet}${endRow})` };
+      totRow.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      totRow.getCell(totalColIdx).numFmt = '₹#,##0';
+
+      ws.autoFilter = `A4:${lastCol}${endRow}`;
+      ws.columns = colWidths.map(w => ({ width: w }));
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${filePrefix}.xlsx`;
+      link.click();
+    }
+
+    async function exportAdvanceOnlyExcel() {
+      const ym = getSelectedMonth();
+      const list = Object.values(monthAdvCache).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const rows = list.map((a, idx) => [idx + 1, a.date || '', a.workerName || '', a.note || '', Math.abs(Number(a.amount || 0))]);
+      await downloadSimpleRegister('Advance Register', `DATE-WISE ADVANCE / हफ्ता REGISTER (${ym})`, ['Sr.', 'Date', 'Worker Name', 'Note', 'Amount (₹)'], rows, 5, `Achyuth_Enterprises_Advance_${ym}`, [7, 14, 25, 22, 16]);
+    }
+
+    async function exportJcbExcel() {
+      const ym = getSelectedMonth();
+      const list = Object.values(jcbCache).filter(x => isSameMonth(x.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const rows = list.map((x, idx) => [idx + 1, x.date || '', x.site || '', x.type || '', `${x.startTime || ''}-${x.endTime || ''}`, Number(x.hours || 0), Number(x.rate || 0), Number(x.amount || 0), x.remark || '']);
+      await downloadSimpleRegister('JCB Register', `JCB REGISTER (${ym}) — BUCKET ₹900/HR | BREAKER ₹1,300/HR`, ['Sr.', 'Date', 'Site', 'Type', 'Timing', 'Hours', 'Rate', 'Amount (₹)', 'Remark'], rows, 8, `Achyuth_Enterprises_JCB_${ym}`, [7, 13, 18, 13, 14, 10, 11, 15, 22]);
+    }
+
+    async function exportMachineryExcel() {
+      const ym = getSelectedMonth();
+      const list = Object.values(machCache).filter(x => isSameMonth(x.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const rows = list.map((x, idx) => [idx + 1, x.date || '', x.type || '', x.site || '', Number(x.hours || 0), Number(x.rate || 0), Number(x.amount || 0), x.remark || '']);
+      await downloadSimpleRegister('Machinery Register', `MACHINERY REGISTER (${ym}) — MUD PUMP | DG | HAND BREAKER`, ['Sr.', 'Date', 'Machine', 'Site', 'Hrs/Qty', 'Rate', 'Amount (₹)', 'Remark'], rows, 7, `Achyuth_Enterprises_Machinery_${ym}`, [7, 13, 16, 18, 11, 11, 15, 22]);
+    }
+
+    async function exportDisposableExcel() {
+      const ym = getSelectedMonth();
+      const list = Object.values(dispCache).filter(x => isSameMonth(x.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const rows = list.map((x, idx) => [idx + 1, x.date || '', x.site || '', x.desc || '', Number(x.amount || 0), x.remark || '']);
+      await downloadSimpleRegister('Disposable Register', `DISPOSABLE REGISTER (${ym})`, ['Sr.', 'Date', 'Site', 'Description', 'Amount (₹)', 'Remark'], rows, 5, `Achyuth_Enterprises_Disposable_${ym}`, [7, 13, 18, 30, 15, 20]);
+    }
+
+    async function exportTransportExcel() {
+      const ym = getSelectedMonth();
+      const list = Object.values(trnCache).filter(x => isSameMonth(x.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const rows = list.map((x, idx) => [idx + 1, x.date || '', x.site || '', x.desc || '', Number(x.amount || 0), x.remark || '']);
+      await downloadSimpleRegister('Transport Register', `TRANSPORT REGISTER (${ym})`, ['Sr.', 'Date', 'Site / Route', 'Details', 'Amount (₹)', 'Remark'], rows, 5, `Achyuth_Enterprises_Transport_${ym}`, [7, 13, 22, 30, 15, 20]);
+    }
+
+    async function exportValveInvoiceExcel() {
+      const ym = getSelectedMonth();
+      const list = Object.values(valveCache)
+        .filter(x => isSameMonth(x.date, ym))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Achyuth Enterprises';
+      const ws = workbook.addWorksheet('Tax Invoice');
+      const borderThin = {
+        top: { style: 'thin', color: { argb: 'FF0F172A' } }, left: { style: 'thin', color: { argb: 'FF0F172A' } },
+        bottom: { style: 'thin', color: { argb: 'FF0F172A' } }, right: { style: 'thin', color: { argb: 'FF0F172A' } }
+      };
+
+      ws.mergeCells('A1:G1');
+      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES';
+      ws.getCell('A1').font = { name: 'Calibri', size: 15, bold: true };
+      ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.mergeCells('A4:G4');
+      ws.getCell('A4').value = 'Tax Invoice';
+      ws.getCell('A4').font = { name: 'Calibri', size: 12, bold: true };
+      ws.getCell('A4').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.getCell('A5').value = 'To,';
+      ws.getCell('B5').value = 'Larsen & Turbo Limited (Pune)';
+      ws.getCell('E5').value = 'Invoice No';
+      ws.getCell('F5').value = '55';
+
+      ws.getCell('A6').value = 'Pune 24x7 Project Package 2';
+      ws.getCell('E6').value = 'Invoice Date';
+      ws.getCell('F6').value = `${ym}-01`;
+
+      const hRow = ws.getRow(8);
+      hRow.values = ['SR NO', 'DATE', 'DESCRIPTION', 'QTY', 'RATE', 'TRANSPORT', 'AMOUNT', 'Remark'];
+      hRow.font = { bold: true, size: 10 };
+      hRow.eachCell((c) => {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+        c.alignment = { horizontal: 'center', vertical: 'middle' };
+      });
+
+      list.forEach((item, idx) => {
+        const rNum = 9 + idx;
+        const row = ws.getRow(rNum);
+        row.values = [idx + 1, item.date || '', item.desc || '', Number(item.qty || 0), Number(item.rate || 0), Number(item.transport || 0), Number(item.amount || 0), item.remark || ''];
+        row.eachCell((c, colNum) => {
+          c.border = borderThin;
+          c.font = { size: 10 };
+          if (colNum >= 5 && colNum <= 7) c.numFmt = '#,##0';
+        });
+      });
+
+      const endRow = 8 + Math.max(list.length, 1);
+      const totRow = ws.getRow(endRow + 1);
+      totRow.getCell(5).value = 'Total';
+      totRow.getCell(5).font = { bold: true };
+      totRow.getCell(7).value = { formula: `SUM(G9:G${endRow})` };
+      totRow.getCell(7).font = { bold: true };
+      totRow.getCell(7).numFmt = '#,##0';
+      totRow.getCell(7).border = borderThin;
+
+      ws.columns = [{ width: 10 }, { width: 14 }, { width: 36 }, { width: 10 }, { width: 12 }, { width: 14 }, { width: 16 }, { width: 18 }];
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Achyuth_Enterprises_Valves_Invoice_${ym}.xlsx`;
+      link.click();
+    }
+
+    // ==================== SUMMARY EXCEL (EXCLUDING VALVES / BIG HARDWARE) ====================
+    async function exportAllOperationsSummaryExcel() {
+      const ym = getSelectedMonth();
+
+      const billsArr = Object.values(billsCache).filter(b => isSameMonth(b.date, ym));
+      const jcbArr = Object.values(jcbCache).filter(x => isSameMonth(x.date, ym));
+      const machArr = Object.values(machCache).filter(x => isSameMonth(x.date, ym));
+      const dispArr = Object.values(dispCache).filter(x => isSameMonth(x.date, ym));
+      const trnArr = Object.values(trnCache).filter(x => isSameMonth(x.date, ym));
+      const advArr = Object.values(monthAdvCache);
+
+      let billsSum = 0; billsArr.forEach(b => billsSum += Number(b.amount || 0));
+      let jcbSum = 0; jcbArr.forEach(x => jcbSum += Number(x.amount || 0));
+      let machSum = 0; machArr.forEach(x => machSum += Number(x.amount || 0));
+      let dispSum = 0; dispArr.forEach(x => dispSum += Number(x.amount || 0));
+      let trnSum = 0; trnArr.forEach(x => trnSum += Number(x.amount || 0));
+      let advSum = 0; advArr.forEach(a => advSum += Math.abs(Number(a.amount || 0)));
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Achyuth Enterprises';
+      const ws = workbook.addWorksheet('Operations Summary');
+      const borderThin = makeBorderThin();
+
+      ws.mergeCells('A1:D1');
+      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES — MONTHLY OPERATIONS SUMMARY';
+      ws.getCell('A1').font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      ws.getRow(1).height = 28;
+
+      ws.mergeCells('A2:D2');
+      ws.getCell('A2').value = `MONTH: ${ym}`;
+      ws.getCell('A2').font = { size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
+      ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+      ws.getRow(2).height = 20;
+
+      const hRow = ws.getRow(4);
+      hRow.values = ['Sr.', 'Section / Category', 'Entries Count', 'Total Amount (₹)'];
+      hRow.height = 22;
+      hRow.eachCell((c) => {
+        c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        c.alignment = { horizontal: 'center', vertical: 'middle' };
+        c.border = borderThin;
+      });
+
+      const summaryRows = [
+        [1, 'Hardware Bills', billsArr.length, billsSum],
+        [2, 'JCB (Bucket & Breaker)', jcbArr.length, jcbSum],
+        [3, 'Machinery (Mud Pump, DG, Hand Breaker)', machArr.length, machSum],
+        [4, 'Disposable', dispArr.length, dispSum],
+        [5, 'Transport', trnArr.length, trnSum],
+        [6, 'Advance / हफ्ता', advArr.length, advSum]
+      ];
+
+      summaryRows.forEach((srVals, i) => {
+        const r = ws.getRow(5 + i);
+        r.values = srVals;
+        r.height = 21;
+        r.eachCell((c, colNum) => {
+          c.border = borderThin;
+          c.font = { size: 10 };
+          if (colNum === 4) { c.numFmt = '₹#,##0'; c.font = { bold: true, size: 10 }; }
+        });
+      });
+
+      const totRow = ws.getRow(5 + summaryRows.length);
+      totRow.getCell(2).value = 'GRAND TOTAL';
+      totRow.getCell(3).value = { formula: `SUM(C5:C10)` };
+      totRow.getCell(4).value = { formula: `SUM(D5:D10)` };
+      totRow.height = 24;
+      totRow.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      totRow.getCell(4).numFmt = '₹#,##0';
+
+      ws.columns = [{ width: 7 }, { width: 42 }, { width: 16 }, { width: 20 }];
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Achyuth_Enterprises_Summary_${ym}.xlsx`;
+      link.click();
+    }
+
     // ==================== INVOICE EXCEL (WITH EMBEDDED PHOTOS) ====================
     async function exportBillsExcel() {
+      const ym = getSelectedMonth();
       const q = getSearchQuery();
-      const curDate = getLocalDateStr();
       const list = Object.values(billsCache)
+        .filter(b => isSameMonth(b.date, ym))
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
         .filter(b => {
           if (!q) return true;
@@ -1917,11 +2168,7 @@
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'Achyuth Enterprises';
       const ws = workbook.addWorksheet('Invoices');
-
-      const borderThin = {
-        top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
-      };
+      const borderThin = makeBorderThin();
 
       ws.mergeCells('A1:H1');
       ws.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
@@ -1931,7 +2178,7 @@
       ws.getRow(1).height = 28;
 
       ws.mergeCells('A2:H2');
-      ws.getCell('A2').value = `HARDWARE & MATERIAL INVOICE REGISTER — GENERATED ON: ${curDate}`;
+      ws.getCell('A2').value = `HARDWARE & MATERIAL INVOICE REGISTER — MONTH: ${ym}`;
       ws.getCell('A2').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
       ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
       ws.getRow(2).height = 20;
@@ -1992,22 +2239,19 @@
       totRow.getCell(7).numFmt = '₹#,##0';
 
       ws.autoFilter = `A4:H${endRow}`;
-      ws.columns = [
-        { width: 7 }, { width: 14 }, { width: 22 }, { width: 24 },
-        { width: 40 }, { width: 16 }, { width: 16 }, { width: 26 }
-      ];
+      ws.columns = [{ width: 7 }, { width: 14 }, { width: 22 }, { width: 24 }, { width: 40 }, { width: 16 }, { width: 16 }, { width: 26 }];
 
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Achyuth_Enterprises_Invoice_${curDate}.xlsx`;
+      link.download = `Achyuth_Enterprises_Invoice_${ym}.xlsx`;
       link.click();
     }
 
     // ==================== MASTER PAYROLL EXCEL (4 SHEETS) ====================
     async function exportCleanMasterExcel() {
-      const ym = document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
+      const ym = getSelectedMonth();
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
 
@@ -2030,10 +2274,7 @@
         'P+1/2': { fill: 'FFDBEAFE', font: 'FF1E40AF' }, 'P+P': { fill: 'FFF3E8FF', font: 'FF6B21A8' },
         '1/2': { fill: 'FFFEF3C7', font: 'FF92400E' }
       };
-      const borderThin = {
-        top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
-      };
+      const borderThin = makeBorderThin();
 
       const ws1 = workbook.addWorksheet('Payroll & Bank Sheet', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
       const lastCol1 = colLetter(5 + daysInMonth + 6);

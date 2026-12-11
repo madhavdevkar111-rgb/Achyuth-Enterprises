@@ -523,7 +523,6 @@
       updateDashboardKPIs();
     }
 
-    // Load existing workers from Firebase without overwriting existing database data
     db.ref('workers').on('value', (snap) => {
       workersCache = snap.val() || {};
       populateAdvanceDropdown();
@@ -902,7 +901,7 @@
           : '<span class="bg-slate-100 text-slate-700 text-xs font-semibold px-2 py-0.5 rounded-full">Daily Wages</span>';
 
         const aadhaarCell = (w.aadhaar && w.aadhaar.trim() !== "")
-          ? `<span class="font-mono text-xs font-semibold text-slate-900">${w.aadhaar}</span>`
+          ? `<span class="font-mono text-xs font-semibold text-slate-900">[Aadhaar Saved]</span>`
           : '<span class="text-red-500 text-xs">Missing</span>';
 
         tbody.innerHTML += `<tr class="hover:bg-slate-50">
@@ -1099,9 +1098,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // DEDICATED HARDWARE BILLS EXCEL EXPORT (WITH EMBEDDED BILL PHOTOS)
-    // =========================================================================
     async function exportBillsExcel() {
       const q = getSearchQuery();
       const curDate = getLocalDateStr();
@@ -1165,7 +1161,6 @@
         row.getCell(7).numFmt = '₹#,##0';
         row.getCell(7).font = { bold: true, size: 10 };
 
-        // Embed up to 2 photos neatly inside Column H (index 7 in 0-based ExcelJS anchor)
         photosArr.slice(0, 2).forEach((dataUrl, pIdx) => {
           try {
             const base64Data = dataUrl.split(',')[1];
@@ -1254,9 +1249,6 @@
 
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
 
-    // =========================================================================
-    // 4-SHEET MASTER EXCEL EXPORT (PAYROLL + ATTENDANCE + ADVANCE DATE-WISE + KYC)
-    // =========================================================================
     async function exportCleanMasterExcel() {
       const ym = document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
       const [year, month] = ym.split('-').map(Number);
@@ -1286,7 +1278,6 @@
         bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
       };
 
-      // SHEET 1: PAYROLL & BANK SHEET
       const ws1 = workbook.addWorksheet('Payroll & Bank Sheet', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
       const lastCol1 = colLetter(5 + daysInMonth + 6);
 
@@ -1398,7 +1389,6 @@
         else col.width = 15;
       });
 
-      // SHEET 2: ATTENDANCE DAYS ONLY
       const ws2 = workbook.addWorksheet('Attendance Days Only', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
       const lastCol2 = colLetter(3 + daysInMonth + 4);
 
@@ -1473,7 +1463,6 @@
         else col.width = 12;
       });
 
-      // SHEET 3: ADVANCE DATE-WISE REGISTER
       const wsAdv = workbook.addWorksheet('Advance Date-Wise');
       wsAdv.mergeCells('A1:E1');
       wsAdv.getCell('A1').value = `ACHYUTH ENTERPRISES — DATE-WISE ADVANCE / हफ्ता REGISTER (${ym})`;
@@ -1513,7 +1502,6 @@
       wsAdv.autoFilter = `A3:E${advEndRow}`;
       wsAdv.columns = [{ width: 7 }, { width: 15 }, { width: 25 }, { width: 22 }, { width: 18 }];
 
-      // SHEET 4: WORKERS KYC & BANK MASTER
       const ws3 = workbook.addWorksheet('Workers KYC & Bank');
       ws3.mergeCells('A1:J1');
       ws3.getCell('A1').value = 'ACHYUTH ENTERPRISES — CONSOLIDATED WORKERS KYC, UAN, PAN, AADHAAR & BANK REGISTER';

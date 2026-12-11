@@ -108,11 +108,11 @@
           <button onclick="switchTab('machinery')" id="btn-machinery" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Machinery</button>
           <button onclick="switchTab('disposable')" id="btn-disposable" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Disposable</button>
           <button onclick="switchTab('transport')" id="btn-transport" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Transport</button>
-          <button onclick="switchTab('valves')" id="btn-valves" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Valves & Fittings</button>
+          <button onclick="switchTab('valves')" id="btn-valves" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Achyuth Enterprises Delivery Challan</button>
           <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Site Master Plan</button>
         </div>
         <div class="relative w-full md:w-72">
-          <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker, Site, JCB, Valve..."
+          <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker, Site, JCB, Challan..."
             class="w-full border-2 border-blue-500 focus:border-blue-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-semibold focus:outline-none bg-blue-50/40" />
           <button type="button" onclick="clearQuickSearch()" class="absolute right-2.5 top-1.5 text-slate-500 hover:text-slate-900 text-sm font-bold">✕</button>
         </div>
@@ -639,13 +639,13 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 10: VALVES & FITTINGS ==================== -->
+      <!-- ==================== TAB 10: ACHYUTH ENTERPRISES DELIVERY CHALLAN ==================== -->
       <section id="tab-valves" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
-            <h2 class="text-base font-bold text-blue-950">Sluice Valve, Collar, Gasket, Patch Clamp, Jiffy & Adapter Billing</h2>
+            <h2 class="text-base font-bold text-blue-950">Achyuth Enterprises Delivery Challan (Valves, Collars, Gaskets, Patch Clamps, Jiffy & Adapter)</h2>
             <button type="button" onclick="exportValveInvoiceExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow">
-              Export Valves Invoice Excel
+              Export Delivery Challan Excel
             </button>
           </div>
           <form id="valveForm" class="grid grid-cols-1 md:grid-cols-7 gap-3">
@@ -694,16 +694,16 @@
             </div>
             <div class="md:col-span-7 flex justify-end gap-2">
               <input type="text" id="valveRemark" placeholder="Remark / Site" class="border rounded-lg px-3 py-2 text-sm flex-1" />
-              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-5 py-2 text-sm">Save Material Entry</button>
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-5 py-2 text-sm">Save Challan Entry</button>
             </div>
           </form>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-            <h3 class="text-base font-bold text-slate-800">Valves, Collars, Gaskets, Patch Clamps, Jiffy & Adapter Register</h3>
+            <h3 class="text-base font-bold text-slate-800">Achyuth Enterprises Delivery Challan Register</h3>
             <button type="button" onclick="exportValveInvoiceExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg no-print">
-              Export Valves Invoice Excel
+              Export Delivery Challan Excel
             </button>
           </div>
           <table class="w-full text-left border-collapse text-sm">
@@ -1757,7 +1757,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== VALVES & FITTINGS ====================
+    // ==================== DELIVERY CHALLAN (VALVES, COLLARS, GASKETS, PATCH CLAMP, JIFFY, ADAPTER) ====================
     function recalcValve() {
       const q = Number(document.getElementById('valveQty').value || 0);
       const r = Number(document.getElementById('valveRate').value || 0);
@@ -1817,7 +1817,7 @@
       });
 
       document.getElementById('valveTfoot').innerHTML = `<tr>
-        <td colspan="4" class="p-3 text-right uppercase text-xs">Total Valves & Fittings (${ym}):</td>
+        <td colspan="4" class="p-3 text-right uppercase text-xs">Total Delivery Challan (${ym}):</td>
         <td class="p-3 text-right">₹${totTrn.toLocaleString('en-IN')}</td>
         <td class="p-3 text-right text-base text-blue-950">₹${totAmt.toLocaleString('en-IN')}</td>
         <td colspan="2"></td>
@@ -1836,6 +1836,88 @@
       document.getElementById('valveAmount').value = x.amount || 0;
       document.getElementById('valveRemark').value = x.remark || '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Export Delivery Challan in 00001.xlsx OCT sheet Tax Invoice format
+    async function exportValveInvoiceExcel() {
+      const ym = getSelectedMonth();
+      const list = Object.values(valveCache)
+        .filter(x => isSameMonth(x.date, ym))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Achyuth Enterprises';
+      const ws = workbook.addWorksheet('Tax Invoice');
+      const borderThin = {
+        top: { style: 'thin', color: { argb: 'FF0F172A' } }, left: { style: 'thin', color: { argb: 'FF0F172A' } },
+        bottom: { style: 'thin', color: { argb: 'FF0F172A' } }, right: { style: 'thin', color: { argb: 'FF0F172A' } }
+      };
+
+      ws.mergeCells('A1:G1');
+      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES';
+      ws.getCell('A1').font = { name: 'Calibri', size: 15, bold: true };
+      ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.mergeCells('A5:G5');
+      ws.getCell('A5').value = 'Tax Invoice';
+      ws.getCell('A5').font = { name: 'Calibri', size: 12, bold: true };
+      ws.getCell('A5').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.getCell('A6').value = 'To,';
+      ws.getCell('B6').value = 'Larsen & Turbo Limited (Pune)';
+      ws.getCell('E6').value = 'Invoice No';
+      ws.getCell('G6').value = '55';
+
+      ws.getCell('A7').value = 'Pune 24x7 Project Package 2';
+      ws.getCell('E7').value = 'Invoice Date';
+      ws.getCell('G7').value = `${ym}-01`;
+
+      const hRow = ws.getRow(9);
+      hRow.values = ['SR NO', 'DATE', 'DESCRIPTION', 'QTY', 'RATE', 'TRANSPORT', 'AMOUNT', 'Remark'];
+      hRow.font = { bold: true, size: 10 };
+      hRow.eachCell((c) => {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+        c.alignment = { horizontal: 'center', vertical: 'middle' };
+      });
+
+      list.forEach((item, idx) => {
+        const rNum = 10 + idx;
+        const row = ws.getRow(rNum);
+        row.values = [
+          idx + 1,
+          item.date || '',
+          item.desc || '',
+          Number(item.qty || 0),
+          Number(item.rate || 0),
+          Number(item.transport || 0),
+          { formula: `E${rNum}*D${rNum}+F${rNum}` },
+          item.remark || ''
+        ];
+        row.eachCell((c, colNum) => {
+          c.border = borderThin;
+          c.font = { size: 10 };
+          if (colNum >= 5 && colNum <= 7) c.numFmt = '#,##0';
+        });
+      });
+
+      const endRow = 9 + Math.max(list.length, 1);
+      const totRow = ws.getRow(endRow + 1);
+      totRow.getCell(5).value = 'Total';
+      totRow.getCell(5).font = { bold: true };
+      totRow.getCell(7).value = { formula: `SUM(G10:G${endRow})` };
+      totRow.getCell(7).font = { bold: true };
+      totRow.getCell(7).numFmt = '#,##0';
+      totRow.getCell(7).border = borderThin;
+
+      ws.columns = [{ width: 10 }, { width: 14 }, { width: 36 }, { width: 10 }, { width: 12 }, { width: 14 }, { width: 16 }, { width: 18 }];
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Achyuth_Enterprises_Delivery_Challan_${ym}.xlsx`;
+      link.click();
     }
 
     // ==================== SITE MASTER PLAN ====================
@@ -1993,115 +2075,26 @@
       await downloadSimpleRegister('Transport Register', `TRANSPORT REGISTER (${ym})`, ['Sr.', 'Date', 'Site / Route', 'Details', 'Amount (₹)', 'Remark'], rows, 5, `Achyuth_Enterprises_Transport_${ym}`, [7, 13, 22, 30, 15, 20]);
     }
 
-    async function exportValveInvoiceExcel() {
-      const ym = getSelectedMonth();
-      const list = Object.values(valveCache)
-        .filter(x => isSameMonth(x.date, ym))
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-
-      const workbook = new ExcelJS.Workbook();
-      workbook.creator = 'Achyuth Enterprises';
-      const ws = workbook.addWorksheet('Tax Invoice');
-      const borderThin = {
-        top: { style: 'thin', color: { argb: 'FF0F172A' } }, left: { style: 'thin', color: { argb: 'FF0F172A' } },
-        bottom: { style: 'thin', color: { argb: 'FF0F172A' } }, right: { style: 'thin', color: { argb: 'FF0F172A' } }
-      };
-
-      ws.mergeCells('A1:G1');
-      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES';
-      ws.getCell('A1').font = { name: 'Calibri', size: 15, bold: true };
-      ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
-
-      ws.mergeCells('A4:G4');
-      ws.getCell('A4').value = 'Tax Invoice';
-      ws.getCell('A4').font = { name: 'Calibri', size: 12, bold: true };
-      ws.getCell('A4').alignment = { horizontal: 'center', vertical: 'middle' };
-
-      ws.getCell('A5').value = 'To,';
-      ws.getCell('B5').value = 'Larsen & Turbo Limited (Pune)';
-      ws.getCell('E5').value = 'Invoice No';
-      ws.getCell('F5').value = '55';
-
-      ws.getCell('A6').value = 'Pune 24x7 Project Package 2';
-      ws.getCell('E6').value = 'Invoice Date';
-      ws.getCell('F6').value = `${ym}-01`;
-
-      const hRow = ws.getRow(8);
-      hRow.values = ['SR NO', 'DATE', 'DESCRIPTION', 'QTY', 'RATE', 'TRANSPORT', 'AMOUNT', 'Remark'];
-      hRow.font = { bold: true, size: 10 };
-      hRow.eachCell((c) => {
-        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
-        c.border = borderThin;
-        c.alignment = { horizontal: 'center', vertical: 'middle' };
-      });
-
-      list.forEach((item, idx) => {
-        const rNum = 9 + idx;
-        const row = ws.getRow(rNum);
-        row.values = [idx + 1, item.date || '', item.desc || '', Number(item.qty || 0), Number(item.rate || 0), Number(item.transport || 0), Number(item.amount || 0), item.remark || ''];
-        row.eachCell((c, colNum) => {
-          c.border = borderThin;
-          c.font = { size: 10 };
-          if (colNum >= 5 && colNum <= 7) c.numFmt = '#,##0';
-        });
-      });
-
-      const endRow = 8 + Math.max(list.length, 1);
-      const totRow = ws.getRow(endRow + 1);
-      totRow.getCell(5).value = 'Total';
-      totRow.getCell(5).font = { bold: true };
-      totRow.getCell(7).value = { formula: `SUM(G9:G${endRow})` };
-      totRow.getCell(7).font = { bold: true };
-      totRow.getCell(7).numFmt = '#,##0';
-      totRow.getCell(7).border = borderThin;
-
-      ws.columns = [{ width: 10 }, { width: 14 }, { width: 36 }, { width: 10 }, { width: 12 }, { width: 14 }, { width: 16 }, { width: 18 }];
-
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `Achyuth_Enterprises_Valves_Invoice_${ym}.xlsx`;
-      link.click();
-    }
-
-    // ==================== SUMMARY EXCEL (EXCLUDING VALVES / BIG HARDWARE) ====================
-    async function exportAllOperationsSummaryExcel() {
-      const ym = getSelectedMonth();
-
-      const billsArr = Object.values(billsCache).filter(b => isSameMonth(b.date, ym));
-      const jcbArr = Object.values(jcbCache).filter(x => isSameMonth(x.date, ym));
-      const machArr = Object.values(machCache).filter(x => isSameMonth(x.date, ym));
-      const dispArr = Object.values(dispCache).filter(x => isSameMonth(x.date, ym));
-      const trnArr = Object.values(trnCache).filter(x => isSameMonth(x.date, ym));
-      const advArr = Object.values(monthAdvCache);
-
-      let billsSum = 0; billsArr.forEach(b => billsSum += Number(b.amount || 0));
-      let jcbSum = 0; jcbArr.forEach(x => jcbSum += Number(x.amount || 0));
-      let machSum = 0; machArr.forEach(x => machSum += Number(x.amount || 0));
-      let dispSum = 0; dispArr.forEach(x => dispSum += Number(x.amount || 0));
-      let trnSum = 0; trnArr.forEach(x => trnSum += Number(x.amount || 0));
-      let advSum = 0; advArr.forEach(a => advSum += Math.abs(Number(a.amount || 0)));
-
-      const workbook = new ExcelJS.Workbook();
-      workbook.creator = 'Achyuth Enterprises';
-      const ws = workbook.addWorksheet('Operations Summary');
+    // ==================== COMBINED MONTH-WISE WORKBOOK: HARDWARE -> JCB -> MACHINERY -> DISPOSABLE -> TRANSPORT -> SUMMARY ====================
+    function buildSectionSheet(workbook, sheetName, subTitle, headers, rowsData, amountColLetter, colWidths) {
+      const ws = workbook.addWorksheet(sheetName);
       const borderThin = makeBorderThin();
+      const lastCol = String.fromCharCode(64 + headers.length);
 
-      ws.mergeCells('A1:D1');
-      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES — MONTHLY OPERATIONS SUMMARY';
-      ws.getCell('A1').font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws.mergeCells(`A1:${lastCol}1`);
+      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
+      ws.getCell('A1').font = { size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
       ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
-      ws.getRow(1).height = 28;
+      ws.getRow(1).height = 26;
 
-      ws.mergeCells('A2:D2');
-      ws.getCell('A2').value = `MONTH: ${ym}`;
+      ws.mergeCells(`A2:${lastCol}2`);
+      ws.getCell('A2').value = subTitle;
       ws.getCell('A2').font = { size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
       ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
       ws.getRow(2).height = 20;
 
       const hRow = ws.getRow(4);
-      hRow.values = ['Sr.', 'Section / Category', 'Entries Count', 'Total Amount (₹)'];
+      hRow.values = headers;
       hRow.height = 22;
       hRow.eachCell((c) => {
         c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
@@ -2110,18 +2103,116 @@
         c.border = borderThin;
       });
 
-      const summaryRows = [
-        [1, 'Hardware Bills', billsArr.length, billsSum],
-        [2, 'JCB (Bucket & Breaker)', jcbArr.length, jcbSum],
-        [3, 'Machinery (Mud Pump, DG, Hand Breaker)', machArr.length, machSum],
-        [4, 'Disposable', dispArr.length, dispSum],
-        [5, 'Transport', trnArr.length, trnSum],
-        [6, 'Advance / हफ्ता', advArr.length, advSum]
+      rowsData.forEach((rVals, idx) => {
+        const r = ws.getRow(5 + idx);
+        r.values = rVals;
+        r.height = 20;
+        r.eachCell((c) => { c.border = borderThin; c.font = { size: 10 }; });
+        const amtIdx = amountColLetter.charCodeAt(0) - 64;
+        r.getCell(amtIdx).numFmt = '₹#,##0';
+        r.getCell(amtIdx).font = { bold: true, size: 10 };
+      });
+
+      const endRow = 4 + Math.max(rowsData.length, 1);
+      const totRowNum = endRow + 1;
+      const totRow = ws.getRow(totRowNum);
+      totRow.getCell(2).value = 'TOTAL';
+      const amtIdx = amountColLetter.charCodeAt(0) - 64;
+      totRow.getCell(amtIdx).value = { formula: `SUM(${amountColLetter}5:${amountColLetter}${endRow})` };
+      totRow.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      totRow.getCell(amtIdx).numFmt = '₹#,##0';
+      ws.columns = colWidths.map(w => ({ width: w }));
+      return `${sheetName}!${amountColLetter}${totRowNum}`;
+    }
+
+    async function exportAllOperationsSummaryExcel() {
+      const ym = getSelectedMonth();
+
+      const billsList = Object.values(billsCache).filter(b => isSameMonth(b.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const jcbList = Object.values(jcbCache).filter(x => isSameMonth(x.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const machList = Object.values(machCache).filter(x => isSameMonth(x.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const dispList = Object.values(dispCache).filter(x => isSameMonth(x.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const trnList = Object.values(trnCache).filter(x => isSameMonth(x.date, ym)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Achyuth Enterprises';
+
+      const refHardware = buildSectionSheet(
+        workbook, 'Hardware Bills', `HARDWARE BILLS (${ym})`,
+        ['Sr.', 'Date', 'Site', 'Vendor', 'Items', 'Mode', 'Amount (₹)'],
+        billsList.map((b, i) => [i + 1, b.date || '', b.site || '', b.vendor || '', b.item || '', b.payment || '', Number(b.amount || 0)]),
+        'G', [7, 13, 18, 20, 32, 14, 15]
+      );
+
+      const refJcb = buildSectionSheet(
+        workbook, 'JCB', `JCB (${ym}) — BUCKET ₹900/HR | BREAKER ₹1,300/HR`,
+        ['Sr.', 'Date', 'Site', 'Type', 'Timing', 'Hours', 'Amount (₹)'],
+        jcbList.map((x, i) => [i + 1, x.date || '', x.site || '', x.type || '', `${x.startTime || ''}-${x.endTime || ''}`, Number(x.hours || 0), Number(x.amount || 0)]),
+        'G', [7, 13, 18, 13, 14, 10, 15]
+      );
+
+      const refMach = buildSectionSheet(
+        workbook, 'Machinery', `MACHINERY (${ym}) — MUD PUMP | DG | HAND BREAKER`,
+        ['Sr.', 'Date', 'Machine', 'Site', 'Hrs/Qty', 'Rate', 'Amount (₹)'],
+        machList.map((x, i) => [i + 1, x.date || '', x.type || '', x.site || '', Number(x.hours || 0), Number(x.rate || 0), Number(x.amount || 0)]),
+        'G', [7, 13, 16, 18, 11, 11, 15]
+      );
+
+      const refDisp = buildSectionSheet(
+        workbook, 'Disposable', `DISPOSABLE (${ym})`,
+        ['Sr.', 'Date', 'Site', 'Description', 'Remark', 'Amount (₹)'],
+        dispList.map((x, i) => [i + 1, x.date || '', x.site || '', x.desc || '', x.remark || '', Number(x.amount || 0)]),
+        'F', [7, 13, 18, 28, 18, 15]
+      );
+
+      const refTrn = buildSectionSheet(
+        workbook, 'Transport', `TRANSPORT (${ym})`,
+        ['Sr.', 'Date', 'Site / Route', 'Details', 'Remark', 'Amount (₹)'],
+        trnList.map((x, i) => [i + 1, x.date || '', x.site || '', x.desc || '', x.remark || '', Number(x.amount || 0)]),
+        'F', [7, 13, 20, 28, 18, 15]
+      );
+
+      // Summary Sheet at the end with live cross-sheet formulas
+      const wsSum = workbook.addWorksheet('Summary');
+      const borderThin = makeBorderThin();
+
+      wsSum.mergeCells('A1:D1');
+      wsSum.getCell('A1').value = 'ACHYUTH ENTERPRISES — MONTHLY OPERATIONS SUMMARY';
+      wsSum.getCell('A1').font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      wsSum.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      wsSum.getRow(1).height = 28;
+
+      wsSum.mergeCells('A2:D2');
+      wsSum.getCell('A2').value = `MONTH: ${ym}`;
+      wsSum.getCell('A2').font = { size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
+      wsSum.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+      wsSum.getRow(2).height = 20;
+
+      const hSum = wsSum.getRow(4);
+      hSum.values = ['Sr.', 'Section', 'Entries', 'Total Amount (₹)'];
+      hSum.height = 22;
+      hSum.eachCell((c) => {
+        c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        c.alignment = { horizontal: 'center', vertical: 'middle' };
+        c.border = borderThin;
+      });
+
+      const sumItems = [
+        [1, 'Hardware Bills', billsList.length, { formula: refHardware }],
+        [2, 'JCB', jcbList.length, { formula: refJcb }],
+        [3, 'Machinery', machList.length, { formula: refMach }],
+        [4, 'Disposable', dispList.length, { formula: refDisp }],
+        [5, 'Transport', trnList.length, { formula: refTrn }]
       ];
 
-      summaryRows.forEach((srVals, i) => {
-        const r = ws.getRow(5 + i);
-        r.values = srVals;
+      sumItems.forEach((vals, idx) => {
+        const r = wsSum.getRow(5 + idx);
+        r.values = vals;
         r.height = 21;
         r.eachCell((c, colNum) => {
           c.border = borderThin;
@@ -2130,19 +2221,19 @@
         });
       });
 
-      const totRow = ws.getRow(5 + summaryRows.length);
-      totRow.getCell(2).value = 'GRAND TOTAL';
-      totRow.getCell(3).value = { formula: `SUM(C5:C10)` };
-      totRow.getCell(4).value = { formula: `SUM(D5:D10)` };
-      totRow.height = 24;
-      totRow.eachCell({ includeEmpty: true }, (c) => {
+      const grandRow = wsSum.getRow(10);
+      grandRow.getCell(2).value = 'GRAND TOTAL';
+      grandRow.getCell(3).value = { formula: 'SUM(C5:C9)' };
+      grandRow.getCell(4).value = { formula: 'SUM(D5:D9)' };
+      grandRow.height = 24;
+      grandRow.eachCell({ includeEmpty: true }, (c) => {
         c.font = { bold: true, size: 11 };
         c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
         c.border = borderThin;
       });
-      totRow.getCell(4).numFmt = '₹#,##0';
+      grandRow.getCell(4).numFmt = '₹#,##0';
 
-      ws.columns = [{ width: 7 }, { width: 42 }, { width: 16 }, { width: 20 }];
+      wsSum.columns = [{ width: 7 }, { width: 26 }, { width: 14 }, { width: 20 }];
 
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -2249,7 +2340,7 @@
       link.click();
     }
 
-    // ==================== MASTER PAYROLL EXCEL (4 SHEETS) ====================
+    // ==================== MASTER PAYROLL EXCEL ====================
     async function exportCleanMasterExcel() {
       const ym = getSelectedMonth();
       const [year, month] = ym.split('-').map(Number);

@@ -48,7 +48,7 @@
   <!-- ==================== MAIN ADMIN PORTAL ==================== -->
   <div id="appContainer" class="hidden">
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
-      <div class="max-w-[1700px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="max-w-[1750px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN COMMAND CENTER</h1>
           <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Real-Time Cloud Sync</p>
@@ -61,15 +61,18 @@
           <button onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow">
             Generate Invoice Excel
           </button>
+          <button onclick="exportValveInvoiceExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+            Generate Valve & Material Invoice Excel
+          </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg">Print / PDF</button>
           <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded-lg border border-slate-600">Lock</button>
         </div>
       </div>
     </header>
 
-    <div class="max-w-[1700px] mx-auto px-4 pt-4 space-y-3">
+    <div class="max-w-[1750px] mx-auto px-4 pt-4 space-y-3">
       <!-- Executive KPI Dashboard Strip -->
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-[11px] text-slate-500 font-bold uppercase">Active Workforce</p>
           <p id="kpiWorkers" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
@@ -86,31 +89,40 @@
           <p class="text-[11px] text-slate-500 font-bold uppercase">Monthly Advance (हफ्ता)</p>
           <p id="kpiAdv" class="text-xl font-extrabold text-amber-700 mt-0.5">₹0</p>
         </div>
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm col-span-2 md:col-span-1">
-          <p class="text-[11px] text-slate-500 font-bold uppercase">Total Hardware Invoices</p>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-bold uppercase">Hardware Invoices</p>
           <p id="kpiBills" class="text-xl font-extrabold text-slate-900 mt-0.5">₹0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-500 font-bold uppercase">JCB + Mach + Disp + Trn</p>
+          <p id="kpiOpsTotal" class="text-xl font-extrabold text-indigo-900 mt-0.5">₹0</p>
         </div>
       </div>
 
-      <!-- Navigation & Quick Search -->
+      <!-- Navigation & Quick Search (All Existing Tabs + New Operational Tabs) -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm no-print">
-        <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn active px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Payroll & Bank</button>
-          <button onclick="switchTab('attdays')" id="btn-attdays" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Attendance Days</button>
-          <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Advance / हफ्ता</button>
-          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Workforce & KYC</button>
-          <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Hardware Bills</button>
-          <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Site Master Plan</button>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn active px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Payroll & Bank</button>
+          <button onclick="switchTab('attdays')" id="btn-attdays" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Attendance Days</button>
+          <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Advance / हफ्ता</button>
+          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Workforce & KYC</button>
+          <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Hardware Bills</button>
+          <button onclick="switchTab('jcb')" id="btn-jcb" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">JCB</button>
+          <button onclick="switchTab('machinery')" id="btn-machinery" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Machinery</button>
+          <button onclick="switchTab('disposable')" id="btn-disposable" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Disposable</button>
+          <button onclick="switchTab('transport')" id="btn-transport" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Transport</button>
+          <button onclick="switchTab('valves')" id="btn-valves" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Valves & Fittings</button>
+          <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Site Master Plan</button>
         </div>
-        <div class="relative w-full md:w-80">
-          <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker, UAN, PAN, Bank, Bill..."
+        <div class="relative w-full md:w-72">
+          <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker, Site, JCB, Valve..."
             class="w-full border-2 border-blue-500 focus:border-blue-900 rounded-lg pl-3 pr-8 py-1.5 text-sm font-semibold focus:outline-none bg-blue-50/40" />
           <button type="button" onclick="clearQuickSearch()" class="absolute right-2.5 top-1.5 text-slate-500 hover:text-slate-900 text-sm font-bold">✕</button>
         </div>
       </div>
     </div>
 
-    <main class="max-w-[1700px] mx-auto px-4 py-4 space-y-5">
+    <main class="max-w-[1750px] mx-auto px-4 py-4 space-y-5">
 
       <!-- ==================== TAB 1: PAYROLL & BANK SHEET ==================== -->
       <section id="tab-payroll" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
@@ -381,7 +393,292 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 6: SITE MASTER PLAN ==================== -->
+      <!-- ==================== TAB 6: JCB LOGS (BUCKET ₹900/HR, BREAKER ₹1300/HR) ==================== -->
+      <section id="tab-jcb" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">JCB Daily Time & Billing Log (Bucket ₹900/hr | Breaker ₹1,300/hr)</h2>
+          <form id="jcbForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
+            <input type="hidden" id="jcbEditId" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+              <input type="date" id="jcbDate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Site Location *</label>
+              <input type="text" id="jcbSite" placeholder="e.g. Tingrenagar" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">JCB Attachment *</label>
+              <select id="jcbType" onchange="recalcJcb()" class="w-full border rounded-lg px-3 py-2 text-sm font-bold bg-blue-50">
+                <option value="Bucket">Bucket (₹900 / hr)</option>
+                <option value="Breaker">Breaker (₹1,300 / hr)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Start Time *</label>
+              <input type="time" id="jcbStart" value="10:00" onchange="recalcJcb()" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">End Time *</label>
+              <input type="time" id="jcbEnd" value="12:00" onchange="recalcJcb()" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Hours & Amount (₹)</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="jcbHours" step="0.01" readonly class="w-16 border rounded-lg px-2 py-2 text-xs font-bold bg-slate-100 text-center" />
+                <input type="number" id="jcbAmount" readonly class="w-full border rounded-lg px-2.5 py-2 text-sm font-extrabold bg-emerald-50 text-emerald-900" />
+              </div>
+            </div>
+            <div class="md:col-span-6 flex justify-end gap-2">
+              <input type="text" id="jcbRemark" placeholder="Work details / remark" class="border rounded-lg px-3 py-2 text-sm flex-1" />
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-5 py-2 text-sm">Save JCB Log</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-800 mb-3">JCB Running Hours & Billing Register</h3>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Site</th>
+                <th class="p-2.5">Type</th>
+                <th class="p-2.5">Timing</th>
+                <th class="p-2.5 text-right">Hours</th>
+                <th class="p-2.5 text-right">Rate</th>
+                <th class="p-2.5 text-right">Amount (₹)</th>
+                <th class="p-2.5">Remark</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="jcbTbody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="jcbTfoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: MACHINERY (MUD PUMP, DG, HAND BREAKER) ==================== -->
+      <section id="tab-machinery" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Machinery Log (Mud Pump | DG | Hand Breaker)</h2>
+          <form id="machForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
+            <input type="hidden" id="machEditId" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+              <input type="date" id="machDate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Machine Type *</label>
+              <select id="machType" class="w-full border rounded-lg px-3 py-2 text-sm font-bold bg-blue-50">
+                <option value="Mud Pump">Mud Pump</option>
+                <option value="DG">DG</option>
+                <option value="Hand Breaker">Hand Breaker</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Site Location *</label>
+              <input type="text" id="machSite" placeholder="Site Name" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Hours / Shifts</label>
+              <input type="number" id="machHours" step="0.01" oninput="recalcMach()" value="1" class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Rate (₹)</label>
+              <input type="number" id="machRate" oninput="recalcMach()" value="0" class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label>
+              <input type="number" id="machAmount" required class="w-full border rounded-lg px-3 py-2 text-sm font-extrabold bg-emerald-50" />
+            </div>
+            <div class="md:col-span-6 flex justify-end gap-2">
+              <input type="text" id="machRemark" placeholder="Remark / details" class="border rounded-lg px-3 py-2 text-sm flex-1" />
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-5 py-2 text-sm">Save Machinery</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Machinery Register (Mud Pump, DG & Hand Breaker)</h3>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Machine</th>
+                <th class="p-2.5">Site</th>
+                <th class="p-2.5 text-right">Hrs/Qty</th>
+                <th class="p-2.5 text-right">Rate</th>
+                <th class="p-2.5 text-right">Amount (₹)</th>
+                <th class="p-2.5">Remark</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="machTbody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="machTfoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 8: DISPOSABLE ==================== -->
+      <section id="tab-disposable" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Disposable Trips & Items Entry</h2>
+          <form id="dispForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input type="hidden" id="dispEditId" />
+            <input type="date" id="dispDate" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="dispSite" placeholder="Site Location *" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="dispDesc" placeholder="Disposable Item / Trip *" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="number" id="dispAmount" placeholder="Amount (₹) *" required class="border rounded-lg px-3 py-2 text-sm font-bold" />
+            <div class="flex gap-2">
+              <input type="text" id="dispRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm w-full" />
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-4 py-2 text-sm">Save</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Disposable Register</h3>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Site</th>
+                <th class="p-2.5">Description</th>
+                <th class="p-2.5 text-right">Amount (₹)</th>
+                <th class="p-2.5">Remark</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="dispTbody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="dispTfoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 9: TRANSPORT ==================== -->
+      <section id="tab-transport" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Transport & Shifting Entry</h2>
+          <form id="trnForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input type="hidden" id="trnEditId" />
+            <input type="date" id="trnDate" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="trnSite" placeholder="Site / Route *" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="trnDesc" placeholder="Transport / Shifting Details *" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="number" id="trnAmount" placeholder="Amount (₹) *" required class="border rounded-lg px-3 py-2 text-sm font-bold" />
+            <div class="flex gap-2">
+              <input type="text" id="trnRemark" placeholder="Vehicle / Remark" class="border rounded-lg px-3 py-2 text-sm w-full" />
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-4 py-2 text-sm">Save</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Transport Register</h3>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Site / Route</th>
+                <th class="p-2.5">Details</th>
+                <th class="p-2.5 text-right">Amount (₹)</th>
+                <th class="p-2.5">Remark</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="trnTbody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="trnTfoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 10: VALVES, COLLARS, GASKETS, PATCH CLAMP, JIFFY, ADAPTER ==================== -->
+      <section id="tab-valves" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
+            <h2 class="text-base font-bold text-blue-950">Sluice Valve, Collar, Gasket, Patch Clamp, Jiffy & Adapter Billing</h2>
+            <button type="button" onclick="exportValveInvoiceExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow">
+              Generate Valve & Material Invoice Excel
+            </button>
+          </div>
+          <form id="valveForm" class="grid grid-cols-1 md:grid-cols-7 gap-3">
+            <input type="hidden" id="valveEditId" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+              <input type="date" id="valveDate" required class="w-full border rounded-lg px-2.5 py-2 text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Material Description *</label>
+              <input type="text" id="valveDesc" list="valvePresets" placeholder="e.g. sluice valve 100 mm, 600 mm pipe Clamp MS" required class="w-full border rounded-lg px-2.5 py-2 text-sm font-semibold" />
+              <datalist id="valvePresets">
+                <option value="sluice valve 100 mm"></option>
+                <option value="sluice valve 150 mm"></option>
+                <option value="sluice valve 200 mm"></option>
+                <option value="sluice valve 300 mm"></option>
+                <option value="sluice valve 400 mm"></option>
+                <option value="sluice valve 600 mm"></option>
+                <option value="Rc mechanical collar 100 mm"></option>
+                <option value="Rc mechanical collar 400 mm"></option>
+                <option value="Flat Rubber Gaskts-Epdm- 100mm"></option>
+                <option value="Flat Rubber Gaskts-Epdm- 400 mm"></option>
+                <option value="200 mm patch clamp"></option>
+                <option value="600 mm pipe Clamp MS"></option>
+                <option value="150 mm jiffy"></option>
+                <option value="100 mm Adapter"></option>
+                <option value="200 mm Adapter"></option>
+                <option value="nut bolt"></option>
+              </datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Qty</label>
+              <input type="number" id="valveQty" step="any" oninput="recalcValve()" value="1" class="w-full border rounded-lg px-2.5 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Rate (₹)</label>
+              <input type="number" id="valveRate" step="any" oninput="recalcValve()" value="0" class="w-full border rounded-lg px-2.5 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Transport (₹)</label>
+              <input type="number" id="valveTrn" step="any" oninput="recalcValve()" value="0" class="w-full border rounded-lg px-2.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label>
+              <input type="number" id="valveAmount" step="any" required class="w-full border rounded-lg px-2.5 py-2 text-sm font-extrabold bg-emerald-50" />
+            </div>
+            <div class="md:col-span-7 flex justify-end gap-2">
+              <input type="text" id="valveRemark" placeholder="Remark / Site" class="border rounded-lg px-3 py-2 text-sm flex-1" />
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-5 py-2 text-sm">Save Material Entry</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-800">Valves, Collars, Gaskets, Patch Clamps, Jiffy & Adapter Register</h3>
+            <button type="button" onclick="exportValveInvoiceExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg no-print">
+              Generate Valve & Material Invoice Excel
+            </button>
+          </div>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Description</th>
+                <th class="p-2.5 text-right">Qty</th>
+                <th class="p-2.5 text-right">Rate</th>
+                <th class="p-2.5 text-right">Transport</th>
+                <th class="p-2.5 text-right">Amount (₹)</th>
+                <th class="p-2.5">Remark</th>
+                <th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="valveTbody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="valveTfoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 11: SITE MASTER PLAN ==================== -->
       <section id="tab-masterplan" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Site Master Plan & Work Progress Entry (L&T Package 2)</h2>
@@ -483,9 +780,10 @@
     const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP" };
 
     const todayStr = getLocalDateStr();
-    document.getElementById('musterMonth').value = todayStr.slice(0, 7);
-    document.getElementById('advDate').value = todayStr;
-    document.getElementById('billDate').value = todayStr;
+    ['musterMonth'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = todayStr.slice(0, 7); });
+    ['advDate', 'billDate', 'jcbDate', 'machDate', 'dispDate', 'trnDate', 'valveDate'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).value = todayStr;
+    });
 
     let workersCache = {};
     let monthAttCache = {};
@@ -493,11 +791,16 @@
     let monthAdvCache = {};
     let billsCache = {};
     let planCache = {};
+    let jcbCache = {};
+    let machCache = {};
+    let dispCache = {};
+    let trnCache = {};
+    let valveCache = {};
     let currentTab = 'payroll';
 
     function switchTab(tab) {
       currentTab = tab;
-      ['payroll', 'attdays', 'advances', 'workers', 'bills', 'masterplan'].forEach(t => {
+      ['payroll', 'attdays', 'advances', 'workers', 'bills', 'jcb', 'machinery', 'disposable', 'transport', 'valves', 'masterplan'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('btn-' + t).classList.toggle('active', t === tab);
       });
@@ -519,6 +822,11 @@
       renderAdvancesTable();
       renderWorkers();
       renderBillsTable();
+      renderJcbTable();
+      renderMachTable();
+      renderDispTable();
+      renderTrnTable();
+      renderValveTable();
       renderPlanTable();
       updateDashboardKPIs();
     }
@@ -593,11 +901,18 @@
       let billsTotal = 0;
       Object.values(billsCache).forEach(b => { billsTotal += Number(b.amount || 0); });
 
+      let opsTotal = 0;
+      Object.values(jcbCache).forEach(x => opsTotal += Number(x.amount || 0));
+      Object.values(machCache).forEach(x => opsTotal += Number(x.amount || 0));
+      Object.values(dispCache).forEach(x => opsTotal += Number(x.amount || 0));
+      Object.values(trnCache).forEach(x => opsTotal += Number(x.amount || 0));
+
       document.getElementById('kpiWorkers').textContent = wCount;
       document.getElementById('kpiPresent').textContent = totals.presentToday;
       document.getElementById('kpiNetPay').textContent = '₹' + totals.grandNet.toLocaleString('en-IN');
       document.getElementById('kpiAdv').textContent = '₹' + totals.grandAdv.toLocaleString('en-IN');
       document.getElementById('kpiBills').textContent = '₹' + billsTotal.toLocaleString('en-IN');
+      document.getElementById('kpiOpsTotal').textContent = '₹' + opsTotal.toLocaleString('en-IN');
     }
 
     function renderPayrollTable() {
@@ -1033,11 +1348,7 @@
       }
     });
 
-    db.ref('bills').on('value', (snap) => {
-      billsCache = snap.val() || {};
-      renderBillsTable();
-      updateDashboardKPIs();
-    });
+    db.ref('bills').on('value', (snap) => { billsCache = snap.val() || {}; renderBillsTable(); updateDashboardKPIs(); });
 
     function renderBillsTable() {
       const q = getSearchQuery();
@@ -1098,6 +1409,500 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // ==================== JCB LOGIC (BUCKET 900/HR, BREAKER 1300/HR) ====================
+    function recalcJcb() {
+      const type = document.getElementById('jcbType').value;
+      const start = document.getElementById('jcbStart').value;
+      const end = document.getElementById('jcbEnd').value;
+      const rate = type === 'Breaker' ? 1300 : 900;
+      let hrs = 0;
+      if (start && end) {
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        let diffMins = (eh * 60 + em) - (sh * 60 + sm);
+        if (diffMins < 0) diffMins += 24 * 60;
+        hrs = Math.round((diffMins / 60) * 100) / 100;
+      }
+      document.getElementById('jcbHours').value = hrs;
+      document.getElementById('jcbAmount').value = Math.round(hrs * rate);
+    }
+    recalcJcb();
+
+    document.getElementById('jcbForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      recalcJcb();
+      const editId = document.getElementById('jcbEditId').value;
+      const type = document.getElementById('jcbType').value;
+      const rate = type === 'Breaker' ? 1300 : 900;
+      const payload = {
+        date: document.getElementById('jcbDate').value,
+        site: document.getElementById('jcbSite').value.trim(),
+        type,
+        startTime: document.getElementById('jcbStart').value,
+        endTime: document.getElementById('jcbEnd').value,
+        hours: Number(document.getElementById('jcbHours').value) || 0,
+        rate,
+        amount: Number(document.getElementById('jcbAmount').value) || 0,
+        remark: document.getElementById('jcbRemark').value.trim()
+      };
+      if (editId) await db.ref('jcb_logs/' + editId).update(payload);
+      else await db.ref('jcb_logs').push(payload);
+      document.getElementById('jcbEditId').value = '';
+      document.getElementById('jcbRemark').value = '';
+    });
+
+    db.ref('jcb_logs').on('value', (snap) => { jcbCache = snap.val() || {}; renderJcbTable(); updateDashboardKPIs(); });
+
+    function renderJcbTable() {
+      const q = getSearchQuery();
+      const tbody = document.getElementById('jcbTbody');
+      tbody.innerHTML = '';
+      let totHrs = 0, totAmt = 0;
+
+      const list = Object.entries(jcbCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
+        !q || `${x.date || ''} ${x.site || ''} ${x.type || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+      );
+
+      list.forEach(x => {
+        totHrs += Number(x.hours || 0);
+        totAmt += Number(x.amount || 0);
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 whitespace-nowrap">${x.date || ''}</td>
+          <td class="p-2.5 font-semibold">${x.site || ''}</td>
+          <td class="p-2.5"><span class="bg-blue-100 text-blue-900 text-xs font-bold px-2 py-0.5 rounded">${x.type || ''}</span></td>
+          <td class="p-2.5 text-xs font-mono">${x.startTime || ''} - ${x.endTime || ''}</td>
+          <td class="p-2.5 text-right font-bold">${Number(x.hours || 0)}</td>
+          <td class="p-2.5 text-right">₹${Number(x.rate || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-right font-extrabold text-emerald-800">₹${Number(x.amount || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-xs text-slate-600">${x.remark || '-'}</td>
+          <td class="p-2.5 no-print space-x-1.5 whitespace-nowrap">
+            <button onclick="editJcb('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
+            <button onclick="if(confirm('Delete?')) db.ref('jcb_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+          </td>
+        </tr>`;
+      });
+
+      document.getElementById('jcbTfoot').innerHTML = `<tr>
+        <td colspan="4" class="p-3 text-right uppercase text-xs">Total JCB Hours & Amount:</td>
+        <td class="p-3 text-right">${totHrs} hrs</td>
+        <td></td>
+        <td class="p-3 text-right text-base text-blue-950">₹${totAmt.toLocaleString('en-IN')}</td>
+        <td colspan="2"></td>
+      </tr>`;
+    }
+
+    function editJcb(id) {
+      const x = jcbCache[id];
+      if (!x) return;
+      document.getElementById('jcbEditId').value = id;
+      document.getElementById('jcbDate').value = x.date || getLocalDateStr();
+      document.getElementById('jcbSite').value = x.site || '';
+      document.getElementById('jcbType').value = x.type || 'Bucket';
+      document.getElementById('jcbStart').value = x.startTime || '10:00';
+      document.getElementById('jcbEnd').value = x.endTime || '12:00';
+      document.getElementById('jcbRemark').value = x.remark || '';
+      recalcJcb();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== MACHINERY (MUD PUMP, DG, HAND BREAKER) ====================
+    function recalcMach() {
+      const h = Number(document.getElementById('machHours').value || 0);
+      const r = Number(document.getElementById('machRate').value || 0);
+      if (h > 0 && r > 0) document.getElementById('machAmount').value = Math.round(h * r);
+    }
+
+    document.getElementById('machForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('machEditId').value;
+      const payload = {
+        date: document.getElementById('machDate').value,
+        type: document.getElementById('machType').value,
+        site: document.getElementById('machSite').value.trim(),
+        hours: Number(document.getElementById('machHours').value) || 0,
+        rate: Number(document.getElementById('machRate').value) || 0,
+        amount: Number(document.getElementById('machAmount').value) || 0,
+        remark: document.getElementById('machRemark').value.trim()
+      };
+      if (editId) await db.ref('machinery_logs/' + editId).update(payload);
+      else await db.ref('machinery_logs').push(payload);
+      document.getElementById('machEditId').value = '';
+      document.getElementById('machRemark').value = '';
+    });
+
+    db.ref('machinery_logs').on('value', (snap) => { machCache = snap.val() || {}; renderMachTable(); updateDashboardKPIs(); });
+
+    function renderMachTable() {
+      const q = getSearchQuery();
+      const tbody = document.getElementById('machTbody');
+      tbody.innerHTML = '';
+      let tot = 0;
+      const list = Object.entries(machCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
+        !q || `${x.date || ''} ${x.type || ''} ${x.site || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+      );
+      list.forEach(x => {
+        tot += Number(x.amount || 0);
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5">${x.date || ''}</td>
+          <td class="p-2.5 font-bold">${x.type || ''}</td>
+          <td class="p-2.5">${x.site || ''}</td>
+          <td class="p-2.5 text-right">${x.hours || 0}</td>
+          <td class="p-2.5 text-right">₹${Number(x.rate || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-right font-bold">₹${Number(x.amount || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-xs text-slate-600">${x.remark || '-'}</td>
+          <td class="p-2.5 no-print space-x-1.5">
+            <button onclick="editMach('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
+            <button onclick="if(confirm('Delete?')) db.ref('machinery_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+          </td>
+        </tr>`;
+      });
+      document.getElementById('machTfoot').innerHTML = `<tr><td colspan="5" class="p-3 text-right uppercase text-xs">Total Machinery:</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    }
+
+    function editMach(id) {
+      const x = machCache[id];
+      if (!x) return;
+      document.getElementById('machEditId').value = id;
+      document.getElementById('machDate').value = x.date || getLocalDateStr();
+      document.getElementById('machType').value = x.type || 'Mud Pump';
+      document.getElementById('machSite').value = x.site || '';
+      document.getElementById('machHours').value = x.hours || 1;
+      document.getElementById('machRate').value = x.rate || 0;
+      document.getElementById('machAmount').value = x.amount || 0;
+      document.getElementById('machRemark').value = x.remark || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== DISPOSABLE & TRANSPORT ====================
+    document.getElementById('dispForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('dispEditId').value;
+      const payload = {
+        date: document.getElementById('dispDate').value,
+        site: document.getElementById('dispSite').value.trim(),
+        desc: document.getElementById('dispDesc').value.trim(),
+        amount: Number(document.getElementById('dispAmount').value) || 0,
+        remark: document.getElementById('dispRemark').value.trim()
+      };
+      if (editId) await db.ref('disposable_logs/' + editId).update(payload);
+      else await db.ref('disposable_logs').push(payload);
+      document.getElementById('dispEditId').value = '';
+      document.getElementById('dispDesc').value = '';
+      document.getElementById('dispAmount').value = '';
+      document.getElementById('dispRemark').value = '';
+    });
+
+    db.ref('disposable_logs').on('value', (snap) => { dispCache = snap.val() || {}; renderDispTable(); updateDashboardKPIs(); });
+
+    function renderDispTable() {
+      const q = getSearchQuery();
+      const tbody = document.getElementById('dispTbody');
+      tbody.innerHTML = '';
+      let tot = 0;
+      Object.entries(dispCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
+        !q || `${x.date || ''} ${x.site || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+      ).forEach(x => {
+        tot += Number(x.amount || 0);
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5">${x.date || ''}</td>
+          <td class="p-2.5 font-semibold">${x.site || ''}</td>
+          <td class="p-2.5">${x.desc || ''}</td>
+          <td class="p-2.5 text-right font-bold">₹${Number(x.amount || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-xs text-slate-600">${x.remark || '-'}</td>
+          <td class="p-2.5 no-print space-x-1.5">
+            <button onclick="editDisp('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
+            <button onclick="if(confirm('Delete?')) db.ref('disposable_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+          </td>
+        </tr>`;
+      });
+      document.getElementById('dispTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right uppercase text-xs">Total Disposable:</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    }
+
+    function editDisp(id) {
+      const x = dispCache[id];
+      if (!x) return;
+      document.getElementById('dispEditId').value = id;
+      document.getElementById('dispDate').value = x.date || getLocalDateStr();
+      document.getElementById('dispSite').value = x.site || '';
+      document.getElementById('dispDesc').value = x.desc || '';
+      document.getElementById('dispAmount').value = x.amount || 0;
+      document.getElementById('dispRemark').value = x.remark || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('trnForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('trnEditId').value;
+      const payload = {
+        date: document.getElementById('trnDate').value,
+        site: document.getElementById('trnSite').value.trim(),
+        desc: document.getElementById('trnDesc').value.trim(),
+        amount: Number(document.getElementById('trnAmount').value) || 0,
+        remark: document.getElementById('trnRemark').value.trim()
+      };
+      if (editId) await db.ref('transport_logs/' + editId).update(payload);
+      else await db.ref('transport_logs').push(payload);
+      document.getElementById('trnEditId').value = '';
+      document.getElementById('trnDesc').value = '';
+      document.getElementById('trnAmount').value = '';
+      document.getElementById('trnRemark').value = '';
+    });
+
+    db.ref('transport_logs').on('value', (snap) => { trnCache = snap.val() || {}; renderTrnTable(); updateDashboardKPIs(); });
+
+    function renderTrnTable() {
+      const q = getSearchQuery();
+      const tbody = document.getElementById('trnTbody');
+      tbody.innerHTML = '';
+      let tot = 0;
+      Object.entries(trnCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
+        !q || `${x.date || ''} ${x.site || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+      ).forEach(x => {
+        tot += Number(x.amount || 0);
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5">${x.date || ''}</td>
+          <td class="p-2.5 font-semibold">${x.site || ''}</td>
+          <td class="p-2.5">${x.desc || ''}</td>
+          <td class="p-2.5 text-right font-bold">₹${Number(x.amount || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-xs text-slate-600">${x.remark || '-'}</td>
+          <td class="p-2.5 no-print space-x-1.5">
+            <button onclick="editTrn('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
+            <button onclick="if(confirm('Delete?')) db.ref('transport_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+          </td>
+        </tr>`;
+      });
+      document.getElementById('trnTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right uppercase text-xs">Total Transport:</td><td class="p-3 text-right text-base text-blue-950">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    }
+
+    function editTrn(id) {
+      const x = trnCache[id];
+      if (!x) return;
+      document.getElementById('trnEditId').value = id;
+      document.getElementById('trnDate').value = x.date || getLocalDateStr();
+      document.getElementById('trnSite').value = x.site || '';
+      document.getElementById('trnDesc').value = x.desc || '';
+      document.getElementById('trnAmount').value = x.amount || 0;
+      document.getElementById('trnRemark').value = x.remark || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== VALVES, COLLARS, GASKETS, PATCH CLAMP, JIFFY, ADAPTER ====================
+    function recalcValve() {
+      const q = Number(document.getElementById('valveQty').value || 0);
+      const r = Number(document.getElementById('valveRate').value || 0);
+      const t = Number(document.getElementById('valveTrn').value || 0);
+      if (q > 0 && r > 0) document.getElementById('valveAmount').value = Math.round((q * r) + t);
+    }
+
+    document.getElementById('valveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('valveEditId').value;
+      const payload = {
+        date: document.getElementById('valveDate').value,
+        desc: document.getElementById('valveDesc').value.trim(),
+        qty: Number(document.getElementById('valveQty').value) || 1,
+        rate: Number(document.getElementById('valveRate').value) || 0,
+        transport: Number(document.getElementById('valveTrn').value) || 0,
+        amount: Number(document.getElementById('valveAmount').value) || 0,
+        remark: document.getElementById('valveRemark').value.trim()
+      };
+      if (editId) await db.ref('valve_materials/' + editId).update(payload);
+      else await db.ref('valve_materials').push(payload);
+      document.getElementById('valveEditId').value = '';
+      document.getElementById('valveDesc').value = '';
+      document.getElementById('valveRate').value = 0;
+      document.getElementById('valveTrn').value = 0;
+      document.getElementById('valveAmount').value = '';
+      document.getElementById('valveRemark').value = '';
+    });
+
+    db.ref('valve_materials').on('value', (snap) => { valveCache = snap.val() || {}; renderValveTable(); });
+
+    function renderValveTable() {
+      const q = getSearchQuery();
+      const tbody = document.getElementById('valveTbody');
+      tbody.innerHTML = '';
+      let totAmt = 0, totTrn = 0;
+
+      Object.entries(valveCache).map(([id, v]) => ({ id, ...v })).reverse().filter(x =>
+        !q || `${x.date || ''} ${x.desc || ''} ${x.remark || ''}`.toLowerCase().includes(q)
+      ).forEach(x => {
+        totAmt += Number(x.amount || 0);
+        totTrn += Number(x.transport || 0);
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5">${x.date || ''}</td>
+          <td class="p-2.5 font-semibold">${x.desc || ''}</td>
+          <td class="p-2.5 text-right">${x.qty || 1}</td>
+          <td class="p-2.5 text-right">₹${Number(x.rate || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-right">₹${Number(x.transport || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-right font-bold">₹${Number(x.amount || 0).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-xs text-slate-600">${x.remark || '-'}</td>
+          <td class="p-2.5 no-print space-x-1.5">
+            <button onclick="editValve('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
+            <button onclick="if(confirm('Delete?')) db.ref('valve_materials/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+          </td>
+        </tr>`;
+      });
+
+      document.getElementById('valveTfoot').innerHTML = `<tr>
+        <td colspan="4" class="p-3 text-right uppercase text-xs">Total Transport & Material Amount:</td>
+        <td class="p-3 text-right">₹${totTrn.toLocaleString('en-IN')}</td>
+        <td class="p-3 text-right text-base text-blue-950">₹${totAmt.toLocaleString('en-IN')}</td>
+        <td colspan="2"></td>
+      </tr>`;
+    }
+
+    function editValve(id) {
+      const x = valveCache[id];
+      if (!x) return;
+      document.getElementById('valveEditId').value = id;
+      document.getElementById('valveDate').value = x.date || getLocalDateStr();
+      document.getElementById('valveDesc').value = x.desc || '';
+      document.getElementById('valveQty').value = x.qty || 1;
+      document.getElementById('valveRate').value = x.rate || 0;
+      document.getElementById('valveTrn').value = x.transport || 0;
+      document.getElementById('valveAmount').value = x.amount || 0;
+      document.getElementById('valveRemark').value = x.remark || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Export Valve & Material Invoice in 00001.xlsx OCT sheet Tax Invoice layout
+    async function exportValveInvoiceExcel() {
+      const ym = document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
+      const list = Object.values(valveCache)
+        .filter(x => !ym || (x.date || '').startsWith(ym))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Achyuth Enterprises';
+      const ws = workbook.addWorksheet('Tax Invoice');
+
+      const borderThin = {
+        top: { style: 'thin', color: { argb: 'FF0F172A' } }, left: { style: 'thin', color: { argb: 'FF0F172A' } },
+        bottom: { style: 'thin', color: { argb: 'FF0F172A' } }, right: { style: 'thin', color: { argb: 'FF0F172A' } }
+      };
+
+      ws.mergeCells('A1:G1');
+      ws.getCell('A1').value = 'ACHYUTH ENTERPRISES';
+      ws.getCell('A1').font = { name: 'Calibri', size: 15, bold: true };
+      ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.mergeCells('A4:G4');
+      ws.getCell('A4').value = 'Tax Invoice';
+      ws.getCell('A4').font = { name: 'Calibri', size: 12, bold: true };
+      ws.getCell('A4').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.getCell('A5').value = 'To,';
+      ws.getCell('B5').value = 'Larsen & Turbo Limited (Pune)';
+      ws.getCell('E5').value = 'Invoice No';
+      ws.getCell('F5').value = '55';
+
+      ws.getCell('A6').value = 'Pune 24x7 Project Package 2';
+      ws.getCell('E6').value = 'Invoice Date';
+      ws.getCell('F6').value = `${ym}-01`;
+
+      const hRow = ws.getRow(8);
+      hRow.values = ['SR NO', 'DATE', 'DESCRIPTION', 'QTY', 'RATE', 'TRANSPORT', 'AMOUNT', 'Remark'];
+      hRow.font = { bold: true, size: 10 };
+      hRow.eachCell((c) => {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+        c.alignment = { horizontal: 'center', vertical: 'middle' };
+      });
+
+      list.forEach((item, idx) => {
+        const rNum = 9 + idx;
+        const row = ws.getRow(rNum);
+        row.values = [
+          idx + 1,
+          item.date || '',
+          item.desc || '',
+          Number(item.qty || 0),
+          Number(item.rate || 0),
+          Number(item.transport || 0),
+          Number(item.amount || 0),
+          item.remark || ''
+        ];
+        row.eachCell((c, colNum) => {
+          c.border = borderThin;
+          c.font = { size: 10 };
+          if (colNum >= 5 && colNum <= 7) c.numFmt = '#,##0';
+        });
+      });
+
+      const endRow = 8 + Math.max(list.length, 1);
+      const totRow = ws.getRow(endRow + 1);
+      totRow.getCell(5).value = 'Total';
+      totRow.getCell(5).font = { bold: true };
+      totRow.getCell(7).value = { formula: `SUM(G9:G${endRow})` };
+      totRow.getCell(7).font = { bold: true };
+      totRow.getCell(7).numFmt = '#,##0';
+      totRow.getCell(7).border = borderThin;
+
+      ws.columns = [
+        { width: 10 }, { width: 14 }, { width: 36 }, { width: 10 },
+        { width: 12 }, { width: 14 }, { width: 16 }, { width: 18 }
+      ];
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Achyuth_Enterprises_Valve_Invoice_${ym}.xlsx`;
+      link.click();
+    }
+
+    // ==================== SITE MASTER PLAN ====================
+    document.getElementById('planForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('planEditId').value;
+      const payload = {
+        zone: document.getElementById('planZone').value.trim(),
+        scope: document.getElementById('planScope').value.trim(),
+        status: document.getElementById('planStatus').value,
+        remarks: document.getElementById('planRemarks').value.trim()
+      };
+      if (editId) await db.ref('master_plan/' + editId).update(payload);
+      else await db.ref('master_plan').push(payload);
+      document.getElementById('planForm').reset();
+      document.getElementById('planEditId').value = '';
+    });
+
+    db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
+
+    function renderPlanTable() {
+      const q = getSearchQuery();
+      const tbody = document.getElementById('planTbody');
+      tbody.innerHTML = '';
+      Object.entries(planCache).forEach(([id, p]) => {
+        if (q && !`${p.zone || ''} ${p.scope || ''} ${p.status || ''} ${p.remarks || ''}`.toLowerCase().includes(q)) return;
+        tbody.innerHTML += `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold">${p.zone || ''}</td>
+          <td class="p-2.5">${p.scope || ''}</td>
+          <td class="p-2.5"><span class="bg-blue-100 text-blue-900 text-xs font-bold px-2 py-0.5 rounded">${p.status || ''}</span></td>
+          <td class="p-2.5 text-xs text-slate-600">${p.remarks || '-'}</td>
+          <td class="p-2.5 no-print space-x-1.5">
+            <button onclick="editPlan('${id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
+            <button onclick="if(confirm('Delete?')) db.ref('master_plan/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+          </td>
+        </tr>`;
+      });
+    }
+
+    function editPlan(id) {
+      const p = planCache[id];
+      if (!p) return;
+      document.getElementById('planEditId').value = id;
+      document.getElementById('planZone').value = p.zone || '';
+      document.getElementById('planScope').value = p.scope || '';
+      document.getElementById('planStatus').value = p.status || 'In Progress';
+      document.getElementById('planRemarks').value = p.remarks || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
+
+    // ==================== INVOICE EXCEL (WITH EMBEDDED PHOTOS) ====================
     async function exportBillsExcel() {
       const q = getSearchQuery();
       const curDate = getLocalDateStr();
@@ -1200,55 +2005,7 @@
       link.click();
     }
 
-    document.getElementById('planForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const editId = document.getElementById('planEditId').value;
-      const payload = {
-        zone: document.getElementById('planZone').value.trim(),
-        scope: document.getElementById('planScope').value.trim(),
-        status: document.getElementById('planStatus').value,
-        remarks: document.getElementById('planRemarks').value.trim()
-      };
-      if (editId) await db.ref('master_plan/' + editId).update(payload);
-      else await db.ref('master_plan').push(payload);
-      document.getElementById('planForm').reset();
-      document.getElementById('planEditId').value = '';
-    });
-
-    db.ref('master_plan').on('value', (snap) => { planCache = snap.val() || {}; renderPlanTable(); });
-
-    function renderPlanTable() {
-      const q = getSearchQuery();
-      const tbody = document.getElementById('planTbody');
-      tbody.innerHTML = '';
-      Object.entries(planCache).forEach(([id, p]) => {
-        if (q && !`${p.zone || ''} ${p.scope || ''} ${p.status || ''} ${p.remarks || ''}`.toLowerCase().includes(q)) return;
-        tbody.innerHTML += `<tr class="hover:bg-slate-50">
-          <td class="p-2.5 font-semibold">${p.zone || ''}</td>
-          <td class="p-2.5">${p.scope || ''}</td>
-          <td class="p-2.5"><span class="bg-blue-100 text-blue-900 text-xs font-bold px-2 py-0.5 rounded">${p.status || ''}</span></td>
-          <td class="p-2.5 text-xs text-slate-600">${p.remarks || '-'}</td>
-          <td class="p-2.5 no-print space-x-1.5">
-            <button onclick="editPlan('${id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
-            <button onclick="if(confirm('Delete?')) db.ref('master_plan/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
-          </td>
-        </tr>`;
-      });
-    }
-
-    function editPlan(id) {
-      const p = planCache[id];
-      if (!p) return;
-      document.getElementById('planEditId').value = id;
-      document.getElementById('planZone').value = p.zone || '';
-      document.getElementById('planScope').value = p.scope || '';
-      document.getElementById('planStatus').value = p.status || 'In Progress';
-      document.getElementById('planRemarks').value = p.remarks || '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
-
+    // ==================== MASTER PAYROLL EXCEL (4 SHEETS) ====================
     async function exportCleanMasterExcel() {
       const ym = document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
       const [year, month] = ym.split('-').map(Number);

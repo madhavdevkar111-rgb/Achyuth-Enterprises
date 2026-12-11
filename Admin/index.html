@@ -1810,7 +1810,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== DELIVERY CHALLAN (VALVES, COLLARS, GASKETS, PATCH CLAMP, JIFFY, ADAPTER) ====================
+    // ==================== DELIVERY CHALLAN ====================
     function recalcValve() {
       const q = Number(document.getElementById('valveQty').value || 0);
       const r = Number(document.getElementById('valveRate').value || 0);
@@ -1899,7 +1899,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Export Delivery Challan with structured table + row formula (=E*D+F) + bottom total (=SUM(G10:G...))
     async function exportValveInvoiceExcel() {
       const ym = getSelectedMonth();
       const list = Object.values(valveCache)
@@ -2515,4 +2514,187 @@
         row.getCell(6 + daysInMonth).font = { bold: true, size: 10 };
         row.getCell(7 + daysInMonth).numFmt = '₹#,##0';
         row.getCell(7 + daysInMonth).font = { bold: true, size: 10, color: { argb: 'FF166534' } };
-        row.getCell(8 + daysInMonth).numFmt = '₹
+        row.getCell(8 + daysInMonth).numFmt = '₹#,##0';
+        row.getCell(9 + daysInMonth).numFmt = '₹#,##0';
+        row.getCell(9 + daysInMonth).font = { bold: true, size: 10, color: { argb: 'FF1E3A8A' } };
+      });
+
+      const endRow1 = 4 + sortedWorkers.length;
+      const totRow1 = ws1.getRow(endRow1 + 1);
+      totRow1.getCell(2).value = 'GRAND TOTAL';
+      totRow1.getCell(6 + daysInMonth).value = { formula: `SUM(${daysCol}5:${daysCol}${endRow1})` };
+      totRow1.getCell(7 + daysInMonth).value = { formula: `SUM(${grossCol}5:${grossCol}${endRow1})` };
+      totRow1.getCell(8 + daysInMonth).value = { formula: `SUM(${advCol}5:${advCol}${endRow1})` };
+      totRow1.getCell(9 + daysInMonth).value = { formula: `SUM(${netCol}5:${netCol}${endRow1})` };
+      totRow1.height = 24;
+      totRow1.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      totRow1.getCell(7 + daysInMonth).numFmt = '₹#,##0';
+      totRow1.getCell(8 + daysInMonth).numFmt = '₹#,##0';
+      totRow1.getCell(9 + daysInMonth).numFmt = '₹#,##0';
+
+      ws1.autoFilter = `A4:${lastCol1}${endRow1}`;
+      ws1.columns.forEach((col, i) => {
+        if (i === 0) col.width = 6;
+        else if (i === 1) col.width = 24;
+        else if (i >= 2 && i <= 4) col.width = 14;
+        else if (i >= 5 && i < 5 + daysInMonth) col.width = 6.5;
+        else col.width = 15;
+      });
+
+      const ws2 = workbook.addWorksheet('Attendance Days Only', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
+      const lastCol2 = colLetter(3 + daysInMonth + 4);
+
+      ws2.mergeCells(`A1:${lastCol2}1`);
+      ws2.getCell('A1').value = 'ACHYUTH ENTERPRISES — L&T CONSTRUCTION (WATER SUPPLY PACKAGE 2)';
+      ws2.getCell('A1').font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws2.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+      ws2.getRow(1).height = 28;
+
+      ws2.mergeCells(`A2:${lastCol2}2`);
+      ws2.getCell('A2').value = `SITE ATTENDANCE MUSTER & TOTAL DAYS SUMMARY — MONTH: ${ym}`;
+      ws2.getCell('A2').font = { size: 10, bold: true, color: { argb: 'FF0F172A' } };
+      ws2.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      ws2.getRow(2).height = 20;
+
+      const s2Headers = ['Sr.', 'Worker Name', 'UAN / PF Number'];
+      for (let d = 1; d <= daysInMonth; d++) s2Headers.push(d);
+      s2Headers.push('Present (P)', 'OT Shifts', 'Absent (A)', 'Total Days');
+
+      const hRow2 = ws2.getRow(4);
+      hRow2.values = s2Headers;
+      hRow2.height = 24;
+      hRow2.eachCell((cell) => {
+        cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = borderThin;
+      });
+
+      const dStart2 = colLetter(4);
+      const dEnd2 = colLetter(3 + daysInMonth);
+
+      sortedWorkers.forEach(([wid, w], idx) => {
+        const rNum = 5 + idx;
+        const wAtt = monthAttCache[wid] || {};
+        const vals = [w.sr || (idx + 1), w.name, w.uan || ''];
+        for (let d = 1; d <= daysInMonth; d++) vals.push(wAtt[String(d).padStart(2, '0')] || '');
+        vals.push(null, null, null, null);
+
+        const row = ws2.getRow(rNum);
+        row.values = vals;
+        row.height = 20;
+
+        const rng = `${dStart2}${rNum}:${dEnd2}${rNum}`;
+        row.getCell(4 + daysInMonth).value = { formula: `COUNTIF(${rng},"P")` };
+        row.getCell(5 + daysInMonth).value = { formula: `COUNTIF(${rng},"P+1/2")+COUNTIF(${rng},"P+P")` };
+        row.getCell(6 + daysInMonth).value = { formula: `COUNTIF(${rng},"A")` };
+        row.getCell(7 + daysInMonth).value = { formula: `COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"1/2")*0.5` };
+
+        row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+          cell.border = borderThin;
+          cell.font = { size: 10 };
+          if (colNum >= 4 && colNum <= 3 + daysInMonth) {
+            const v = String(cell.value || '');
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.dataValidation = { type: 'list', allowBlank: true, formulae: ['"P,P+1/2,P+P,1/2,A"'] };
+            if (codeStyles[v]) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: codeStyles[v].fill } };
+              cell.font = { bold: true, size: 10, color: { argb: codeStyles[v].font } };
+            }
+          }
+        });
+        row.getCell(7 + daysInMonth).font = { bold: true, size: 10 };
+      });
+
+      ws2.autoFilter = `A4:${lastCol2}${4 + sortedWorkers.length}`;
+      ws2.columns.forEach((col, i) => {
+        if (i === 0) col.width = 6;
+        else if (i === 1) col.width = 24;
+        else if (i === 2) col.width = 16;
+        else if (i >= 3 && i < 3 + daysInMonth) col.width = 6.5;
+        else col.width = 12;
+      });
+
+      const wsAdv = workbook.addWorksheet('Advance Date-Wise');
+      wsAdv.mergeCells('A1:E1');
+      wsAdv.getCell('A1').value = `ACHYUTH ENTERPRISES — DATE-WISE ADVANCE / हफ्ता REGISTER (${ym})`;
+      wsAdv.getCell('A1').font = { size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+      wsAdv.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      wsAdv.getRow(1).height = 26;
+
+      const hAdv = wsAdv.getRow(3);
+      hAdv.values = ['Sr.', 'Date', 'Worker Name', 'Note', 'Advance Amount (₹)'];
+      hAdv.height = 22;
+      hAdv.eachCell((c) => {
+        c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        c.border = borderThin;
+      });
+
+      const advList = Object.values(monthAdvCache).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      advList.forEach((a, idx) => {
+        const r = wsAdv.getRow(4 + idx);
+        r.values = [idx + 1, a.date || '', a.workerName || '', a.note || '', Math.abs(Number(a.amount || 0))];
+        r.eachCell((c, colNum) => {
+          c.border = borderThin;
+          c.font = { size: 10 };
+          if (colNum === 5) { c.numFmt = '₹#,##0'; c.font = { bold: true, size: 10 }; }
+        });
+      });
+      const advEndRow = 3 + Math.max(advList.length, 1);
+      const advTotRow = wsAdv.getRow(advEndRow + 1);
+      advTotRow.getCell(3).value = 'TOTAL ADVANCE';
+      advTotRow.getCell(5).value = { formula: `SUM(E4:E${advEndRow})` };
+      advTotRow.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      advTotRow.getCell(5).numFmt = '₹#,##0';
+      wsAdv.autoFilter = `A3:E${advEndRow}`;
+      wsAdv.columns = [{ width: 7 }, { width: 15 }, { width: 25 }, { width: 22 }, { width: 18 }];
+
+      const ws3 = workbook.addWorksheet('Workers KYC & Bank');
+      ws3.mergeCells('A1:J1');
+      ws3.getCell('A1').value = 'ACHYUTH ENTERPRISES — CONSOLIDATED WORKERS KYC, UAN, PAN, AADHAAR & BANK REGISTER';
+      ws3.getCell('A1').font = { size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+      ws3.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      ws3.getRow(1).height = 26;
+
+      const hRow3 = ws3.getRow(3);
+      hRow3.values = ['Sr.', 'Worker Name', 'Role', 'Pay Type', 'Rate / Salary', 'UAN / PF Number', 'PAN Number', 'Aadhaar Number', 'Bank Account No.', 'IFSC Code'];
+      hRow3.height = 22;
+      hRow3.eachCell((c) => {
+        c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        c.border = borderThin;
+      });
+
+      sortedWorkers.forEach(([_, w], idx) => {
+        const r = ws3.getRow(4 + idx);
+        r.values = [
+          w.sr || (idx + 1), w.name, w.role || 'Helper',
+          w.payType === 'monthly' ? 'Monthly Fixed' : 'Daily Wages',
+          Number(w.rate || 600), w.uan || '', w.pan || '', w.aadhaar || '', w.account || '', w.ifsc || ''
+        ];
+        r.eachCell({ includeEmpty: true }, (c) => { c.border = borderThin; c.font = { size: 10 }; });
+      });
+      ws3.autoFilter = `A3:J${3 + sortedWorkers.length}`;
+      ws3.columns = [{ width: 6 }, { width: 24 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 16 }, { width: 14 }, { width: 16 }, { width: 20 }, { width: 14 }];
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Achyuth_Enterprises_Payroll_${ym}.xlsx`;
+      link.click();
+    }
+
+    loadMonthlyData();
+  </script>
+</body>
+</html>

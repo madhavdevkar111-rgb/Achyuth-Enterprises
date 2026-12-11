@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Achyuth Enterprises - Admin Dashboard (L&T Package 2)</title>
+  <title>Achyuth Enterprises - Admin Command Center (L&T Package 2)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -32,14 +32,14 @@
       <div class="w-12 h-12 bg-blue-900 text-white rounded-xl mx-auto flex items-center justify-center font-bold text-xl">AE</div>
       <div>
         <h2 class="text-lg font-bold text-slate-900">ACHYUTH ENTERPRISES</h2>
-        <p class="text-xs text-slate-500">Admin Operations Dashboard • L&T Package 2</p>
+        <p class="text-xs text-slate-500">Admin Command Center • L&T Package 2</p>
       </div>
       <form id="loginForm" class="space-y-3">
         <input type="password" id="adminPwd" placeholder="Enter Admin Password" required autofocus
           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-blue-800" />
         <p id="loginErr" class="text-xs text-red-600 font-semibold hidden">Incorrect Password! Try again.</p>
         <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm">
-          Unlock Admin Dashboard
+          Enter Command Center
         </button>
       </form>
     </div>
@@ -50,19 +50,19 @@
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-[1700px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN DASHBOARD</h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">ACHYUTH ENTERPRISES — ADMIN COMMAND CENTER</h1>
           <p class="text-xs text-blue-200">L&T Construction • Water Supply Package 2 • Real-Time Cloud Sync</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <span id="connBadge" class="text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-full">● Connecting...</span>
-          <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded shadow">
-            Export Master Excel (4 Sheets)
+          <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
+            Generate Master Payroll Excel
           </button>
-          <button onclick="exportBillsExcel()" class="bg-amber-600 hover:bg-amber-700 text-xs font-bold px-3 py-1.5 rounded shadow">
-            Export Bills Excel (With Photos)
+          <button onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow">
+            Generate Invoice Excel
           </button>
-          <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
-          <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded border border-slate-600">Lock</button>
+          <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg">Print / PDF</button>
+          <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded-lg border border-slate-600">Lock</button>
         </div>
       </div>
     </header>
@@ -87,7 +87,7 @@
           <p id="kpiAdv" class="text-xl font-extrabold text-amber-700 mt-0.5">₹0</p>
         </div>
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm col-span-2 md:col-span-1">
-          <p class="text-[11px] text-slate-500 font-bold uppercase">Total Hardware Bills</p>
+          <p class="text-[11px] text-slate-500 font-bold uppercase">Total Hardware Invoices</p>
           <p id="kpiBills" class="text-xl font-extrabold text-slate-900 mt-0.5">₹0</p>
         </div>
       </div>
@@ -95,12 +95,12 @@
       <!-- Navigation & Quick Search -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm no-print">
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn active px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">1. Payroll & Bank Sheet</button>
-          <button onclick="switchTab('attdays')" id="btn-attdays" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">2. Attendance Days Only</button>
-          <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">3. Advance / हफ्ता</button>
-          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">4. Workers & KYC</button>
-          <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">5. Hardware Bills</button>
-          <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">6. Site Master Plan</button>
+          <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn active px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Payroll & Bank</button>
+          <button onclick="switchTab('attdays')" id="btn-attdays" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Attendance Days</button>
+          <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Advance / हफ्ता</button>
+          <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Workforce & KYC</button>
+          <button onclick="switchTab('bills')" id="btn-bills" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Hardware Bills</button>
+          <button onclick="switchTab('masterplan')" id="btn-masterplan" class="tab-btn px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold border border-slate-300 bg-white">Site Master Plan</button>
         </div>
         <div class="relative w-full md:w-80">
           <input type="text" id="globalQuickSearch" oninput="handleQuickSearch()" placeholder="Search Worker, UAN, PAN, Bank, Bill..."
@@ -116,7 +116,7 @@
       <section id="tab-payroll" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
-            <h2 class="text-base font-bold text-blue-950">Sheet 1: Master Payroll, Leave Authority & Bank Payment Sheet</h2>
+            <h2 class="text-base font-bold text-blue-950">Master Payroll, Leave Authority & Bank Payment Sheet</h2>
             <p class="text-xs text-slate-600 mt-0.5">
               Codes: <span class="font-bold text-emerald-700">P</span> = 1.0 |
               <span class="font-bold text-blue-700">P+1/2</span> = 1.5 |
@@ -128,8 +128,8 @@
           <div class="flex flex-wrap items-center gap-2 no-print">
             <label class="text-xs font-bold text-slate-700">Month:</label>
             <input type="month" id="musterMonth" onchange="loadMonthlyData()" class="border rounded-lg px-3 py-1.5 text-sm font-bold text-blue-950" />
-            <button onclick="markTodayPresentAll()" class="bg-blue-100 text-blue-900 hover:bg-blue-200 text-xs font-bold px-3 py-2 rounded-lg">
-              Mark Today 'P' (All)
+            <button onclick="markTodayPresentAll()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+              Mark Today Present (All)
             </button>
           </div>
         </div>
@@ -153,11 +153,11 @@
       <section id="tab-attdays" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
-            <h2 class="text-base font-bold text-blue-950">Sheet 2: Clean Attendance & Total Days Calculation Sheet</h2>
-            <p class="text-xs text-slate-600 mt-0.5">Shows only Worker Name, UAN, 1–31 Date Attendance & Final Total Days</p>
+            <h2 class="text-base font-bold text-blue-950">Clean Attendance & Total Days Calculation Sheet</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Worker Name, UAN, 1–31 Date Attendance & Final Total Days</p>
           </div>
-          <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg no-print">
-            Export Master Excel (4 Sheets)
+          <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow no-print">
+            Generate Master Payroll Excel
           </button>
         </div>
 
@@ -172,7 +172,7 @@
       <!-- ==================== TAB 3: ADVANCE / हफ्ता REGISTER ==================== -->
       <section id="tab-advances" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल) — Enter Positive Amount (e.g. 10000)</h2>
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
           <form id="advanceForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
             <input type="hidden" id="advEditId" />
             <div>
@@ -189,13 +189,13 @@
             </div>
             <div class="flex items-end gap-2">
               <input type="text" id="advNote" placeholder="Note (Cash/UPI)" class="w-full border rounded-lg px-3 py-2 text-sm" />
-              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save</button>
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm whitespace-nowrap">Save Entry</button>
             </div>
           </form>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h3 class="text-base font-bold text-slate-800 mb-3">Date-Wise Advance History (Selected Month)</h3>
+          <h3 class="text-base font-bold text-slate-800 mb-3">Date-Wise Advance History</h3>
           <table class="w-full text-left border-collapse text-sm" id="advancesTable">
             <thead>
               <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
@@ -203,7 +203,7 @@
                 <th class="p-2.5">Worker Name</th>
                 <th class="p-2.5">Note</th>
                 <th class="p-2.5 text-right">Amount (₹)</th>
-                <th class="p-2.5 no-print">Edit / Delete</th>
+                <th class="p-2.5 no-print">Action</th>
               </tr>
             </thead>
             <tbody id="advancesTbody" class="divide-y divide-slate-200"></tbody>
@@ -263,7 +263,7 @@
               <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">IFSC Code</label>
               <div class="flex gap-2">
                 <input type="text" id="wIfsc" placeholder="SBIN00..." class="w-full border rounded-lg px-3 py-2 text-sm uppercase font-mono" />
-                <button type="submit" id="saveWorkerBtn" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-5 py-2 text-sm whitespace-nowrap">Save</button>
+                <button type="submit" id="saveWorkerBtn" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg px-5 py-2 text-sm whitespace-nowrap">Save Worker</button>
               </div>
             </div>
           </form>
@@ -283,10 +283,10 @@
                 <th class="p-2.5">Rate / Salary</th>
                 <th class="p-2.5">UAN / PF</th>
                 <th class="p-2.5">PAN</th>
-                <th class="p-2.5">Aadhaar Number</th>
+                <th class="p-2.5">Aadhaar</th>
                 <th class="p-2.5">Bank A/C</th>
                 <th class="p-2.5">IFSC</th>
-                <th class="p-2.5 no-print">Edit / Delete</th>
+                <th class="p-2.5 no-print">Action</th>
               </tr>
             </thead>
             <tbody id="workersTbody" class="divide-y divide-slate-200"></tbody>
@@ -298,9 +298,9 @@
       <section id="tab-bills" class="hidden space-y-6">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b pb-2">
-            <h2 class="text-base font-bold text-blue-950">Add / Edit Multi-Item Hardware Bill (Auto-Compressed Photo Gallery)</h2>
-            <button type="button" onclick="exportBillsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
-              Export Bills Excel (With Photos)
+            <h2 class="text-base font-bold text-blue-950">Add / Edit Multi-Item Hardware Invoice</h2>
+            <button type="button" onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-4 py-1.5 rounded-lg shadow">
+              Generate Invoice Excel
             </button>
           </div>
           <form id="billForm" class="space-y-4">
@@ -330,9 +330,9 @@
 
             <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
               <div class="flex justify-between items-center">
-                <span class="text-xs font-bold text-slate-700 uppercase">Bill Material Items</span>
+                <span class="text-xs font-bold text-slate-700 uppercase">Invoice Material Items</span>
                 <button type="button" onclick="addBillItemRow()" class="bg-blue-100 text-blue-900 hover:bg-blue-200 text-xs font-bold px-2.5 py-1 rounded">
-                  + Add Another Item
+                  + Add Item Row
                 </button>
               </div>
               <div id="billItemsContainer" class="space-y-2"></div>
@@ -340,16 +340,16 @@
 
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
               <div class="md:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Bill / Material Photos (Multiple Allowed — Auto-Compressed)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Invoice / Material Photos</label>
                 <input type="file" id="billPhotos" accept="image/*" multiple class="w-full border rounded-lg px-3 py-1.5 text-sm bg-slate-50" />
                 <p id="photoStatus" class="text-xs text-blue-700 mt-1 font-medium"></p>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Bill Total Amount (₹) *</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Total Amount (₹) *</label>
                 <input type="number" id="billAmount" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold bg-emerald-50" />
               </div>
               <button type="submit" id="saveBillBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-lg text-sm shadow">
-                Save Bill Live
+                Save Invoice Live
               </button>
             </div>
           </form>
@@ -358,8 +358,8 @@
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <h3 class="text-base font-bold text-slate-800">Hardware & Material Bills Register</h3>
-            <button type="button" onclick="exportBillsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">
-              Export Bills Excel (With Photos)
+            <button type="button" onclick="exportBillsExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg no-print">
+              Generate Invoice Excel
             </button>
           </div>
           <table class="w-full text-left border-collapse text-sm" id="billsTable">
@@ -372,7 +372,7 @@
                 <th class="p-2.5">Mode</th>
                 <th class="p-2.5 text-right">Amount (₹)</th>
                 <th class="p-2.5">Photo Gallery</th>
-                <th class="p-2.5 no-print">Edit / Delete</th>
+                <th class="p-2.5 no-print">Action</th>
               </tr>
             </thead>
             <tbody id="billsTbody" class="divide-y divide-slate-200"></tbody>
@@ -396,7 +396,7 @@
             </select>
             <div class="flex gap-2">
               <input type="text" id="planRemarks" placeholder="Target / Remarks" class="border rounded-lg px-3 py-2 text-sm w-full" />
-              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm">Save</button>
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-lg px-4 py-2 text-sm">Save Plan</button>
             </div>
           </form>
         </div>
@@ -410,7 +410,7 @@
                 <th class="p-2.5">Work Scope</th>
                 <th class="p-2.5">Status</th>
                 <th class="p-2.5">Remarks / Target</th>
-                <th class="p-2.5 no-print">Edit / Delete</th>
+                <th class="p-2.5 no-print">Action</th>
               </tr>
             </thead>
             <tbody id="planTbody" class="divide-y divide-slate-200"></tbody>
@@ -463,7 +463,7 @@
     db.ref('.info/connected').on('value', (snap) => {
       const badge = document.getElementById("connBadge");
       if (snap.val() === true) {
-        badge.textContent = "● Live Cloud Synced";
+        badge.textContent = "● Live Cloud Sync";
         badge.className = "text-xs bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full font-semibold";
       } else {
         badge.textContent = "● Reconnecting...";
@@ -858,7 +858,7 @@
       document.getElementById('wRateLabel').textContent = 'Daily Rate (₹) *';
       document.getElementById('wRate').value = 600;
       document.getElementById('workerFormTitle').textContent = "Add / Edit Worker Salary Type, Aadhaar, PAN, UAN & Bank Details";
-      document.getElementById('saveWorkerBtn').textContent = "Save";
+      document.getElementById('saveWorkerBtn').textContent = "Save Worker";
     }
 
     document.getElementById('workerForm').addEventListener('submit', async (e) => {
@@ -937,7 +937,7 @@
       document.getElementById('wAccount').value = w.account || '';
       document.getElementById('wIfsc').value = w.ifsc || '';
       document.getElementById('workerFormTitle').textContent = `Editing: ${w.name} (Sr. ${w.sr || ''})`;
-      document.getElementById('saveWorkerBtn').textContent = "Update";
+      document.getElementById('saveWorkerBtn').textContent = "Update Worker";
       document.getElementById('workerFormBox').scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -1024,12 +1024,12 @@
         document.getElementById('billDate').value = getLocalDateStr();
         document.getElementById('billItemsContainer').innerHTML = '';
         addBillItemRow();
-        status.textContent = '✓ Bill saved live!';
+        status.textContent = '✓ Invoice saved live!';
         setTimeout(() => status.textContent = '', 3000);
       } catch (err) {
-        alert('Bill save hotana adchan aali. Photos thode kami karun punha prayatna kara.');
+        alert('Invoice save hotana adchan aali. Photos thode kami karun punha prayatna kara.');
       } finally {
-        btn.disabled = false; btn.textContent = 'Save Bill Live';
+        btn.disabled = false; btn.textContent = 'Save Invoice Live';
       }
     });
 
@@ -1071,13 +1071,13 @@
           <td class="p-2.5 whitespace-nowrap">${photosHtml}</td>
           <td class="p-2.5 no-print space-x-1.5 whitespace-nowrap">
             <button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
-            <button onclick="if(confirm('Delete bill?')) db.ref('bills/${b.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
+            <button onclick="if(confirm('Delete invoice?')) db.ref('bills/${b.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button>
           </td>
         </tr>`;
       });
 
       document.getElementById('billsTfoot').innerHTML = `<tr>
-        <td colspan="5" class="p-3 text-right uppercase text-xs text-slate-700">Grand Total Material Bills:</td>
+        <td colspan="5" class="p-3 text-right uppercase text-xs text-slate-700">Grand Total Material Invoices:</td>
         <td class="p-3 text-right text-base text-blue-950">₹${grandTotal.toLocaleString('en-IN')}</td>
         <td colspan="2"></td>
       </tr>`;
@@ -1111,7 +1111,7 @@
 
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'Achyuth Enterprises';
-      const ws = workbook.addWorksheet('Hardware Bills');
+      const ws = workbook.addWorksheet('Invoices');
 
       const borderThin = {
         top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
@@ -1126,12 +1126,12 @@
       ws.getRow(1).height = 28;
 
       ws.mergeCells('A2:H2');
-      ws.getCell('A2').value = `HARDWARE & MATERIAL BILLS REGISTER — GENERATED ON: ${curDate}`;
+      ws.getCell('A2').value = `HARDWARE & MATERIAL INVOICE REGISTER — GENERATED ON: ${curDate}`;
       ws.getCell('A2').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
       ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
       ws.getRow(2).height = 20;
 
-      const headers = ['Sr.', 'Date', 'Site Location', 'Vendor / Shop', 'Material Items & Qty', 'Payment Mode', 'Amount (₹)', 'Bill Photo'];
+      const headers = ['Sr.', 'Date', 'Site Location', 'Vendor / Shop', 'Material Items & Qty', 'Payment Mode', 'Amount (₹)', 'Invoice Photo'];
       const hRow = ws.getRow(4);
       hRow.values = headers;
       hRow.height = 24;
@@ -1176,7 +1176,7 @@
 
       const endRow = 4 + Math.max(list.length, 1);
       const totRow = ws.getRow(endRow + 1);
-      totRow.getCell(4).value = 'GRAND TOTAL BILLS';
+      totRow.getCell(4).value = 'GRAND TOTAL INVOICES';
       totRow.getCell(7).value = { formula: `SUM(G5:G${endRow})` };
       totRow.height = 24;
       totRow.eachCell({ includeEmpty: true }, (c) => {
@@ -1196,7 +1196,7 @@
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Achyuth_Enterprises_Hardware_Bills_${curDate}.xlsx`;
+      link.download = `Achyuth_Enterprises_Invoice_${curDate}.xlsx`;
       link.click();
     }
 
@@ -1534,7 +1534,7 @@
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Achyuth_Enterprises_Master_${ym}.xlsx`;
+      link.download = `Achyuth_Enterprises_Payroll_${ym}.xlsx`;
       link.click();
     }
 

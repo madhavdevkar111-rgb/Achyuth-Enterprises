@@ -55,14 +55,11 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <span id="connBadge" class="text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-full">● Connecting...</span>
-          <button onclick="seedInitial36Workers()" class="bg-indigo-600 hover:bg-indigo-700 text-xs font-bold px-3 py-1.5 rounded shadow">
-            Load 36 Master Workers
-          </button>
           <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold px-3 py-1.5 rounded shadow">
-            Export Master Excel (3 Sheets)
+            Export Master Excel (4 Sheets)
           </button>
           <button onclick="exportBillsExcel()" class="bg-amber-600 hover:bg-amber-700 text-xs font-bold px-3 py-1.5 rounded shadow">
-            Export Bills Excel
+            Export Bills Excel (With Photos)
           </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded">Print / PDF</button>
           <button onclick="logoutAdmin()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded border border-slate-600">Lock</button>
@@ -125,7 +122,7 @@
               <span class="font-bold text-blue-700">P+1/2</span> = 1.5 |
               <span class="font-bold text-purple-700">P+P</span> = 2.0 |
               <span class="font-bold text-amber-700">1/2</span> = 0.5 |
-              <span class="font-bold text-red-700">A</span> = 0
+              <span class="font-bold text-red-700">A</span> = 0 • Formula: <b>Gross Salary - Advance = Net Payable</b>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
@@ -160,7 +157,7 @@
             <p class="text-xs text-slate-600 mt-0.5">Shows only Worker Name, UAN, 1–31 Date Attendance & Final Total Days</p>
           </div>
           <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg no-print">
-            Export Master Excel (3 Sheets)
+            Export Master Excel (4 Sheets)
           </button>
         </div>
 
@@ -175,7 +172,7 @@
       <!-- ==================== TAB 3: ADVANCE / हफ्ता REGISTER ==================== -->
       <section id="tab-advances" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
+          <h2 class="text-base font-bold text-blue-950 mb-3 border-b pb-2">Add / Edit Worker Advance (हफ्ता / उचल) — Enter Positive Amount (e.g. 10000)</h2>
           <form id="advanceForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
             <input type="hidden" id="advEditId" />
             <div>
@@ -188,7 +185,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label>
-              <input type="number" id="advAmount" placeholder="e.g. 1000, 2000" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
+              <input type="number" id="advAmount" min="0" step="any" placeholder="e.g. 1000, 10000" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" />
             </div>
             <div class="flex items-end gap-2">
               <input type="text" id="advNote" placeholder="Note (Cash/UPI)" class="w-full border rounded-lg px-3 py-2 text-sm" />
@@ -303,7 +300,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b pb-2">
             <h2 class="text-base font-bold text-blue-950">Add / Edit Multi-Item Hardware Bill (Auto-Compressed Photo Gallery)</h2>
             <button type="button" onclick="exportBillsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow">
-              Download Bills Excel (.xlsx)
+              Export Bills Excel (With Photos)
             </button>
           </div>
           <form id="billForm" class="space-y-4">
@@ -362,7 +359,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <h3 class="text-base font-bold text-slate-800">Hardware & Material Bills Register</h3>
             <button type="button" onclick="exportBillsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded no-print">
-              Export Bills Excel
+              Export Bills Excel (With Photos)
             </button>
           </div>
           <table class="w-full text-left border-collapse text-sm" id="billsTable">
@@ -449,45 +446,6 @@
       location.reload();
     }
 
-    const MASTER_36_WORKERS = [
-      {"sr":1,"name":"Akshay Noola","uan":"101167456771","pan":"AZNPN5255C","aadhaar":"","account":"00000045134696307","ifsc":"SBIN0013283","role":"Helper","payType":"daily","rate":600},
-      {"sr":2,"name":"Anil Kaira Kumar","uan":"102365742961","pan":"FOBPK9744D","aadhaar":"","account":"50100917754209","ifsc":"HDFC0009848","role":"Helper","payType":"daily","rate":600},
-      {"sr":3,"name":"Arun Vitthal Pawar","uan":"101813281503","pan":"GWBPP8871D","aadhaar":"","account":"9946218029","ifsc":"KKBK0001782","role":"Helper","payType":"daily","rate":600},
-      {"sr":4,"name":"Ashish Kumar","uan":"102365732681","pan":"","aadhaar":"","account":"50100895749227","ifsc":"HDFC0007845","role":"Helper","payType":"daily","rate":600},
-      {"sr":5,"name":"Balaji Nagorao Bansode","uan":"102313500450","pan":"ITSPB3830C","aadhaar":"","account":"00000045417783132","ifsc":"SBIN0013283","role":"Helper","payType":"daily","rate":600},
-      {"sr":6,"name":"Bhura Das","uan":"101262052097","pan":"ITVPB3743R","aadhaar":"","account":"058410044179","ifsc":"IPOS0000001","role":"Helper","payType":"daily","rate":600},
-      {"sr":7,"name":"Chhottelal Verma","uan":"101636698182","pan":"ATKPL1805H","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":8,"name":"Ganesh Babarao Chavan","uan":"101812331674","pan":"ANFPC7936D","aadhaar":"","account":"00000040395453043","ifsc":"SBIN0013283","role":"Helper","payType":"daily","rate":600},
-      {"sr":9,"name":"Ganesh Prakash Panchal","uan":"101351093094","pan":"BSQPP9856G","aadhaar":"","account":"148810110004241","ifsc":"BKID0001488","role":"Helper","payType":"daily","rate":600},
-      {"sr":10,"name":"Kamlesh Kumar","uan":"102278024420","pan":"PDPPK4183M","aadhaar":"","account":"50100730759978","ifsc":"HDFC0002656","role":"Helper","payType":"daily","rate":600},
-      {"sr":11,"name":"Karan Waghmare","uan":"102176386430","pan":"AGQPW5162K","aadhaar":"","account":"80056238273","ifsc":"MAHG0004501","role":"Helper","payType":"daily","rate":600},
-      {"sr":12,"name":"Lekhram","uan":"101197446064","pan":"BPXPL2289D","aadhaar":"","account":"50100892743689","ifsc":"HDFC0001791","role":"Helper","payType":"daily","rate":600},
-      {"sr":13,"name":"Mahesh Prasad","uan":"101182284638","pan":"HGIPM3561F","aadhaar":"","account":"058410091765","ifsc":"IPOS0000001","role":"Helper","payType":"daily","rate":600},
-      {"sr":14,"name":"Prakash Kaknu Lohbande","uan":"102366652551","pan":"ARRPL8656R","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":15,"name":"Rajaram","uan":"102313705269","pan":"ESNPR1355C","aadhaar":"","account":"7886655017","ifsc":"IDIB000P563","role":"Helper","payType":"daily","rate":600},
-      {"sr":16,"name":"Rakesh Pabhu Varma","uan":"102214134204","pan":"HTFPR4686Q","aadhaar":"","account":"50100892743663","ifsc":"HDFC0001791","role":"Helper","payType":"daily","rate":600},
-      {"sr":17,"name":"Ram Kumar","uan":"101384244919","pan":"GHJPR8257N","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":18,"name":"Ramsaran Varma","uan":"101771300361","pan":"IGWPR0808D","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":19,"name":"Shiv Shankar","uan":"101490934804","pan":"","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":20,"name":"Shivasampat","uan":"101525564216","pan":"NAKPS7043L","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":21,"name":"Shivshankar","uan":"101279976073","pan":"RNFPS0101H","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":22,"name":"Sudheer Kumar","uan":"102283573996","pan":"QPXPK3923J","aadhaar":"","account":"50100895748980","ifsc":"HDFC0007845","role":"Helper","payType":"daily","rate":600},
-      {"sr":23,"name":"Anil Kumar","uan":"102005923181","pan":"GQGPA7627R","aadhaar":"","account":"54610100005868","ifsc":"BARB0RAJCHI","role":"Helper","payType":"daily","rate":600},
-      {"sr":24,"name":"Raj Bahdur","uan":"102423664316","pan":"","aadhaar":"","account":"41267712500","ifsc":"SBIN0000110","role":"Helper","payType":"daily","rate":600},
-      {"sr":25,"name":"Ranju","uan":"101883739562","pan":"CZZPR7631A","aadhaar":"","account":"50100917754198","ifsc":"HDFC0009848","role":"Helper","payType":"daily","rate":600},
-      {"sr":26,"name":"Saroj Kumar","uan":"101156907651","pan":"GYPPK8448R","aadhaar":"","account":"54610100009144","ifsc":"BARB0RAJCHI","role":"Helper","payType":"daily","rate":600},
-      {"sr":27,"name":"Goutam Mahadu Sonkamble","uan":"101437465928","pan":"HZFPS1603Q","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":28,"name":"Madhukar","uan":"102423234974","pan":"AISPW9196M","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":29,"name":"Chunvaad","uan":"102365736286","pan":"DIJPC7172Q","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":30,"name":"Indrajeet","uan":"102000654645","pan":"AEMPY8394R","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":31,"name":"Mahendra Kumar","uan":"102313705823","pan":"ETHPK9165G","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":32,"name":"Dinesh","uan":"101354867387","pan":"FZYPD9855E","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":33,"name":"Lavkush","uan":"101409896515","pan":"BBIPL4662H","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":34,"name":"Jitendra","uan":"101706055391","pan":"DJFPJ5559A","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":35,"name":"Kalyan","uan":"101849312909","pan":"OBIPK4989P","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600},
-      {"sr":36,"name":"Anurag Kumar","uan":"102366654082","pan":"RAAPK9734A","aadhaar":"","account":"","ifsc":"","role":"Helper","payType":"daily","rate":600}
-    ];
-
     const firebaseConfig = {
       apiKey: "AIzaSyDhfFLAehx5B_rPZ67_R94jVeByUnFK0qM",
       authDomain: "achyuth-enterprises.firebaseapp.com",
@@ -513,10 +471,18 @@
       }
     });
 
+    function getLocalDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
     const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP" };
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateStr();
     document.getElementById('musterMonth').value = todayStr.slice(0, 7);
     document.getElementById('advDate').value = todayStr;
     document.getElementById('billDate').value = todayStr;
@@ -557,14 +523,7 @@
       updateDashboardKPIs();
     }
 
-    async function seedInitial36Workers() {
-      if (!confirm("Load/overwrite 36 master workers into Firebase?")) return;
-      const obj = {};
-      MASTER_36_WORKERS.forEach(w => { obj['W_' + String(w.sr).padStart(2, '0')] = { ...w }; });
-      await db.ref('workers').set(obj);
-      alert("✓ 36 Master Workers loaded into Firebase!");
-    }
-
+    // Load existing workers from Firebase without overwriting existing database data
     db.ref('workers').on('value', (snap) => {
       workersCache = snap.val() || {};
       populateAdvanceDropdown();
@@ -592,11 +551,12 @@
       const ym = document.getElementById('musterMonth').value;
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
-      const todayDayKey = todayStr.slice(0, 7) === ym ? todayStr.slice(8, 10) : null;
+      const curDate = getLocalDateStr();
+      const todayDayKey = curDate.slice(0, 7) === ym ? curDate.slice(8, 10) : null;
 
       const advTotalsByWorker = {};
       Object.values(monthAdvCache).forEach(a => {
-        advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Number(a.amount || 0);
+        advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Math.abs(Number(a.amount || 0));
       });
 
       let grandDays = 0, grandGross = 0, grandAdv = 0, grandNet = 0, presentToday = 0;
@@ -666,7 +626,7 @@
 
       const advTotalsByWorker = {};
       Object.values(monthAdvCache).forEach(a => {
-        advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Number(a.amount || 0);
+        advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Math.abs(Number(a.amount || 0));
       });
 
       const sortedWorkers = Object.entries(workersCache)
@@ -811,9 +771,10 @@
 
     async function markTodayPresentAll() {
       const ym = document.getElementById('musterMonth').value;
-      if (ym !== todayStr.slice(0, 7)) { alert("Please select current month (" + todayStr.slice(0, 7) + ") first."); return; }
-      const dk = todayStr.slice(8, 10);
-      if (!confirm(`Mark all workers 'P' for ${todayStr}?`)) return;
+      const curDate = getLocalDateStr();
+      if (ym !== curDate.slice(0, 7)) { alert("Please select current month (" + curDate.slice(0, 7) + ") first."); return; }
+      const dk = curDate.slice(8, 10);
+      if (!confirm(`Mark all workers 'P' for ${curDate}?`)) return;
       const updates = {};
       Object.keys(workersCache).forEach(wid => { updates[`${wid}/${dk}`] = "P"; });
       await db.ref(`attendance_monthly/${ym}`).update(updates);
@@ -832,8 +793,10 @@
       const ym = date.slice(0, 7);
       const wid = document.getElementById('advWorkerId').value;
       const payload = {
-        date, workerId: wid, workerName: workersCache[wid]?.name || '',
-        amount: Number(document.getElementById('advAmount').value) || 0,
+        date,
+        workerId: wid,
+        workerName: workersCache[wid]?.name || '',
+        amount: Math.abs(Number(document.getElementById('advAmount').value) || 0),
         note: document.getElementById('advNote').value.trim()
       };
       if (editId) await db.ref(`advances/${ym}/${editId}`).update(payload);
@@ -862,7 +825,7 @@
           <td class="p-2.5">${a.date}</td>
           <td class="p-2.5 font-semibold">${a.workerName}</td>
           <td class="p-2.5 text-xs text-slate-600">${a.note || '-'}</td>
-          <td class="p-2.5 text-right font-bold text-amber-800">₹${Number(a.amount).toLocaleString('en-IN')}</td>
+          <td class="p-2.5 text-right font-bold text-amber-800">₹${Math.abs(Number(a.amount)).toLocaleString('en-IN')}</td>
           <td class="p-2.5 no-print space-x-2">
             <button onclick="editAdvance('${ym}', '${a.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold hover:bg-blue-200">Edit</button>
             <button onclick="if(confirm('Delete?')) db.ref('advances/${ym}/${a.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold hover:bg-red-200">Delete</button>
@@ -877,7 +840,7 @@
       document.getElementById('advEditId').value = id;
       document.getElementById('advDate').value = a.date;
       document.getElementById('advWorkerId').value = a.workerId;
-      document.getElementById('advAmount').value = a.amount;
+      document.getElementById('advAmount').value = Math.abs(Number(a.amount || 0));
       document.getElementById('advNote').value = a.note || '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1007,7 +970,7 @@
           img.src = e.target.result;
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const scale = img.width > 800 ? (800 / img.width) : 1;
+            const scale = img.width > 700 ? (700 / img.width) : 1;
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -1059,7 +1022,7 @@
 
         document.getElementById('billForm').reset();
         document.getElementById('billEditId').value = '';
-        document.getElementById('billDate').value = todayStr;
+        document.getElementById('billDate').value = getLocalDateStr();
         document.getElementById('billItemsContainer').innerHTML = '';
         addBillItemRow();
         status.textContent = '✓ Bill saved live!';
@@ -1125,7 +1088,7 @@
       const b = billsCache[id];
       if (!b) return;
       document.getElementById('billEditId').value = id;
-      document.getElementById('billDate').value = b.date || todayStr;
+      document.getElementById('billDate').value = b.date || getLocalDateStr();
       document.getElementById('billSite').value = b.site || '';
       document.getElementById('billVendor').value = b.vendor || '';
       document.getElementById('billPayment').value = b.payment || 'Cash Paid';
@@ -1136,8 +1099,12 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // =========================================================================
+    // DEDICATED HARDWARE BILLS EXCEL EXPORT (WITH EMBEDDED BILL PHOTOS)
+    // =========================================================================
     async function exportBillsExcel() {
       const q = getSearchQuery();
+      const curDate = getLocalDateStr();
       const list = Object.values(billsCache)
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
         .filter(b => {
@@ -1163,13 +1130,14 @@
       ws.getRow(1).height = 28;
 
       ws.mergeCells('A2:H2');
-      ws.getCell('A2').value = `HARDWARE & MATERIAL BILLS REGISTER — GENERATED ON: ${todayStr}`;
+      ws.getCell('A2').value = `HARDWARE & MATERIAL BILLS REGISTER — GENERATED ON: ${curDate}`;
       ws.getCell('A2').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
       ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
       ws.getRow(2).height = 20;
 
+      const headers = ['Sr.', 'Date', 'Site Location', 'Vendor / Shop', 'Material Items & Qty', 'Payment Mode', 'Amount (₹)', 'Bill Photo'];
       const hRow = ws.getRow(4);
-      hRow.values = ['Sr.', 'Date', 'Site Location', 'Vendor / Shop', 'Material Items & Qty', 'Payment Mode', 'Photos Count', 'Amount (₹)'];
+      hRow.values = headers;
       hRow.height = 24;
       hRow.eachCell((cell) => {
         cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
@@ -1183,43 +1151,57 @@
         const itemsText = (b.items && b.items.length)
           ? b.items.map(it => `${it.desc}${it.qty ? ' (' + it.qty + ')' : ''}${it.amt ? ' - ₹' + it.amt : ''}`).join(' | ')
           : `${b.item || ''}${b.qty ? ' (' + b.qty + ')' : ''}`;
-        const photoCount = (b.photos && Array.isArray(b.photos)) ? b.photos.length : 0;
+        const photosArr = Array.isArray(b.photos) ? b.photos.filter(p => typeof p === 'string' && p.startsWith('data:image')) : [];
 
         const row = ws.getRow(rNum);
-        row.values = [idx + 1, b.date || '', b.site || '', b.vendor || '', itemsText, b.payment || '', photoCount, Number(b.amount || 0)];
-        row.height = 22;
+        row.values = [idx + 1, b.date || '', b.site || '', b.vendor || '', itemsText, b.payment || '', Number(b.amount || 0), ''];
+        row.height = photosArr.length > 0 ? 78 : 22;
+
         row.eachCell((cell, colNum) => {
           cell.border = borderThin;
           cell.font = { size: 10 };
-          cell.alignment = { vertical: 'middle', horizontal: colNum === 8 ? 'right' : (colNum === 1 || colNum === 7 ? 'center' : 'left'), wrapText: true };
+          cell.alignment = { vertical: 'middle', horizontal: colNum === 7 ? 'right' : (colNum === 1 ? 'center' : 'left'), wrapText: true };
         });
-        row.getCell(8).numFmt = '₹#,##0';
-        row.getCell(8).font = { bold: true, size: 10 };
+        row.getCell(7).numFmt = '₹#,##0';
+        row.getCell(7).font = { bold: true, size: 10 };
+
+        // Embed up to 2 photos neatly inside Column H (index 7 in 0-based ExcelJS anchor)
+        photosArr.slice(0, 2).forEach((dataUrl, pIdx) => {
+          try {
+            const base64Data = dataUrl.split(',')[1];
+            const ext = dataUrl.includes('image/png') ? 'png' : 'jpeg';
+            const imgId = workbook.addImage({ base64: base64Data, extension: ext });
+            ws.addImage(imgId, {
+              tl: { col: 7 + (pIdx * 0.95), row: rNum - 1 + 0.1 },
+              ext: { width: 85, height: 95 }
+            });
+          } catch (e) {}
+        });
       });
 
       const endRow = 4 + Math.max(list.length, 1);
       const totRow = ws.getRow(endRow + 1);
       totRow.getCell(4).value = 'GRAND TOTAL BILLS';
-      totRow.getCell(8).value = { formula: `SUM(H5:H${endRow})` };
+      totRow.getCell(7).value = { formula: `SUM(G5:G${endRow})` };
       totRow.height = 24;
       totRow.eachCell({ includeEmpty: true }, (c) => {
         c.font = { bold: true, size: 11 };
         c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
         c.border = borderThin;
       });
-      totRow.getCell(8).numFmt = '₹#,##0';
+      totRow.getCell(7).numFmt = '₹#,##0';
 
       ws.autoFilter = `A4:H${endRow}`;
       ws.columns = [
         { width: 7 }, { width: 14 }, { width: 22 }, { width: 24 },
-        { width: 42 }, { width: 16 }, { width: 13 }, { width: 16 }
+        { width: 40 }, { width: 16 }, { width: 16 }, { width: 26 }
       ];
 
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Achyuth_Enterprises_Hardware_Bills_${todayStr}.xlsx`;
+      link.download = `Achyuth_Enterprises_Hardware_Bills_${curDate}.xlsx`;
       link.click();
     }
 
@@ -1272,14 +1254,17 @@
 
     function openModal(src) { document.getElementById('modalImg').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
 
+    // =========================================================================
+    // 4-SHEET MASTER EXCEL EXPORT (PAYROLL + ATTENDANCE + ADVANCE DATE-WISE + KYC)
+    // =========================================================================
     async function exportCleanMasterExcel() {
-      const ym = document.getElementById('musterMonth').value || todayStr.slice(0, 7);
+      const ym = document.getElementById('musterMonth').value || getLocalDateStr().slice(0, 7);
       const [year, month] = ym.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
 
       const advTotalsByWorker = {};
       Object.values(monthAdvCache).forEach(a => {
-        advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Number(a.amount || 0);
+        advTotalsByWorker[a.workerId] = (advTotalsByWorker[a.workerId] || 0) + Math.abs(Number(a.amount || 0));
       });
 
       const sortedWorkers = Object.entries(workersCache).sort((a, b) => (a[1].sr || 999) - (b[1].sr || 999));
@@ -1301,6 +1286,7 @@
         bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
       };
 
+      // SHEET 1: PAYROLL & BANK SHEET
       const ws1 = workbook.addWorksheet('Payroll & Bank Sheet', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
       const lastCol1 = colLetter(5 + daysInMonth + 6);
 
@@ -1312,7 +1298,7 @@
       ws1.getRow(1).height = 28;
 
       ws1.mergeCells(`A2:${lastCol1}2`);
-      ws1.getCell('A2').value = `MASTER PAYROLL, ATTENDANCE & BANK PAYMENT SHEET — MONTH: ${ym} (P=1.0 | P+1/2=1.5 | P+P=2.0 | 1/2=0.5 | A=0)`;
+      ws1.getCell('A2').value = `MASTER PAYROLL, ATTENDANCE & BANK PAYMENT SHEET — MONTH: ${ym} (Net Payable = Gross Salary - Advance)`;
       ws1.getCell('A2').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
       ws1.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
       ws1.getRow(2).height = 20;
@@ -1412,6 +1398,7 @@
         else col.width = 15;
       });
 
+      // SHEET 2: ATTENDANCE DAYS ONLY
       const ws2 = workbook.addWorksheet('Attendance Days Only', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
       const lastCol2 = colLetter(3 + daysInMonth + 4);
 
@@ -1486,6 +1473,47 @@
         else col.width = 12;
       });
 
+      // SHEET 3: ADVANCE DATE-WISE REGISTER
+      const wsAdv = workbook.addWorksheet('Advance Date-Wise');
+      wsAdv.mergeCells('A1:E1');
+      wsAdv.getCell('A1').value = `ACHYUTH ENTERPRISES — DATE-WISE ADVANCE / हफ्ता REGISTER (${ym})`;
+      wsAdv.getCell('A1').font = { size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+      wsAdv.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      wsAdv.getRow(1).height = 26;
+
+      const hAdv = wsAdv.getRow(3);
+      hAdv.values = ['Sr.', 'Date', 'Worker Name', 'Note', 'Advance Amount (₹)'];
+      hAdv.height = 22;
+      hAdv.eachCell((c) => {
+        c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        c.border = borderThin;
+      });
+
+      const advList = Object.values(monthAdvCache).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      advList.forEach((a, idx) => {
+        const r = wsAdv.getRow(4 + idx);
+        r.values = [idx + 1, a.date || '', a.workerName || '', a.note || '', Math.abs(Number(a.amount || 0))];
+        r.eachCell((c, colNum) => {
+          c.border = borderThin;
+          c.font = { size: 10 };
+          if (colNum === 5) { c.numFmt = '₹#,##0'; c.font = { bold: true, size: 10 }; }
+        });
+      });
+      const advEndRow = 3 + Math.max(advList.length, 1);
+      const advTotRow = wsAdv.getRow(advEndRow + 1);
+      advTotRow.getCell(3).value = 'TOTAL ADVANCE';
+      advTotRow.getCell(5).value = { formula: `SUM(E4:E${advEndRow})` };
+      advTotRow.eachCell({ includeEmpty: true }, (c) => {
+        c.font = { bold: true, size: 11 };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        c.border = borderThin;
+      });
+      advTotRow.getCell(5).numFmt = '₹#,##0';
+      wsAdv.autoFilter = `A3:E${advEndRow}`;
+      wsAdv.columns = [{ width: 7 }, { width: 15 }, { width: 25 }, { width: 22 }, { width: 18 }];
+
+      // SHEET 4: WORKERS KYC & BANK MASTER
       const ws3 = workbook.addWorksheet('Workers KYC & Bank');
       ws3.mergeCells('A1:J1');
       ws3.getCell('A1').value = 'ACHYUTH ENTERPRISES — CONSOLIDATED WORKERS KYC, UAN, PAN, AADHAAR & BANK REGISTER';

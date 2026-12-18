@@ -74,35 +74,19 @@
 
     <div class="max-w-[1750px] mx-auto px-4 pt-4 space-y-3">
       <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] text-slate-500 font-bold uppercase">Active Workforce</p>
-          <p id="kpiWorkers" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] text-slate-500 font-bold uppercase">Present Today</p>
-          <p id="kpiPresent" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] text-slate-500 font-bold uppercase">Monthly Net Payroll</p>
-          <p id="kpiNetPay" class="text-xl font-extrabold text-blue-900 mt-0.5">₹0</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] text-slate-500 font-bold uppercase">Monthly Advance (हफ्ता)</p>
-          <p id="kpiAdv" class="text-xl font-extrabold text-amber-700 mt-0.5">₹0</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] text-slate-500 font-bold uppercase">Hardware Invoices</p>
-          <p id="kpiBills" class="text-xl font-extrabold text-slate-900 mt-0.5">₹0</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] text-slate-500 font-bold uppercase">JCB + Mach + Disp + Trn</p>
-          <p id="kpiOpsTotal" class="text-xl font-extrabold text-indigo-900 mt-0.5">₹0</p>
-        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Active Workforce</p><p id="kpiWorkers" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p></div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Present Today</p><p id="kpiPresent" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p></div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Monthly Net Payroll</p><p id="kpiNetPay" class="text-xl font-extrabold text-blue-900 mt-0.5">₹0</p></div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Monthly Advance (हफ्ता)</p><p id="kpiAdv" class="text-xl font-extrabold text-amber-700 mt-0.5">₹0</p></div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Hardware Invoices</p><p id="kpiBills" class="text-xl font-extrabold text-slate-900 mt-0.5">₹0</p></div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">JCB + Mach + Disp + Trn</p><p id="kpiOpsTotal" class="text-xl font-extrabold text-indigo-900 mt-0.5">₹0</p></div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm no-print">
         <div class="flex flex-wrap gap-1.5">
           <button onclick="switchTab('payroll')" id="btn-payroll" class="tab-btn active px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Payroll & Bank</button>
+          <button onclick="switchTab('payroll_monthly')" id="btn-payroll_monthly" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Monthly Payroll</button>
+          <button onclick="switchTab('payroll_15day')" id="btn-payroll_15day" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">15-Day Payroll</button>
           <button onclick="switchTab('attdays')" id="btn-attdays" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Attendance Days</button>
           <button onclick="switchTab('advances')" id="btn-advances" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Advance / हफ्ता</button>
           <button onclick="switchTab('workers')" id="btn-workers" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white">Workforce & KYC</button>
@@ -154,13 +138,51 @@
         </div>
       </section>
 
+      <!-- TAB 1B: MONTHLY PAYROLL (9 REGULAR WORKERS) -->
+      <section id="tab-payroll_monthly" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <h2 class="text-base font-bold text-blue-950">Monthly Payroll (महिनोवारी पेरोल — <span id="lblMonthPayMonthly"></span>)</h2>
+            <p class="text-xs text-slate-600">अरविंद, अक्षय, संदीप, अरुण, गणेश चव्हाण, गणेश पांचाळ, करण, प्रकाश, मधुकर • <b>Net Pay = Gross - Advance - PF (12%)</b></p>
+          </div>
+          <button onclick="exportSplitPayrollExcel('monthly')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow no-print">Export Monthly Payroll Excel</button>
+        </div>
+        <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="monthlyPayThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
+            <tbody id="monthlyPayTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 1C: 15-DAY PAYROLL -->
+      <section id="tab-payroll_15day" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <h2 class="text-base font-bold text-blue-950">15-Day Payroll (उर्वरित / १५-दिवसीय पेरोल — <span id="lblMonthPay15"></span>)</h2>
+            <p class="text-xs text-slate-600">१–१५ आणि १६–३१ सायकलनुसार वेगळे टॅली • <b>Net Pay = Gross - Advance - PF (12%)</b></p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <select id="halfCycleSelect" onchange="renderSplitPayrollTables()" class="border rounded-lg px-2.5 py-1.5 text-xs font-bold">
+              <option value="all">Full Month (1–31)</option>
+              <option value="h1">1st Half (1–15)</option>
+              <option value="h2">2nd Half (16–31)</option>
+            </select>
+            <button onclick="exportSplitPayrollExcel('15day')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Export 15-Day Payroll Excel</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="halfPayThead" class="bg-slate-100 text-slate-700 border-b sticky top-0 z-20"></thead>
+            <tbody id="halfPayTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- TAB 2: ATTENDANCE DAYS -->
       <section id="tab-attdays" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-          <div>
-            <h2 class="text-base font-bold text-blue-950">Clean Attendance & Total Days Calculation Sheet</h2>
-            <p class="text-xs text-slate-600 mt-0.5">Worker Name, UAN, 1–31 Date Attendance & Final Total Days</p>
-          </div>
+          <div><h2 class="text-base font-bold text-blue-950">Clean Attendance & Total Days Calculation Sheet</h2><p class="text-xs text-slate-600 mt-0.5">Worker Name, UAN, 1–31 Date Attendance & Final Total Days</p></div>
           <div class="flex items-center gap-2 no-print">
             <span class="text-xs font-bold text-blue-950 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg">Month: <b id="lblMonthAtt"></b></span>
             <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Download Monthly Attendance Excel</button>
@@ -395,6 +417,17 @@
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0, "P+P+1/2": 2.5 };
     const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP", "P+P+1/2": "code-PP12" };
 
+    const MONTHLY_PAYROLL_KEYS = [
+      'arvind', 'akshay', 'sandip', 'sandeep', 'arun',
+      'ganesh chavan', 'ganesh babarao chavan',
+      'ganesh panchal', 'ganesh prakash panchal',
+      'karan', 'prakash', 'madhukar'
+    ];
+    function isMonthlyPayrollWorker(name) {
+      const n = String(name || '').toLowerCase().trim();
+      return MONTHLY_PAYROLL_KEYS.some(k => n.includes(k));
+    }
+
     const todayStr = getLocalDateStr();
     document.getElementById('musterMonth').value = todayStr.slice(0, 7);
     ['advDate','billDate','jcbDate','machDate','dispDate','trnDate','valveDate'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = todayStr; });
@@ -402,7 +435,7 @@
     let workersCache={}, monthAttCache={}, monthLeavePolicyCache={}, monthAdvCache={}, billsCache={}, planCache={}, jcbCache={}, machCache={}, dispCache={}, trnCache={}, valveCache={};
 
     function switchTab(tab) {
-      ['payroll','attdays','advances','workers','bills','jcb','machinery','disposable','transport','valves','masterplan'].forEach(t => {
+      ['payroll','payroll_monthly','payroll_15day','attdays','advances','workers','bills','jcb','machinery','disposable','transport','valves','masterplan'].forEach(t => {
         document.getElementById('tab-'+t).classList.toggle('hidden', t !== tab);
         document.getElementById('btn-'+t).classList.toggle('active', t === tab);
       });
@@ -414,14 +447,14 @@
 
     function syncMonthLabels() {
       const ym = getSelectedMonth();
-      ['lblMonthPayroll','lblMonthAtt','lblMonthAdv','lblMonthBills','lblMonthJcb','lblMonthMach','lblMonthDisp','lblMonthTrn','lblMonthValve'].forEach(id => {
+      ['lblMonthPayroll','lblMonthPayMonthly','lblMonthPay15','lblMonthAtt','lblMonthAdv','lblMonthBills','lblMonthJcb','lblMonthMach','lblMonthDisp','lblMonthTrn','lblMonthValve'].forEach(id => {
         const el = document.getElementById(id); if (el) el.textContent = ym;
       });
     }
 
     function renderAllTables() {
       syncMonthLabels();
-      renderPayrollTable(); renderAttDaysTable(); renderAdvancesTable(); renderWorkers();
+      renderPayrollTable(); renderSplitPayrollTables(); renderAttDaysTable(); renderAdvancesTable(); renderWorkers();
       renderBillsTable(); renderJcbTable(); renderMachTable(); renderDispTable(); renderTrnTable(); renderValveTable(); renderPlanTable();
       updateDashboardKPIs();
     }
@@ -433,9 +466,9 @@
       syncMonthLabels();
       const ym = getSelectedMonth();
       if(attL) attL.off(); if(advL) advL.off(); if(polL) polL.off();
-      attL = db.ref('attendance_monthly/'+ym); attL.on('value', s => { monthAttCache = s.val() || {}; renderPayrollTable(); renderAttDaysTable(); updateDashboardKPIs(); });
+      attL = db.ref('attendance_monthly/'+ym); attL.on('value', s => { monthAttCache = s.val() || {}; renderPayrollTable(); renderSplitPayrollTables(); renderAttDaysTable(); updateDashboardKPIs(); });
       polL = db.ref('leave_policy/'+ym); polL.on('value', s => { monthLeavePolicyCache = s.val() || {}; renderPayrollTable(); updateDashboardKPIs(); });
-      advL = db.ref('advances/'+ym); advL.on('value', s => { monthAdvCache = s.val() || {}; renderPayrollTable(); renderAdvancesTable(); updateDashboardKPIs(); });
+      advL = db.ref('advances/'+ym); advL.on('value', s => { monthAdvCache = s.val() || {}; renderPayrollTable(); renderSplitPayrollTables(); renderAdvancesTable(); updateDashboardKPIs(); });
       renderBillsTable(); renderJcbTable(); renderMachTable(); renderDispTable(); renderTrnTable(); renderValveTable(); updateDashboardKPIs();
     }
 
@@ -514,6 +547,110 @@
       document.getElementById('sumNetPayable').textContent = '₹'+tNet.toLocaleString('en-IN');
     }
 
+    function buildSplitPayrollTable(theadId, tbodyId, mode) {
+      const ym = getSelectedMonth(); if(!ym) return;
+      const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
+      const cycle = mode === '15day' ? (document.getElementById('halfCycleSelect')?.value || 'all') : 'all';
+      const startD = cycle === 'h2' ? 16 : 1;
+      const endD = cycle === 'h1' ? Math.min(15, dim) : dim;
+
+      let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2 text-right">Rate</th>`;
+      for (let d = startD; d <= endD; d++) hh += `<th class="p-1 text-center">${d}</th>`;
+      hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-rose-100">PF (12%)</th><th class="p-2 text-right bg-blue-100">Net Pay</th></tr>`;
+      document.getElementById(theadId).innerHTML = hh;
+
+      const advMap = {};
+      Object.values(monthAdvCache).forEach(a => {
+        const dayNum = Number((a.date||'').slice(8,10));
+        const ok = cycle === 'all' || (cycle === 'h1' && dayNum <= 15) || (cycle === 'h2' && dayNum >= 16);
+        if (ok) advMap[a.workerId] = (advMap[a.workerId]||0) + Math.abs(Number(a.amount||0));
+      });
+
+      const list = Object.entries(workersCache)
+        .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
+        .filter(([_,w],i)=>matchesWorkerSearch(w,i) && (mode === 'monthly' ? isMonthlyPayrollWorker(w.name) : !isMonthlyPayrollWorker(w.name)));
+
+      let bh = '';
+      list.forEach(([wid,w],idx)=>{
+        const wa = monthAttCache[wid]||{}; const rate = Number(w.rate||600);
+        let days = 0, cells = '';
+        for (let d = startD; d <= endD; d++) {
+          const dk = String(d).padStart(2,'0'); const c = wa[dk]||''; days += (CODE_WEIGHTS[c]||0);
+          cells += `<td class="p-1 text-center font-bold">${c||'-'}</td>`;
+        }
+        const gross = Math.round(days * rate);
+        const adv = advMap[wid]||0;
+        const pf = Math.round(gross * 0.12);
+        const net = gross - adv - pf;
+        bh += `<tr><td class="p-2 sticky-col-1">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td><td class="p-2 text-right">₹${rate.toLocaleString('en-IN')}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right text-rose-800">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td></tr>`;
+      });
+      document.getElementById(tbodyId).innerHTML = bh;
+    }
+
+    function renderSplitPayrollTables() {
+      buildSplitPayrollTable('monthlyPayThead', 'monthlyPayTbody', 'monthly');
+      buildSplitPayrollTable('halfPayThead', 'halfPayTbody', '15day');
+    }
+
+    async function exportSplitPayrollExcel(mode) {
+      const ym = getSelectedMonth(); const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
+      const cycle = mode === '15day' ? (document.getElementById('halfCycleSelect')?.value || 'all') : 'all';
+      const startD = cycle === 'h2' ? 16 : 1;
+      const endD = cycle === 'h1' ? Math.min(15, dim) : dim;
+
+      const advMap = {};
+      Object.values(monthAdvCache).forEach(a => {
+        const dayNum = Number((a.date||'').slice(8,10));
+        const ok = cycle === 'all' || (cycle === 'h1' && dayNum <= 15) || (cycle === 'h2' && dayNum >= 16);
+        if (ok) advMap[a.workerId] = (advMap[a.workerId]||0) + Math.abs(Number(a.amount||0));
+      });
+
+      const list = Object.entries(workersCache)
+        .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
+        .filter(([_,w])=>mode === 'monthly' ? isMonthlyPayrollWorker(w.name) : !isMonthlyPayrollWorker(w.name));
+
+      const wb = new ExcelJS.Workbook(); const bt = makeBorderThin();
+      const ws = wb.addWorksheet(mode === 'monthly' ? 'Monthly Payroll' : '15-Day Payroll');
+      const h = ['Sr.', 'Worker Name', 'Rate'];
+      for (let d = startD; d <= endD; d++) h.push(d);
+      h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay');
+      ws.getRow(2).values = h;
+
+      const dayCount = endD - startD + 1;
+      const fC = colLetter(4), lC = colLetter(3+dayCount), dC = colLetter(4+dayCount), gC = colLetter(5+dayCount), aC = colLetter(6+dayCount), pC = colLetter(7+dayCount), nC = colLetter(8+dayCount);
+
+      list.forEach(([wid,w],i)=>{
+        const rN = 3+i; const wa = monthAttCache[wid]||{};
+        const vals = [w.sr||i+1, w.name, Number(w.rate||600)];
+        for (let d = startD; d <= endD; d++) vals.push(wa[String(d).padStart(2,'0')]||'');
+        vals.push(null, null, advMap[wid]||0, null, null);
+        const row = ws.getRow(rN); row.values = vals;
+        const rng = `${fC}${rN}:${lC}${rN}`;
+        row.getCell(4+dayCount).value = { formula: `COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5` };
+        row.getCell(5+dayCount).value = { formula: `ROUND(${dC}${rN}*C${rN},0)` };
+        row.getCell(7+dayCount).value = { formula: `ROUND(${gC}${rN}*0.12,0)` };
+        row.getCell(8+dayCount).value = { formula: `${gC}${rN}-${aC}${rN}-${pC}${rN}` };
+        row.eachCell(c => c.border = bt);
+        row.getCell(5+dayCount).numFmt = '₹#,##0'; row.getCell(6+dayCount).numFmt = '₹#,##0'; row.getCell(7+dayCount).numFmt = '₹#,##0'; row.getCell(8+dayCount).numFmt = '₹#,##0';
+      });
+
+      const endR = 2 + Math.max(list.length, 1);
+      const totR = ws.getRow(endR+1);
+      totR.getCell(2).value = 'TOTAL';
+      totR.getCell(4+dayCount).value = { formula: `SUM(${dC}3:${dC}${endR})` };
+      totR.getCell(5+dayCount).value = { formula: `SUM(${gC}3:${gC}${endR})` };
+      totR.getCell(6+dayCount).value = { formula: `SUM(${aC}3:${aC}${endR})` };
+      totR.getCell(7+dayCount).value = { formula: `SUM(${pC}3:${pC}${endR})` };
+      totR.getCell(8+dayCount).value = { formula: `SUM(${nC}3:${nC}${endR})` };
+      totR.eachCell({ includeEmpty: true }, c => { c.font = { bold: true }; c.border = bt; });
+
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf]));
+      a.download = `Achyuth_${mode==='monthly'?'Monthly':'15Day'}_Payroll_${ym}.xlsx`;
+      a.click();
+    }
+
     function renderAttDaysTable() {
       const ym = getSelectedMonth(); if(!ym) return;
       const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
@@ -587,7 +724,7 @@
     function addBillItemRow(desc='',qty='',amt=''){ const d=document.createElement('div'); d.className='grid grid-cols-12 gap-2 bill-item-row'; d.innerHTML=`<input type="text" placeholder="Item *" value="${desc}" required class="item-desc col-span-6 border rounded px-2 py-1 text-xs"/><input type="text" placeholder="Qty" value="${qty}" class="item-qty col-span-3 border rounded px-2 py-1 text-xs"/><input type="number" placeholder="Amt" value="${amt}" oninput="recalcBillTotal()" class="item-amt col-span-2 border rounded px-2 py-1 text-xs"/><button type="button" onclick="this.parentElement.remove();recalcBillTotal()" class="col-span-1 text-red-600 font-bold text-xs">✕</button>`; document.getElementById('billItemsContainer').appendChild(d); }
     addBillItemRow();
     function recalcBillTotal(){ let s=0; document.querySelectorAll('.item-amt').forEach(i=>s+=Number(i.value||0)); if(s>0)document.getElementById('billAmount').value=s; }
-    function compressImage(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.readAsDataURL(file); r.onload=e=>{ const img=new Image(); img.src=e.target.result; img.onload=()=>{ const c=document.createElement('canvas'); const sc=img.width>700?700/img.width:1; c.width=img.width*sc; c.height=img.height*sc; c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.55)); }; }; }); }
+    function compressImage(file){ return new Promise((res)=>{ const r=new FileReader(); r.readAsDataURL(file); r.onload=e=>{ const img=new Image(); img.src=e.target.result; img.onload=()=>{ const c=document.createElement('canvas'); const sc=img.width>700?700/img.width:1; c.width=img.width*sc; c.height=img.height*sc; c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.55)); }; }; }); }
     document.getElementById('billForm').addEventListener('submit', async e => {
       e.preventDefault(); const editId=document.getElementById('billEditId').value, files=document.getElementById('billPhotos').files;
       const items=[]; document.querySelectorAll('.bill-item-row').forEach(r=>{ const desc=r.querySelector('.item-desc').value.trim(); const qty=r.querySelector('.item-qty').value.trim(); const amt=Number(r.querySelector('.item-amt').value||0); if(desc)items.push({desc,qty,amt}); });

@@ -130,7 +130,7 @@
           <div>
             <h2 class="text-base font-bold text-blue-950">Master Payroll, Leave Authority & Bank Payment Sheet</h2>
             <p class="text-xs text-slate-600 mt-0.5">
-              <b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 | <b>1/2</b>=0.5 | <b>A</b>=0 • <b>Net Pay = Gross Pay - Advance</b>
+              <b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 | <b>1/2</b>=0.5 | <b>A</b>=0 • <b>Net Pay = Gross Pay - Advance - PF (12%)</b>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
@@ -139,11 +139,12 @@
             <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Download Monthly Payroll Excel</button>
           </div>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
           <div class="bg-slate-50 p-3 rounded-lg border"><span class="text-slate-500 font-semibold">Total Man-Days:</span> <span id="sumTotalDays" class="text-base font-bold text-slate-900 ml-1">0</span></div>
           <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200"><span class="text-emerald-700 font-semibold">Gross Salary:</span> <span id="sumGrossSalary" class="text-base font-bold text-emerald-900 ml-1">₹0</span></div>
           <div class="bg-amber-50 p-3 rounded-lg border border-amber-200"><span class="text-amber-700 font-semibold">Total Advance (हफ्ता):</span> <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span></div>
-          <div class="bg-blue-50 p-3 rounded-lg border border-blue-200"><span class="text-blue-800 font-semibold">Net Bank/Cash Payable:</span> <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span></div>
+          <div class="bg-rose-50 p-3 rounded-lg border border-rose-200"><span class="text-rose-700 font-semibold">Total PF (12%):</span> <span id="sumTotalPf" class="text-base font-bold text-rose-900 ml-1">₹0</span></div>
+          <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 col-span-2 md:col-span-1"><span class="text-blue-800 font-semibold">Net Bank/Cash Payable:</span> <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span></div>
         </div>
         <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
           <table class="w-full text-left border-collapse text-xs" id="payrollTable">
@@ -263,22 +264,15 @@
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">JCB Log (<span id="lblMonthJcb"></span>)</h2><button type="button" onclick="exportJcbExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly JCB Excel</button></div>
           <form id="jcbForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
-            <input type="hidden" id="jcbEditId" />
-            <input type="date" id="jcbDate" required class="border rounded-lg px-3 py-2 text-sm" />
-            <input type="text" id="jcbSite" placeholder="Site *" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="hidden" id="jcbEditId" /><input type="date" id="jcbDate" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="jcbSite" placeholder="Site *" required class="border rounded-lg px-3 py-2 text-sm" />
             <select id="jcbType" onchange="recalcJcb()" class="border rounded-lg px-3 py-2 text-sm font-bold bg-blue-50"><option value="Bucket">Bucket (₹900/hr)</option><option value="Breaker">Breaker (₹1,300/hr)</option></select>
-            <input type="time" id="jcbStart" value="10:00" onchange="recalcJcb()" required class="border rounded-lg px-3 py-2 text-sm" />
-            <input type="time" id="jcbEnd" value="12:00" onchange="recalcJcb()" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="time" id="jcbStart" value="10:00" onchange="recalcJcb()" required class="border rounded-lg px-3 py-2 text-sm" /><input type="time" id="jcbEnd" value="12:00" onchange="recalcJcb()" required class="border rounded-lg px-3 py-2 text-sm" />
             <div class="flex gap-1.5"><input type="number" id="jcbHours" readonly class="w-16 border rounded-lg px-2 py-2 text-xs font-bold bg-slate-100" /><input type="number" id="jcbAmount" readonly class="w-full border rounded-lg px-2 py-2 text-sm font-extrabold bg-emerald-50" /></div>
             <div class="md:col-span-6 flex gap-2"><input type="text" id="jcbRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm flex-1" /><button type="submit" class="bg-blue-900 text-white font-bold rounded-lg px-5 py-2 text-sm">Save JCB</button></div>
           </form>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead><tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase"><th class="p-2.5">Date</th><th class="p-2.5">Site</th><th class="p-2.5">Type</th><th class="p-2.5">Timing</th><th class="p-2.5 text-right">Hours</th><th class="p-2.5 text-right">Rate</th><th class="p-2.5 text-right">Amount</th><th class="p-2.5">Remark</th><th class="p-2.5 no-print">Action</th></tr></thead>
-            <tbody id="jcbTbody" class="divide-y divide-slate-200"></tbody>
-            <tfoot id="jcbTfoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
-          </table>
+          <table class="w-full text-left border-collapse text-sm"><thead><tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase"><th class="p-2.5">Date</th><th class="p-2.5">Site</th><th class="p-2.5">Type</th><th class="p-2.5">Timing</th><th class="p-2.5 text-right">Hours</th><th class="p-2.5 text-right">Rate</th><th class="p-2.5 text-right">Amount</th><th class="p-2.5">Remark</th><th class="p-2.5 no-print">Action</th></tr></thead><tbody id="jcbTbody"></tbody><tfoot id="jcbTfoot" class="bg-slate-100 font-bold"></tfoot></table>
         </div>
       </section>
 
@@ -453,7 +447,7 @@
       const tdk = cur.slice(0,7)===ym ? cur.slice(8,10) : null;
       const advMap = {}; Object.values(monthAdvCache).forEach(a => advMap[a.workerId] = (advMap[a.workerId]||0) + Math.abs(Number(a.amount||0)));
 
-      let gGross=0, gAdv=0, gNet=0, present=0;
+      let gGross=0, gAdv=0, gPf=0, gNet=0, present=0;
       Object.entries(workersCache).forEach(([wid, w]) => {
         const wa = monthAttCache[wid] || {};
         if (tdk && (CODE_WEIGHTS[wa[tdk]]||0) > 0) present++;
@@ -462,7 +456,8 @@
         const pt = w.payType||'daily', rate = Number(w.rate||600), lr = monthLeavePolicyCache[wid]||'full';
         const gross = pt==='monthly' ? (lr==='deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(days*rate);
         const adv = advMap[wid]||0;
-        gGross+=gross; gAdv+=adv; gNet+=(gross-adv);
+        const pf = Math.round(gross * 0.12);
+        gGross+=gross; gAdv+=adv; gPf+=pf; gNet+=(gross-adv-pf);
       });
 
       let billsSum=0; Object.values(billsCache).filter(b=>isSameMonth(b.date,ym)).forEach(b=>billsSum+=Number(b.amount||0));
@@ -482,13 +477,13 @@
       const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">Pay Type</th><th class="p-2 text-right">Rate/Sal</th><th class="p-2">Leave Rule</th>`;
       for(let d=1;d<=dim;d++) hh += `<th class="p-1 text-center">${d}</th>`;
-      hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-blue-100">Net Pay</th><th class="p-2">Account</th><th class="p-2">IFSC</th></tr>`;
+      hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-rose-100">PF (12%)</th><th class="p-2 text-right bg-blue-100">Net Pay</th><th class="p-2">Account</th><th class="p-2">IFSC</th></tr>`;
       document.getElementById('payrollThead').innerHTML = hh;
 
       const advMap = {}; Object.values(monthAdvCache).forEach(a => advMap[a.workerId] = (advMap[a.workerId]||0) + Math.abs(Number(a.amount||0)));
       const sorted = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
 
-      let bh='', tDays=0, tGross=0, tAdv=0, tNet=0;
+      let bh='', tDays=0, tGross=0, tAdv=0, tPf=0, tNet=0;
       sorted.forEach(([wid,w],idx)=>{
         const wa = monthAttCache[wid]||{}; const pt = w.payType||'daily'; const rate = Number(w.rate||600); const lr = monthLeavePolicyCache[wid]||'full';
         let days=0, abs=0, cells='';
@@ -505,14 +500,17 @@
           </select></td>`;
         }
         const gross = pt==='monthly' ? (lr==='deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(days*rate);
-        const adv = advMap[wid]||0; const net = gross-adv;
-        tDays+=days; tGross+=gross; tAdv+=adv; tNet+=net;
-        bh += `<tr><td class="p-2 sticky-col-1 font-semibold">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td><td class="p-2">${pt}</td><td class="p-2 text-right font-bold">₹${rate.toLocaleString('en-IN')}</td><td class="p-2">${pt==='monthly'?`<select onchange="db.ref('leave_policy/${ym}/${wid}').set(this.value)" class="border rounded text-xs"><option value="full" ${lr==='full'?'selected':''}>Full</option><option value="deduct" ${lr==='deduct'?'selected':''}>Deduct (-${abs}A)</option></select>`:'-'}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td><td class="p-2 font-mono text-xs">${w.account||'-'}</td><td class="p-2 font-mono text-xs">${w.ifsc||'-'}</td></tr>`;
+        const adv = advMap[wid]||0;
+        const pf = Math.round(gross * 0.12);
+        const net = gross - adv - pf;
+        tDays+=days; tGross+=gross; tAdv+=adv; tPf+=pf; tNet+=net;
+        bh += `<tr><td class="p-2 sticky-col-1 font-semibold">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td><td class="p-2">${pt}</td><td class="p-2 text-right font-bold">₹${rate.toLocaleString('en-IN')}</td><td class="p-2">${pt==='monthly'?`<select onchange="db.ref('leave_policy/${ym}/${wid}').set(this.value)" class="border rounded text-xs"><option value="full" ${lr==='full'?'selected':''}>Full</option><option value="deduct" ${lr==='deduct'?'selected':''}>Deduct (-${abs}A)</option></select>`:'-'}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right font-semibold text-rose-800 bg-rose-50/50">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td><td class="p-2 font-mono text-xs">${w.account||'-'}</td><td class="p-2 font-mono text-xs">${w.ifsc||'-'}</td></tr>`;
       });
       document.getElementById('payrollTbody').innerHTML = bh;
       document.getElementById('sumTotalDays').textContent = tDays;
       document.getElementById('sumGrossSalary').textContent = '₹'+tGross.toLocaleString('en-IN');
       document.getElementById('sumTotalAdvance').textContent = '₹'+tAdv.toLocaleString('en-IN');
+      document.getElementById('sumTotalPf').textContent = '₹'+tPf.toLocaleString('en-IN');
       document.getElementById('sumNetPayable').textContent = '₹'+tNet.toLocaleString('en-IN');
     }
 
@@ -584,7 +582,7 @@
         tb.innerHTML+=`<tr><td class="p-2.5">${w.sr||i+1}</td><td class="p-2.5 font-semibold">${w.name}</td><td class="p-2.5">${w.payType||'daily'}</td><td class="p-2.5 font-bold">₹${Number(w.rate||600).toLocaleString('en-IN')}</td><td class="p-2.5 font-mono text-xs">${w.uan||'-'}</td><td class="p-2.5 font-mono text-xs">${w.pan||'-'}</td><td class="p-2.5 text-xs">${w.aadhaar?'[Saved]':'Missing'}</td><td class="p-2.5 font-mono text-xs">${w.account||'-'}</td><td class="p-2.5 font-mono text-xs">${w.ifsc||'-'}</td><td class="p-2.5 no-print space-x-1"><button onclick="editWorker('${id}')" class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('workers/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`;
       });
     }
-    function editWorker(id){ const w=workersCache[id]; if(!w)return; ['wId','wName','wRole','wPayType','wRate','wUan','wPan','wAadhaar','wAccount','wIfsc'].forEach(k=>{}); document.getElementById('wId').value=id; document.getElementById('wName').value=w.name||''; document.getElementById('wRole').value=w.role||'Helper'; document.getElementById('wPayType').value=w.payType||'daily'; document.getElementById('wRate').value=w.rate||600; document.getElementById('wUan').value=w.uan||''; document.getElementById('wPan').value=w.pan||''; document.getElementById('wAadhaar').value=w.aadhaar||''; document.getElementById('wAccount').value=w.account||''; document.getElementById('wIfsc').value=w.ifsc||''; document.getElementById('saveWorkerBtn').textContent='Update'; }
+    function editWorker(id){ const w=workersCache[id]; if(!w)return; document.getElementById('wId').value=id; document.getElementById('wName').value=w.name||''; document.getElementById('wRole').value=w.role||'Helper'; document.getElementById('wPayType').value=w.payType||'daily'; document.getElementById('wRate').value=w.rate||600; document.getElementById('wUan').value=w.uan||''; document.getElementById('wPan').value=w.pan||''; document.getElementById('wAadhaar').value=w.aadhaar||''; document.getElementById('wAccount').value=w.account||''; document.getElementById('wIfsc').value=w.ifsc||''; document.getElementById('saveWorkerBtn').textContent='Update'; }
 
     function addBillItemRow(desc='',qty='',amt=''){ const d=document.createElement('div'); d.className='grid grid-cols-12 gap-2 bill-item-row'; d.innerHTML=`<input type="text" placeholder="Item *" value="${desc}" required class="item-desc col-span-6 border rounded px-2 py-1 text-xs"/><input type="text" placeholder="Qty" value="${qty}" class="item-qty col-span-3 border rounded px-2 py-1 text-xs"/><input type="number" placeholder="Amt" value="${amt}" oninput="recalcBillTotal()" class="item-amt col-span-2 border rounded px-2 py-1 text-xs"/><button type="button" onclick="this.parentElement.remove();recalcBillTotal()" class="col-span-1 text-red-600 font-bold text-xs">✕</button>`; document.getElementById('billItemsContainer').appendChild(d); }
     addBillItemRow();
@@ -717,26 +715,28 @@
       const sorted=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999));
       const wb=new ExcelJS.Workbook(); const bt=makeBorderThin();
       const ws1=wb.addWorksheet('Payroll & Bank Sheet',{views:[{state:'frozen',xSplit:2,ySplit:4}]});
-      const lastCol1=colLetter(5+dim+6); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym})`;
-      const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','Net Payable','Bank A/C','IFSC');
+      const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym})`;
+      const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','PF (12%)','Net Payable','Bank A/C','IFSC');
       ws1.getRow(4).values=h1;
-      const fCol=colLetter(6),lCol=colLetter(5+dim),dCol=colLetter(6+dim),gCol=colLetter(7+dim),aCol=colLetter(8+dim);
+      const fCol=colLetter(6),lCol=colLetter(5+dim),dCol=colLetter(6+dim),gCol=colLetter(7+dim),aCol=colLetter(8+dim),pCol=colLetter(9+dim),nCol=colLetter(10+dim);
       sorted.forEach(([wid,w],i)=>{
         const rN=5+i; const wa=monthAttCache[wid]||{}; const pt=w.payType==='monthly'?'Monthly Fixed':'Daily Wages'; const lr=(monthLeavePolicyCache[wid]||'full')==='full'?'Full Salary':'Deduct Leaves';
-        const vals=[w.sr||i+1,w.name,pt,Number(w.rate||600),pt==='Monthly Fixed'?lr:'Per-Day']; for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||''); vals.push(null,null,advMap[wid]||0,null,w.account||'',w.ifsc||'');
+        const vals=[w.sr||i+1,w.name,pt,Number(w.rate||600),pt==='Monthly Fixed'?lr:'Per-Day']; for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||''); vals.push(null,null,advMap[wid]||0,null,null,w.account||'',w.ifsc||'');
         const row=ws1.getRow(rN); row.values=vals; const rng=`${fCol}${rN}:${lCol}${rN}`;
         row.getCell(6+dim).value={formula:`COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5`};
         row.getCell(7+dim).value={formula:`IF(C${rN}="Monthly Fixed",IF(E${rN}="Full Salary",D${rN},ROUND((D${rN}/${dim})*(${dim}-COUNTIF(${rng},"A")),0)),ROUND(${dCol}${rN}*D${rN},0))`};
-        row.getCell(9+dim).value={formula:`${gCol}${rN}-${aCol}${rN}`};
+        row.getCell(9+dim).value={formula:`ROUND(${gCol}${rN}*0.12,0)`};
+        row.getCell(10+dim).value={formula:`${gCol}${rN}-${aCol}${rN}-${pCol}${rN}`};
         row.eachCell({includeEmpty:true},(c,cn)=>{c.border=bt;if(cn>=6&&cn<=5+dim)c.dataValidation={type:'list',allowBlank:true,formulae:['"P,P+1/2,P+P,P+P+1/2,1/2,A"']};});
-        row.getCell(7+dim).numFmt='₹#,##0'; row.getCell(8+dim).numFmt='₹#,##0'; row.getCell(9+dim).numFmt='₹#,##0';
+        row.getCell(7+dim).numFmt='₹#,##0'; row.getCell(8+dim).numFmt='₹#,##0'; row.getCell(9+dim).numFmt='₹#,##0'; row.getCell(10+dim).numFmt='₹#,##0';
       });
       const end1=4+sorted.length; const tot1=ws1.getRow(end1+1); tot1.getCell(2).value='GRAND TOTAL';
       tot1.getCell(6+dim).value={formula:`SUM(${dCol}5:${dCol}${end1})`};
       tot1.getCell(7+dim).value={formula:`SUM(${gCol}5:${gCol}${end1})`}; tot1.getCell(7+dim).numFmt='₹#,##0';
       tot1.getCell(8+dim).value={formula:`SUM(${aCol}5:${aCol}${end1})`}; tot1.getCell(8+dim).numFmt='₹#,##0';
-      tot1.getCell(9+dim).value={formula:`SUM(${colLetter(9+dim)}5:${colLetter(9+dim)}${end1})`}; tot1.getCell(9+dim).numFmt='₹#,##0';
-      ws1.columns=[{width:6},{width:24},...Array(3).fill({width:14}),...Array(dim).fill({width:7}),...Array(6).fill({width:15})];
+      tot1.getCell(9+dim).value={formula:`SUM(${pCol}5:${pCol}${end1})`}; tot1.getCell(9+dim).numFmt='₹#,##0';
+      tot1.getCell(10+dim).value={formula:`SUM(${nCol}5:${nCol}${end1})`}; tot1.getCell(10+dim).numFmt='₹#,##0';
+      ws1.columns=[{width:6},{width:24},...Array(3).fill({width:14}),...Array(dim).fill({width:7}),...Array(7).fill({width:15})];
 
       const ws2=wb.addWorksheet('Attendance Days Only'); const h2=['Sr.','Worker Name','UAN']; for(let d=1;d<=dim;d++)h2.push(d); h2.push('P','OT','A','Total Days');
       ws2.getRow(4).values=h2; const dS2=colLetter(4),dE2=colLetter(3+dim);

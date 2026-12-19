@@ -139,12 +139,12 @@
         </div>
       </section>
 
-      <!-- TAB 1A: PAYROLL SUMMARY (DAYS, NIGHT, TOTAL DAYS, GROSS, ADVANCE, PF, NET PAY) -->
+      <!-- TAB 1A: PAYROLL SUMMARY -->
       <section id="tab-payroll_summary" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <h2 class="text-base font-bold text-blue-950">Payroll Summary — Days, Night, Total Days, Gross, Advance, PF & Net Pay (<span id="lblMonthPaySummary"></span>)</h2>
-            <p class="text-xs text-slate-600">All Crew, 15-Day Crew (१–१५ / १६–३१) आणि Monthly Crew (९ नियमित कामगार) साठी Excel Export</p>
+            <p class="text-xs text-slate-600">All Crew, 15-Day Crew आणि Monthly Crew साठी Excel Export</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <select id="summaryScopeSelect" onchange="renderPayrollSummaryTab()" class="border rounded-lg px-2.5 py-1.5 text-xs font-bold">
@@ -154,7 +154,7 @@
               <option value="15day_h2">15-Day Crew (16–31)</option>
             </select>
             <button onclick="exportPayrollSummaryExcel('all')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">Export All Excel</button>
-            <button onclick="exportPayrollSummaryExcel('15day_h1')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">Export 15-Day Excel</button>
+            <button onclick="exportSplitPayrollExcel('15day')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">Export 15-Day Excel</button>
             <button onclick="exportPayrollSummaryExcel('monthly')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">Export 1-Month Excel</button>
           </div>
         </div>
@@ -179,7 +179,7 @@
         </div>
       </section>
 
-      <!-- TAB 1B: MONTHLY PAYROLL (9 REGULAR WORKERS) -->
+      <!-- TAB 1B: MONTHLY PAYROLL -->
       <section id="tab-payroll_monthly" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
@@ -196,20 +196,24 @@
         </div>
       </section>
 
-      <!-- TAB 1C: 15-DAY PAYROLL -->
+      <!-- TAB 1C: 15-DAY PAYROLL (WITH DATE RANGE PICKER) -->
       <section id="tab-payroll_15day" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
-            <h2 class="text-base font-bold text-blue-950">15-Day Payroll (उर्वरित / १५-दिवसीय पेरोल — <span id="lblMonthPay15"></span>)</h2>
-            <p class="text-xs text-slate-600">१–१५ आणि १६–३१ सायकलनुसार वेगळे टॅली • <b>Net Pay = Gross - Advance - PF (12%)</b></p>
+            <h2 class="text-base font-bold text-blue-950">15-Day Payroll (तारीख निवडून एक्सपोर्ट — <span id="lblMonthPay15"></span>)</h2>
+            <p class="text-xs text-slate-600">From आणि To तारीख निवडून हजेरी, Advance, PF (12%) व Net Pay एक्सपोर्ट करा</p>
           </div>
-          <div class="flex items-center gap-2 no-print">
-            <select id="halfCycleSelect" onchange="renderSplitPayrollTables()" class="border rounded-lg px-2.5 py-1.5 text-xs font-bold">
-              <option value="all">Full Month (1–31)</option>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <label class="text-xs font-bold text-slate-700">From:</label>
+            <input type="date" id="halfFromDate" onchange="renderSplitPayrollTables()" class="border rounded-lg px-2 py-1.5 text-xs font-bold" />
+            <label class="text-xs font-bold text-slate-700">To:</label>
+            <input type="date" id="halfToDate" onchange="renderSplitPayrollTables()" class="border rounded-lg px-2 py-1.5 text-xs font-bold" />
+            <select id="halfCycleSelect" onchange="applyHalfCyclePreset()" class="border rounded-lg px-2.5 py-1.5 text-xs font-bold">
               <option value="h1">1st Half (1–15)</option>
               <option value="h2">2nd Half (16–31)</option>
+              <option value="all">Full Month (1–31)</option>
             </select>
-            <button onclick="exportSplitPayrollExcel('15day')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Export 15-Day Payroll Excel</button>
+            <button onclick="exportSplitPayrollExcel('15day')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Export 15-Day Excel</button>
           </div>
         </div>
         <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
@@ -493,6 +497,47 @@
       });
     }
 
+    function syncHalfDateDefaults() {
+      const ym = getSelectedMonth();
+      const [y, m] = ym.split('-').map(Number);
+      const dim = new Date(y, m, 0).getDate();
+      const cycle = document.getElementById('halfCycleSelect')?.value || 'h1';
+      const fromEl = document.getElementById('halfFromDate');
+      const toEl = document.getElementById('halfToDate');
+      if (!fromEl || !toEl) return;
+
+      if (cycle === 'h2') {
+        fromEl.value = `${ym}-16`;
+        toEl.value = `${ym}-${String(dim).padStart(2, '0')}`;
+      } else if (cycle === 'all') {
+        fromEl.value = `${ym}-01`;
+        toEl.value = `${ym}-${String(dim).padStart(2, '0')}`;
+      } else {
+        fromEl.value = `${ym}-01`;
+        toEl.value = `${ym}-${String(Math.min(15, dim)).padStart(2, '0')}`;
+      }
+    }
+
+    function applyHalfCyclePreset() {
+      syncHalfDateDefaults();
+      renderSplitPayrollTables();
+    }
+
+    function getHalfDateRange() {
+      const ym = getSelectedMonth();
+      const [y, m] = ym.split('-').map(Number);
+      const dim = new Date(y, m, 0).getDate();
+      const fromVal = document.getElementById('halfFromDate')?.value || `${ym}-01`;
+      const toVal = document.getElementById('halfToDate')?.value || `${ym}-${String(Math.min(15, dim)).padStart(2, '0')}`;
+
+      let startD = 1;
+      let endD = Math.min(15, dim);
+      if (fromVal.startsWith(ym)) startD = Math.max(1, Math.min(dim, Number(fromVal.slice(8, 10)) || 1));
+      if (toVal.startsWith(ym)) endD = Math.max(startD, Math.min(dim, Number(toVal.slice(8, 10)) || dim));
+
+      return { fromVal, toVal, startD, endD };
+    }
+
     function renderAllTables() {
       syncMonthLabels();
       renderPayrollTable(); renderPayrollSummaryTab(); renderSplitPayrollTables(); renderAttDaysTable(); renderAdvancesTable(); renderWorkers();
@@ -505,6 +550,7 @@
     let attL=null, advL=null, polL=null;
     function loadMonthlyData() {
       syncMonthLabels();
+      syncHalfDateDefaults();
       const ym = getSelectedMonth();
       if(attL) attL.off(); if(advL) advL.off(); if(polL) polL.off();
       attL = db.ref('attendance_monthly/'+ym); attL.on('value', s => { monthAttCache = s.val() || {}; renderPayrollTable(); renderPayrollSummaryTab(); renderSplitPayrollTables(); renderAttDaysTable(); updateDashboardKPIs(); });
@@ -517,15 +563,20 @@
       const ym = getSelectedMonth();
       const [y,m] = ym.split('-').map(Number);
       const dim = new Date(y,m,0).getDate();
-      let startD = 1, endD = dim, filterMode = 'all';
+      let startD = 1, endD = dim, filterMode = 'all', fromVal = `${ym}-01`, toVal = `${ym}-${String(dim).padStart(2,'0')}`;
+
       if (scope === 'monthly') filterMode = 'monthly';
-      else if (scope === '15day_h1') { filterMode = '15day'; startD = 1; endD = Math.min(15, dim); }
+      else if (scope === '15day') {
+        filterMode = '15day';
+        const r = getHalfDateRange();
+        startD = r.startD; endD = r.endD; fromVal = r.fromVal; toVal = r.toVal;
+      } else if (scope === '15day_h1') { filterMode = '15day'; startD = 1; endD = Math.min(15, dim); }
       else if (scope === '15day_h2') { filterMode = '15day'; startD = 16; endD = dim; }
 
       const advMap = {};
       Object.values(monthAdvCache).forEach(a => {
-        const dayNum = Number((a.date||'').slice(8,10));
-        const ok = filterMode !== '15day' || (scope === '15day_h1' && dayNum <= 15) || (scope === '15day_h2' && dayNum >= 16);
+        const dStr = a.date || '';
+        const ok = filterMode !== '15day' || (!dStr || (dStr >= fromVal && dStr <= toVal));
         if (ok) advMap[a.workerId] = (advMap[a.workerId]||0) + Math.abs(Number(a.amount||0));
       });
 
@@ -581,7 +632,7 @@
       const rows = getSummaryRowsData(scope);
       const wb = new ExcelJS.Workbook();
       const bt = makeBorderThin();
-      const label = scope === 'monthly' ? '1-Month' : (scope === '15day_h1' ? '15-Day' : 'All Crew');
+      const label = scope === 'monthly' ? '1-Month' : 'All Crew';
       const ws = wb.addWorksheet(`Summary (${label})`.slice(0,31));
       ws.mergeCells('A1:I1'); ws.getCell('A1').value = `ACHYUTH ENTERPRISES — PAYROLL SUMMARY (${label} • ${ym})`;
       const hRow = ws.getRow(3); hRow.values = ['Sr.', 'Worker Name', 'Days', 'Night', 'Total Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay'];
@@ -692,9 +743,9 @@
     function buildSplitPayrollTable(theadId, tbodyId, mode) {
       const ym = getSelectedMonth(); if(!ym) return;
       const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
-      const cycle = mode === '15day' ? (document.getElementById('halfCycleSelect')?.value || 'all') : 'all';
-      const startD = cycle === 'h2' ? 16 : 1;
-      const endD = cycle === 'h1' ? Math.min(15, dim) : dim;
+      const { fromVal, toVal, startD, endD } = mode === '15day'
+        ? getHalfDateRange()
+        : { fromVal: `${ym}-01`, toVal: `${ym}-${String(dim).padStart(2,'0')}`, startD: 1, endD: dim };
 
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2 text-right">Rate</th>`;
       for (let d = startD; d <= endD; d++) hh += `<th class="p-1 text-center">${d}</th>`;
@@ -703,8 +754,8 @@
 
       const advMap = {};
       Object.values(monthAdvCache).forEach(a => {
-        const dayNum = Number((a.date||'').slice(8,10));
-        const ok = cycle === 'all' || (cycle === 'h1' && dayNum <= 15) || (cycle === 'h2' && dayNum >= 16);
+        const dStr = a.date || '';
+        const ok = mode !== '15day' || (!dStr || (dStr >= fromVal && dStr <= toVal));
         if (ok) advMap[a.workerId] = (advMap[a.workerId]||0) + Math.abs(Number(a.amount||0));
       });
 
@@ -736,14 +787,14 @@
 
     async function exportSplitPayrollExcel(mode) {
       const ym = getSelectedMonth(); const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
-      const cycle = mode === '15day' ? (document.getElementById('halfCycleSelect')?.value || 'all') : 'all';
-      const startD = cycle === 'h2' ? 16 : 1;
-      const endD = cycle === 'h1' ? Math.min(15, dim) : dim;
+      const { fromVal, toVal, startD, endD } = mode === '15day'
+        ? getHalfDateRange()
+        : { fromVal: `${ym}-01`, toVal: `${ym}-${String(dim).padStart(2,'0')}`, startD: 1, endD: dim };
 
       const advMap = {};
       Object.values(monthAdvCache).forEach(a => {
-        const dayNum = Number((a.date||'').slice(8,10));
-        const ok = cycle === 'all' || (cycle === 'h1' && dayNum <= 15) || (cycle === 'h2' && dayNum >= 16);
+        const dStr = a.date || '';
+        const ok = mode !== '15day' || (!dStr || (dStr >= fromVal && dStr <= toVal));
         if (ok) advMap[a.workerId] = (advMap[a.workerId]||0) + Math.abs(Number(a.amount||0));
       });
 
@@ -753,6 +804,8 @@
 
       const wb = new ExcelJS.Workbook(); const bt = makeBorderThin();
       const ws = wb.addWorksheet(mode === 'monthly' ? 'Monthly Payroll' : '15-Day Payroll');
+      ws.mergeCells('A1:H1');
+      ws.getCell('A1').value = mode === '15day' ? `15-DAY PAYROLL (${fromVal} to ${toVal})` : `MONTHLY PAYROLL (${ym})`;
       const h = ['Sr.', 'Worker Name', 'Rate'];
       for (let d = startD; d <= endD; d++) h.push(d);
       h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay');
@@ -789,7 +842,7 @@
       const buf = await wb.xlsx.writeBuffer();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([buf]));
-      a.download = `Achyuth_${mode==='monthly'?'Monthly':'15Day'}_Payroll_${ym}.xlsx`;
+      a.download = mode === '15day' ? `Achyuth_15Day_Payroll_${fromVal}_to_${toVal}.xlsx` : `Achyuth_Monthly_Payroll_${ym}.xlsx`;
       a.click();
     }
 
@@ -1032,6 +1085,7 @@
       const buf=await wb.xlsx.writeBuffer(); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf])); a.download=`Achyuth_Payroll_${ym}.xlsx`; a.click();
     }
 
+    syncHalfDateDefaults();
     loadMonthlyData();
   </script>
 </body>

@@ -77,7 +77,7 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Active Workforce</p><p id="kpiWorkers" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p></div>
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Present Today</p><p id="kpiPresent" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p></div>
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Monthly Net Payroll</p><p id="kpiNetPay" class="text-xl font-extrabold text-blue-900 mt-0.5">₹0</p></div>
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Advance (Till Date)</p><p id="kpiAdv" class="text-xl font-extrabold text-amber-700 mt-0.5">₹0</p></div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Advance (Range)</p><p id="kpiAdv" class="text-xl font-extrabold text-amber-700 mt-0.5">₹0</p></div>
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">Hardware Invoices</p><p id="kpiBills" class="text-xl font-extrabold text-slate-900 mt-0.5">₹0</p></div>
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-bold uppercase">JCB + Mach + Disp + Trn</p><p id="kpiOpsTotal" class="text-xl font-extrabold text-indigo-900 mt-0.5">₹0</p></div>
       </div>
@@ -115,12 +115,14 @@
           <div>
             <h2 class="text-base font-bold text-blue-950">Master Payroll, Leave Authority & Bank Payment Sheet</h2>
             <p class="text-xs text-slate-600 mt-0.5">
-              <b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 | <b>1/2</b>=0.5 | <b>A</b>=0 • <b>Net Pay = Gross - Advance(Till Date) - PF (12%)</b>
+              <b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 | <b>1/2</b>=0.5 | <b>A</b>=0 • <b>Net Pay = Gross - Advance(Range) - PF (12%)</b>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <label class="text-xs font-bold text-slate-700">Adv Till Date:</label>
-            <input type="date" id="advCutoffDate" onchange="renderAllTables()" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">Adv From:</label>
+            <input type="date" data-adv-from onchange="setAdvRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">Adv To:</label>
+            <input type="date" data-adv-to onchange="setAdvRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
             <span class="text-xs font-bold text-blue-950 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg">Month: <b id="lblMonthPayroll"></b></span>
             <button onclick="markTodayPresentAll()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Mark Today Present (All)</button>
             <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Download Monthly Payroll Excel</button>
@@ -129,7 +131,7 @@
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
           <div class="bg-slate-50 p-3 rounded-lg border"><span class="text-slate-500 font-semibold">Total Man-Days:</span> <span id="sumTotalDays" class="text-base font-bold text-slate-900 ml-1">0</span></div>
           <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200"><span class="text-emerald-700 font-semibold">Gross Salary:</span> <span id="sumGrossSalary" class="text-base font-bold text-emerald-900 ml-1">₹0</span></div>
-          <div class="bg-amber-50 p-3 rounded-lg border border-amber-200"><span class="text-amber-700 font-semibold">Advance (Till Date):</span> <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span></div>
+          <div class="bg-amber-50 p-3 rounded-lg border border-amber-200"><span class="text-amber-700 font-semibold">Advance (Range):</span> <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span></div>
           <div class="bg-rose-50 p-3 rounded-lg border border-rose-200"><span class="text-rose-700 font-semibold">Total PF (12%):</span> <span id="sumTotalPf" class="text-base font-bold text-rose-900 ml-1">₹0</span></div>
           <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 col-span-2 md:col-span-1"><span class="text-blue-800 font-semibold">Net Bank/Cash Payable:</span> <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span></div>
         </div>
@@ -149,6 +151,10 @@
             <p class="text-xs text-slate-600">All Crew, 15-Day Crew आणि Monthly Crew साठी Excel Export</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
+            <label class="text-xs font-bold text-slate-700">Adv From:</label>
+            <input type="date" data-adv-from onchange="setAdvRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">Adv To:</label>
+            <input type="date" data-adv-to onchange="setAdvRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
             <select id="summaryScopeSelect" onchange="renderPayrollSummaryTab()" class="border rounded-lg px-2.5 py-1.5 text-xs font-bold">
               <option value="all">All Crew</option>
               <option value="monthly">Monthly Crew (1 Month)</option>
@@ -187,9 +193,15 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <h2 class="text-base font-bold text-blue-950">Monthly Payroll (महिनोवारी पेरोल — <span id="lblMonthPayMonthly"></span>)</h2>
-            <p class="text-xs text-slate-600">कोणत्याही कामगाराचा Group बदलता येतो • <b>Net Pay = Gross - Advance(Till Date) - PF (12%)</b></p>
+            <p class="text-xs text-slate-600">कोणत्याही कामगाराचा Group बदलता येतो • <b>Net Pay = Gross - Advance(Range) - PF (12%)</b></p>
           </div>
-          <button onclick="exportSplitPayrollExcel('monthly')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow no-print">Export Monthly Payroll Excel</button>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <label class="text-xs font-bold text-slate-700">Adv From:</label>
+            <input type="date" data-adv-from onchange="setAdvRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">Adv To:</label>
+            <input type="date" data-adv-to onchange="setAdvRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <button onclick="exportSplitPayrollExcel('monthly')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Export Monthly Payroll Excel</button>
+          </div>
         </div>
         <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
           <table class="w-full text-left border-collapse text-xs">
@@ -204,13 +216,17 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <h2 class="text-base font-bold text-blue-950">15-Day Payroll (तारीख निवडून एक्सपोर्ट — <span id="lblMonthPay15"></span>)</h2>
-            <p class="text-xs text-slate-600">From आणि To तारीख निवडून हजेरी, Advance(Till Date), PF (12%) व Net Pay एक्सपोर्ट करा</p>
+            <p class="text-xs text-slate-600">Work From/To व Adv From/To निवडून हजेरी, Advance, PF (12%) व Net Pay एक्सपोर्ट करा</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <label class="text-xs font-bold text-slate-700">From:</label>
             <input type="date" id="halfFromDate" onchange="renderSplitPayrollTables()" class="border rounded-lg px-2 py-1.5 text-xs font-bold" />
             <label class="text-xs font-bold text-slate-700">To:</label>
             <input type="date" id="halfToDate" onchange="renderSplitPayrollTables()" class="border rounded-lg px-2 py-1.5 text-xs font-bold" />
+            <label class="text-xs font-bold text-slate-700">Adv From:</label>
+            <input type="date" data-adv-from onchange="setAdvRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">Adv To:</label>
+            <input type="date" data-adv-to onchange="setAdvRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
             <select id="halfCycleSelect" onchange="applyHalfCyclePreset()" class="border rounded-lg px-2.5 py-1.5 text-xs font-bold">
               <option value="h1">1st Half (1–15)</option>
               <option value="h2">2nd Half (16–31)</option>
@@ -473,6 +489,7 @@
     ];
 
     let workersCache={}, payrollGroupCache={}, monthAttCache={}, monthLeavePolicyCache={}, monthAdvCache={}, billsCache={}, planCache={}, jcbCache={}, machCache={}, dispCache={}, trnCache={}, valveCache={};
+    let advFromVal = '', advToVal = '';
 
     function getWorkerPayrollGroup(wid, name) {
       if (payrollGroupCache[wid]) return payrollGroupCache[wid];
@@ -486,18 +503,30 @@
       renderAllTables();
     }
 
-    function getAdvanceCutoffDate() {
-      const ym = getSelectedMonth();
-      const [y, m] = ym.split('-').map(Number);
-      const dim = new Date(y, m, 0).getDate();
-      return document.getElementById('advCutoffDate')?.value || `${ym}-${String(dim).padStart(2,'0')}`;
+    function syncAdvRangeInputs() {
+      document.querySelectorAll('[data-adv-from]').forEach(el => { el.value = advFromVal; });
+      document.querySelectorAll('[data-adv-to]').forEach(el => { el.value = advToVal; });
     }
 
-    function getAdvanceTotalsMap(cutoffDate = null) {
+    function setAdvRangeFromInput(val) {
+      advFromVal = val || '';
+      syncAdvRangeInputs();
+      renderAllTables();
+    }
+
+    function setAdvRangeToInput(val) {
+      advToVal = val || '';
+      syncAdvRangeInputs();
+      renderAllTables();
+    }
+
+    function getAdvanceTotalsMap() {
       const map = {};
       Object.values(monthAdvCache).forEach(a => {
         const dStr = a.date || '';
-        if (!cutoffDate || !dStr || dStr <= cutoffDate) {
+        const afterFrom = !advFromVal || !dStr || dStr >= advFromVal;
+        const beforeTo = !advToVal || !dStr || dStr <= advToVal;
+        if (afterFrom && beforeTo) {
           map[a.workerId] = (map[a.workerId] || 0) + Math.abs(Number(a.amount || 0));
         }
       });
@@ -533,12 +562,12 @@
       const cycle = document.getElementById('halfCycleSelect')?.value || 'h1';
       const fromEl = document.getElementById('halfFromDate');
       const toEl = document.getElementById('halfToDate');
-      const cutEl = document.getElementById('advCutoffDate');
-      if (cutEl && (!cutEl.value || !cutEl.value.startsWith(ym))) {
-        cutEl.value = `${ym}-${String(dim).padStart(2, '0')}`;
-      }
-      if (!fromEl || !toEl) return;
 
+      if (!advFromVal || !advFromVal.startsWith(ym)) advFromVal = `${ym}-01`;
+      if (!advToVal || !advToVal.startsWith(ym)) advToVal = `${ym}-${String(dim).padStart(2, '0')}`;
+      syncAdvRangeInputs();
+
+      if (!fromEl || !toEl) return;
       if (cycle === 'h2') {
         fromEl.value = `${ym}-16`;
         toEl.value = `${ym}-${String(dim).padStart(2, '0')}`;
@@ -592,14 +621,13 @@
       const ym = getSelectedMonth();
       const [y,m] = ym.split('-').map(Number);
       const dim = new Date(y,m,0).getDate();
-      const cutoff = getAdvanceCutoffDate();
       let startD = 1, endD = dim, filterMode = 'all';
 
       if (scope === 'monthly') filterMode = 'monthly';
       else if (scope === '15day_h1') { filterMode = '15day'; startD = 1; endD = Math.min(15, dim); }
       else if (scope === '15day_h2') { filterMode = '15day'; startD = 16; endD = dim; }
 
-      const advMap = getAdvanceTotalsMap(cutoff);
+      const advMap = getAdvanceTotalsMap();
       const list = Object.entries(workersCache)
         .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
         .filter(([wid,w],i)=>{
@@ -666,7 +694,7 @@
       const bt = makeBorderThin();
       const label = scope === 'monthly' ? '1-Month' : 'All Crew';
       const ws = wb.addWorksheet(`Summary (${label})`.slice(0,31));
-      ws.mergeCells('A1:J1'); ws.getCell('A1').value = `ACHYUTH ENTERPRISES — PAYROLL SUMMARY (${label} • ${ym} • Adv Till: ${getAdvanceCutoffDate()})`;
+      ws.mergeCells('A1:J1'); ws.getCell('A1').value = `ACHYUTH ENTERPRISES — PAYROLL SUMMARY (${label} • ${ym} • Adv: ${advFromVal} to ${advToVal})`;
       const hRow = ws.getRow(3); hRow.values = ['Sr.', 'Worker Name', 'Group', 'Days', 'Night', 'Total Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay'];
       hRow.eachCell(c => { c.font = { bold: true }; c.border = bt; });
 
@@ -703,7 +731,7 @@
       const dim = new Date(y, m, 0).getDate();
       const cur = getLocalDateStr();
       const tdk = cur.slice(0,7)===ym ? cur.slice(8,10) : null;
-      const advMap = getAdvanceTotalsMap(getAdvanceCutoffDate());
+      const advMap = getAdvanceTotalsMap();
 
       let gGross=0, gAdv=0, gPf=0, gNet=0, present=0;
       Object.entries(workersCache).forEach(([wid, w]) => {
@@ -738,7 +766,7 @@
       hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-rose-100">PF (12%)</th><th class="p-2 text-right bg-blue-100">Net Pay</th><th class="p-2">Account</th><th class="p-2">IFSC</th></tr>`;
       document.getElementById('payrollThead').innerHTML = hh;
 
-      const advMap = getAdvanceTotalsMap(getAdvanceCutoffDate());
+      const advMap = getAdvanceTotalsMap();
       const sorted = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
 
       let bh='', tDays=0, tGross=0, tAdv=0, tPf=0, tNet=0;
@@ -785,17 +813,16 @@
     function buildSplitPayrollTable(theadId, tbodyId, mode) {
       const ym = getSelectedMonth(); if(!ym) return;
       const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
-      const { fromVal, toVal, startD, endD } = mode === '15day'
+      const { startD, endD } = mode === '15day'
         ? getHalfDateRange()
-        : { fromVal: `${ym}-01`, toVal: `${ym}-${String(dim).padStart(2,'0')}`, startD: 1, endD: dim };
+        : { startD: 1, endD: dim };
 
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">Group</th><th class="p-2 text-right">Rate</th>`;
       for (let d = startD; d <= endD; d++) hh += `<th class="p-1 text-center">${d}</th>`;
       hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-rose-100">PF (12%)</th><th class="p-2 text-right bg-blue-100">Net Pay</th></tr>`;
       document.getElementById(theadId).innerHTML = hh;
 
-      const cutoff = mode === '15day' ? toVal : getAdvanceCutoffDate();
-      const advMap = getAdvanceTotalsMap(cutoff);
+      const advMap = getAdvanceTotalsMap();
 
       const list = Object.entries(workersCache)
         .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
@@ -839,8 +866,7 @@
         ? getHalfDateRange()
         : { fromVal: `${ym}-01`, toVal: `${ym}-${String(dim).padStart(2,'0')}`, startD: 1, endD: dim };
 
-      const cutoff = mode === '15day' ? toVal : getAdvanceCutoffDate();
-      const advMap = getAdvanceTotalsMap(cutoff);
+      const advMap = getAdvanceTotalsMap();
 
       const list = Object.entries(workersCache)
         .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
@@ -849,7 +875,7 @@
       const wb = new ExcelJS.Workbook(); const bt = makeBorderThin();
       const ws = wb.addWorksheet(mode === 'monthly' ? 'Monthly Payroll' : '15-Day Payroll');
       ws.mergeCells('A1:H1');
-      ws.getCell('A1').value = mode === '15day' ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv Till: ${cutoff})` : `MONTHLY PAYROLL (${ym} • Adv Till: ${cutoff})`;
+      ws.getCell('A1').value = mode === '15day' ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal})` : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal})`;
       const h = ['Sr.', 'Worker Name', 'Rate'];
       for (let d = startD; d <= endD; d++) h.push(d);
       h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay');
@@ -1087,12 +1113,11 @@
 
     async function exportCleanMasterExcel(){
       const ym=getSelectedMonth(); const [y,m]=ym.split('-').map(Number); const dim=new Date(y,m,0).getDate();
-      const cutoff=getAdvanceCutoffDate();
-      const advMap=getAdvanceTotalsMap(cutoff);
+      const advMap=getAdvanceTotalsMap();
       const sorted=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999));
       const wb=new ExcelJS.Workbook(); const bt=makeBorderThin();
       const ws1=wb.addWorksheet('Payroll & Bank Sheet',{views:[{state:'frozen',xSplit:2,ySplit:4}]});
-      const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym} • Adv Till: ${cutoff})`;
+      const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal})`;
       const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','PF (12%)','Net Payable','Bank A/C','IFSC');
       ws1.getRow(4).values=h1;
       const fCol=colLetter(6),lCol=colLetter(5+dim),dCol=colLetter(6+dim),gCol=colLetter(7+dim),aCol=colLetter(8+dim),pCol=colLetter(9+dim),nCol=colLetter(10+dim);

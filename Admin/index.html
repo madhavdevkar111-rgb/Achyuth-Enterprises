@@ -115,7 +115,7 @@
           <div>
             <h2 class="text-base font-bold text-blue-950">Master Payroll, Leave Authority & Bank Payment Sheet</h2>
             <p class="text-xs text-slate-600 mt-0.5">
-              <b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 | <b>1/2</b>=0.5 | <b>A</b>=0 • <b>Net Pay = Gross - Advance(Range) - PF (12%)</b>
+              <b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 | <b>1/2</b>=0.5 | <b>A</b>=0 • <b>Net Pay = Gross - Advance(Range) - PF(Range 12%)</b>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
@@ -123,6 +123,10 @@
             <input type="date" data-adv-from onchange="setAdvRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
             <label class="text-xs font-bold text-slate-700">Adv To:</label>
             <input type="date" data-adv-to onchange="setAdvRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">PF From:</label>
+            <input type="date" data-pf-from onchange="setPfRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-rose-900 bg-rose-50" />
+            <label class="text-xs font-bold text-slate-700">PF To:</label>
+            <input type="date" data-pf-to onchange="setPfRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-rose-900 bg-rose-50" />
             <span class="text-xs font-bold text-blue-950 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg">Month: <b id="lblMonthPayroll"></b></span>
             <button onclick="markTodayPresentAll()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Mark Today Present (All)</button>
             <button onclick="exportCleanMasterExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Download Monthly Payroll Excel</button>
@@ -132,7 +136,7 @@
           <div class="bg-slate-50 p-3 rounded-lg border"><span class="text-slate-500 font-semibold">Total Man-Days:</span> <span id="sumTotalDays" class="text-base font-bold text-slate-900 ml-1">0</span></div>
           <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200"><span class="text-emerald-700 font-semibold">Gross Salary:</span> <span id="sumGrossSalary" class="text-base font-bold text-emerald-900 ml-1">₹0</span></div>
           <div class="bg-amber-50 p-3 rounded-lg border border-amber-200"><span class="text-amber-700 font-semibold">Advance (Range):</span> <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span></div>
-          <div class="bg-rose-50 p-3 rounded-lg border border-rose-200"><span class="text-rose-700 font-semibold">Total PF (12%):</span> <span id="sumTotalPf" class="text-base font-bold text-rose-900 ml-1">₹0</span></div>
+          <div class="bg-rose-50 p-3 rounded-lg border border-rose-200"><span class="text-rose-700 font-semibold">PF (Range 12%):</span> <span id="sumTotalPf" class="text-base font-bold text-rose-900 ml-1">₹0</span></div>
           <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 col-span-2 md:col-span-1"><span class="text-blue-800 font-semibold">Net Bank/Cash Payable:</span> <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span></div>
         </div>
         <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
@@ -155,6 +159,10 @@
             <input type="date" data-adv-from onchange="setAdvRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
             <label class="text-xs font-bold text-slate-700">Adv To:</label>
             <input type="date" data-adv-to onchange="setAdvRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">PF From:</label>
+            <input type="date" data-pf-from onchange="setPfRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-rose-900 bg-rose-50" />
+            <label class="text-xs font-bold text-slate-700">PF To:</label>
+            <input type="date" data-pf-to onchange="setPfRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-rose-900 bg-rose-50" />
             <select id="summaryScopeSelect" onchange="renderPayrollSummaryTab()" class="border rounded-lg px-2.5 py-1.5 text-xs font-bold">
               <option value="all">All Crew</option>
               <option value="monthly">Monthly Crew (1 Month)</option>
@@ -193,13 +201,17 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <h2 class="text-base font-bold text-blue-950">Monthly Payroll (महिनोवारी पेरोल — <span id="lblMonthPayMonthly"></span>)</h2>
-            <p class="text-xs text-slate-600">कोणत्याही कामगाराचा Group बदलता येतो • <b>Net Pay = Gross - Advance(Range) - PF (12%)</b></p>
+            <p class="text-xs text-slate-600">कोणत्याही कामगाराचा Group बदलता येतो • <b>Net Pay = Gross - Advance(Range) - PF(Range 12%)</b></p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <label class="text-xs font-bold text-slate-700">Adv From:</label>
             <input type="date" data-adv-from onchange="setAdvRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
             <label class="text-xs font-bold text-slate-700">Adv To:</label>
             <input type="date" data-adv-to onchange="setAdvRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">PF From:</label>
+            <input type="date" data-pf-from onchange="setPfRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-rose-900 bg-rose-50" />
+            <label class="text-xs font-bold text-slate-700">PF To:</label>
+            <input type="date" data-pf-to onchange="setPfRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-rose-900 bg-rose-50" />
             <button onclick="exportSplitPayrollExcel('monthly')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">Export Monthly Payroll Excel</button>
           </div>
         </div>
@@ -216,7 +228,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <h2 class="text-base font-bold text-blue-950">15-Day Payroll (तारीख निवडून एक्सपोर्ट — <span id="lblMonthPay15"></span>)</h2>
-            <p class="text-xs text-slate-600">Work From/To व Adv From/To निवडून हजेरी, Advance, PF (12%) व Net Pay एक्सपोर्ट करा</p>
+            <p class="text-xs text-slate-600">Work From/To, Adv From/To आणि PF From/To निवडून Excel एक्सपोर्ट करा</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <label class="text-xs font-bold text-slate-700">From:</label>
@@ -227,6 +239,10 @@
             <input type="date" data-adv-from onchange="setAdvRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
             <label class="text-xs font-bold text-slate-700">Adv To:</label>
             <input type="date" data-adv-to onchange="setAdvRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-amber-900 bg-amber-50" />
+            <label class="text-xs font-bold text-slate-700">PF From:</label>
+            <input type="date" data-pf-from onchange="setPfRangeFromInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-rose-900 bg-rose-50" />
+            <label class="text-xs font-bold text-slate-700">PF To:</label>
+            <input type="date" data-pf-to onchange="setPfRangeToInput(this.value)" class="border rounded-lg px-2 py-1.5 text-xs font-bold text-rose-900 bg-rose-50" />
             <select id="halfCycleSelect" onchange="applyHalfCyclePreset()" class="border rounded-lg px-2.5 py-1.5 text-xs font-bold">
               <option value="h1">1st Half (1–15)</option>
               <option value="h2">2nd Half (16–31)</option>
@@ -489,7 +505,7 @@
     ];
 
     let workersCache={}, payrollGroupCache={}, monthAttCache={}, monthLeavePolicyCache={}, monthAdvCache={}, billsCache={}, planCache={}, jcbCache={}, machCache={}, dispCache={}, trnCache={}, valveCache={};
-    let advFromVal = '', advToVal = '';
+    let advFromVal = '', advToVal = '', pfFromVal = '', pfToVal = '';
 
     function getWorkerPayrollGroup(wid, name) {
       if (payrollGroupCache[wid]) return payrollGroupCache[wid];
@@ -503,34 +519,47 @@
       renderAllTables();
     }
 
-    function syncAdvRangeInputs() {
+    function syncRangeInputs() {
       document.querySelectorAll('[data-adv-from]').forEach(el => { el.value = advFromVal; });
       document.querySelectorAll('[data-adv-to]').forEach(el => { el.value = advToVal; });
+      document.querySelectorAll('[data-pf-from]').forEach(el => { el.value = pfFromVal; });
+      document.querySelectorAll('[data-pf-to]').forEach(el => { el.value = pfToVal; });
     }
 
-    function setAdvRangeFromInput(val) {
-      advFromVal = val || '';
-      syncAdvRangeInputs();
-      renderAllTables();
-    }
-
-    function setAdvRangeToInput(val) {
-      advToVal = val || '';
-      syncAdvRangeInputs();
-      renderAllTables();
-    }
+    function setAdvRangeFromInput(val) { advFromVal = val || ''; syncRangeInputs(); renderAllTables(); }
+    function setAdvRangeToInput(val) { advToVal = val || ''; syncRangeInputs(); renderAllTables(); }
+    function setPfRangeFromInput(val) { pfFromVal = val || ''; syncRangeInputs(); renderAllTables(); }
+    function setPfRangeToInput(val) { pfToVal = val || ''; syncRangeInputs(); renderAllTables(); }
 
     function getAdvanceTotalsMap() {
       const map = {};
       Object.values(monthAdvCache).forEach(a => {
         const dStr = a.date || '';
-        const afterFrom = !advFromVal || !dStr || dStr >= advFromVal;
-        const beforeTo = !advToVal || !dStr || dStr <= advToVal;
-        if (afterFrom && beforeTo) {
-          map[a.workerId] = (map[a.workerId] || 0) + Math.abs(Number(a.amount || 0));
-        }
+        const ok = (!advFromVal || !dStr || dStr >= advFromVal) && (!advToVal || !dStr || dStr <= advToVal);
+        if (ok) map[a.workerId] = (map[a.workerId] || 0) + Math.abs(Number(a.amount || 0));
       });
       return map;
+    }
+
+    function getPfGrossForWorker(wid, w, fullGross, dim) {
+      const ym = getSelectedMonth();
+      const pt = w.payType || 'daily';
+      const rate = Number(w.rate || 600);
+      const wa = monthAttCache[wid] || {};
+
+      let sD = 1, eD = dim;
+      if (pfFromVal && pfFromVal.startsWith(ym)) sD = Math.max(1, Math.min(dim, Number(pfFromVal.slice(8, 10)) || 1));
+      if (pfToVal && pfToVal.startsWith(ym)) eD = Math.max(sD, Math.min(dim, Number(pfToVal.slice(8, 10)) || dim));
+
+      if (pfFromVal && pfToVal && (pfFromVal > `${ym}-01` || pfToVal < `${ym}-${String(dim).padStart(2,'0')}`)) {
+        let rangeDays = 0;
+        for (let d = sD; d <= eD; d++) {
+          const c = wa[String(d).padStart(2,'0')] || '';
+          rangeDays += (CODE_WEIGHTS[c] || 0);
+        }
+        return pt === 'monthly' ? Math.round((rate / dim) * rangeDays) : Math.round(rangeDays * rate);
+      }
+      return fullGross;
     }
 
     const todayStr = getLocalDateStr();
@@ -565,7 +594,9 @@
 
       if (!advFromVal || !advFromVal.startsWith(ym)) advFromVal = `${ym}-01`;
       if (!advToVal || !advToVal.startsWith(ym)) advToVal = `${ym}-${String(dim).padStart(2, '0')}`;
-      syncAdvRangeInputs();
+      if (!pfFromVal || !pfFromVal.startsWith(ym)) pfFromVal = `${ym}-01`;
+      if (!pfToVal || !pfToVal.startsWith(ym)) pfToVal = `${ym}-${String(dim).padStart(2, '0')}`;
+      syncRangeInputs();
 
       if (!fromEl || !toEl) return;
       if (cycle === 'h2') {
@@ -659,7 +690,8 @@
           ? (lr === 'deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate))
           : Math.round(totalDays * rate);
         const adv = advMap[wid]||0;
-        const pf = Math.round(gross * 0.12);
+        const pfGross = getPfGrossForWorker(wid, w, gross, dim);
+        const pf = Math.round(pfGross * 0.12);
         const net = gross - adv - pf;
         return { wid, sr: w.sr||idx+1, name: w.name, grp, days, night, totalDays, gross, adv, pf, net };
       });
@@ -694,14 +726,14 @@
       const bt = makeBorderThin();
       const label = scope === 'monthly' ? '1-Month' : 'All Crew';
       const ws = wb.addWorksheet(`Summary (${label})`.slice(0,31));
-      ws.mergeCells('A1:J1'); ws.getCell('A1').value = `ACHYUTH ENTERPRISES — PAYROLL SUMMARY (${label} • ${ym} • Adv: ${advFromVal} to ${advToVal})`;
+      ws.mergeCells('A1:J1'); ws.getCell('A1').value = `ACHYUTH ENTERPRISES — PAYROLL SUMMARY (${label} • ${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
       const hRow = ws.getRow(3); hRow.values = ['Sr.', 'Worker Name', 'Group', 'Days', 'Night', 'Total Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay'];
       hRow.eachCell(c => { c.font = { bold: true }; c.border = bt; });
 
       rows.forEach((r, i) => {
         const rN = 4 + i;
         const row = ws.getRow(rN);
-        row.values = [r.sr, r.name, r.grp === 'monthly' ? 'Monthly' : '15-Day', r.days, r.night, { formula: `D${rN}+E${rN}` }, r.gross, r.adv, { formula: `ROUND(G${rN}*0.12,0)` }, { formula: `G${rN}-H${rN}-I${rN}` }];
+        row.values = [r.sr, r.name, r.grp === 'monthly' ? 'Monthly' : '15-Day', r.days, r.night, { formula: `D${rN}+E${rN}` }, r.gross, r.adv, r.pf, { formula: `G${rN}-H${rN}-I${rN}` }];
         row.eachCell((c, cn) => { c.border = bt; if (cn >= 7) c.numFmt = '₹#,##0'; });
       });
 
@@ -742,7 +774,8 @@
         const pt = w.payType||'daily', rate = Number(w.rate||600), lr = monthLeavePolicyCache[wid]||'full';
         const gross = pt==='monthly' ? (lr==='deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(days*rate);
         const adv = advMap[wid]||0;
-        const pf = Math.round(gross * 0.12);
+        const pfGross = getPfGrossForWorker(wid, w, gross, dim);
+        const pf = Math.round(pfGross * 0.12);
         gGross+=gross; gAdv+=adv; gPf+=pf; gNet+=(gross-adv-pf);
       });
 
@@ -787,7 +820,8 @@
         }
         const gross = pt==='monthly' ? (lr==='deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(days*rate);
         const adv = advMap[wid]||0;
-        const pf = Math.round(gross * 0.12);
+        const pfGross = getPfGrossForWorker(wid, w, gross, dim);
+        const pf = Math.round(pfGross * 0.12);
         const net = gross - adv - pf;
         tDays+=days; tGross+=gross; tAdv+=adv; tPf+=pf; tNet+=net;
         bh += `<tr>
@@ -813,9 +847,7 @@
     function buildSplitPayrollTable(theadId, tbodyId, mode) {
       const ym = getSelectedMonth(); if(!ym) return;
       const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
-      const { startD, endD } = mode === '15day'
-        ? getHalfDateRange()
-        : { startD: 1, endD: dim };
+      const { startD, endD } = mode === '15day' ? getHalfDateRange() : { startD: 1, endD: dim };
 
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">Group</th><th class="p-2 text-right">Rate</th>`;
       for (let d = startD; d <= endD; d++) hh += `<th class="p-1 text-center">${d}</th>`;
@@ -838,7 +870,8 @@
         }
         const gross = Math.round(days * rate);
         const adv = advMap[wid]||0;
-        const pf = Math.round(gross * 0.12);
+        const pfGross = getPfGrossForWorker(wid, w, gross, dim);
+        const pf = Math.round(pfGross * 0.12);
         const net = gross - adv - pf;
         bh += `<tr>
           <td class="p-2 sticky-col-1">${w.sr||idx+1}</td>
@@ -875,7 +908,9 @@
       const wb = new ExcelJS.Workbook(); const bt = makeBorderThin();
       const ws = wb.addWorksheet(mode === 'monthly' ? 'Monthly Payroll' : '15-Day Payroll');
       ws.mergeCells('A1:H1');
-      ws.getCell('A1').value = mode === '15day' ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal})` : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal})`;
+      ws.getCell('A1').value = mode === '15day'
+        ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`
+        : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
       const h = ['Sr.', 'Worker Name', 'Rate'];
       for (let d = startD; d <= endD; d++) h.push(d);
       h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay');
@@ -888,12 +923,15 @@
         const rN = 3+i; const wa = monthAttCache[wid]||{};
         const vals = [w.sr||i+1, w.name, Number(w.rate||600)];
         for (let d = startD; d <= endD; d++) vals.push(wa[String(d).padStart(2,'0')]||'');
-        vals.push(null, null, advMap[wid]||0, null, null);
+        const grossEst = Math.round(
+          Array.from({length: dayCount}, (_,k)=>CODE_WEIGHTS[wa[String(startD+k).padStart(2,'0')]||'']||0).reduce((a,b)=>a+b,0) * Number(w.rate||600)
+        );
+        const pfVal = Math.round(getPfGrossForWorker(wid, w, grossEst, dim) * 0.12);
+        vals.push(null, null, advMap[wid]||0, pfVal, null);
         const row = ws.getRow(rN); row.values = vals;
         const rng = `${fC}${rN}:${lC}${rN}`;
         row.getCell(4+dayCount).value = { formula: `COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5` };
         row.getCell(5+dayCount).value = { formula: `ROUND(${dC}${rN}*C${rN},0)` };
-        row.getCell(7+dayCount).value = { formula: `ROUND(${gC}${rN}*0.12,0)` };
         row.getCell(8+dayCount).value = { formula: `${gC}${rN}-${aC}${rN}-${pC}${rN}` };
         row.eachCell(c => c.border = bt);
         row.getCell(5+dayCount).numFmt = '₹#,##0'; row.getCell(6+dayCount).numFmt = '₹#,##0'; row.getCell(7+dayCount).numFmt = '₹#,##0'; row.getCell(8+dayCount).numFmt = '₹#,##0';
@@ -1117,17 +1155,18 @@
       const sorted=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999));
       const wb=new ExcelJS.Workbook(); const bt=makeBorderThin();
       const ws1=wb.addWorksheet('Payroll & Bank Sheet',{views:[{state:'frozen',xSplit:2,ySplit:4}]});
-      const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal})`;
+      const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
       const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','PF (12%)','Net Payable','Bank A/C','IFSC');
       ws1.getRow(4).values=h1;
       const fCol=colLetter(6),lCol=colLetter(5+dim),dCol=colLetter(6+dim),gCol=colLetter(7+dim),aCol=colLetter(8+dim),pCol=colLetter(9+dim),nCol=colLetter(10+dim);
       sorted.forEach(([wid,w],i)=>{
         const rN=5+i; const wa=monthAttCache[wid]||{}; const pt=w.payType==='monthly'?'Monthly Fixed':'Daily Wages'; const lr=(monthLeavePolicyCache[wid]||'full')==='full'?'Full Salary':'Deduct Leaves';
-        const vals=[w.sr||i+1,w.name,pt,Number(w.rate||600),pt==='Monthly Fixed'?lr:'Per-Day']; for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||''); vals.push(null,null,advMap[wid]||0,null,null,w.account||'',w.ifsc||'');
+        const grossEst = pt==='monthly' ? Number(w.rate||600) : Math.round(Array.from({length:dim},(_,k)=>CODE_WEIGHTS[wa[String(k+1).padStart(2,'0')]||'']||0).reduce((a,b)=>a+b,0) * Number(w.rate||600));
+        const pfVal = Math.round(getPfGrossForWorker(wid, w, grossEst, dim) * 0.12);
+        const vals=[w.sr||i+1,w.name,pt,Number(w.rate||600),pt==='Monthly Fixed'?lr:'Per-Day']; for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||''); vals.push(null,null,advMap[wid]||0,pfVal,null,w.account||'',w.ifsc||'');
         const row=ws1.getRow(rN); row.values=vals; const rng=`${fCol}${rN}:${lCol}${rN}`;
         row.getCell(6+dim).value={formula:`COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5`};
         row.getCell(7+dim).value={formula:`IF(C${rN}="Monthly Fixed",IF(E${rN}="Full Salary",D${rN},ROUND((D${rN}/${dim})*(${dim}-COUNTIF(${rng},"A")),0)),ROUND(${dCol}${rN}*D${rN},0))`};
-        row.getCell(9+dim).value={formula:`ROUND(${gCol}${rN}*0.12,0)`};
         row.getCell(10+dim).value={formula:`${gCol}${rN}-${aCol}${rN}-${pCol}${rN}`};
         row.eachCell({includeEmpty:true},(c,cn)=>{c.border=bt;if(cn>=6&&cn<=5+dim)c.dataValidation={type:'list',allowBlank:true,formulae:['"P,P+1/2,P+P,P+P+1/2,1/2,A"']};});
         row.getCell(7+dim).numFmt='₹#,##0'; row.getCell(8+dim).numFmt='₹#,##0'; row.getCell(9+dim).numFmt='₹#,##0'; row.getCell(10+dim).numFmt='₹#,##0';

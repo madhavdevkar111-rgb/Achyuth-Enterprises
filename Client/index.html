@@ -126,7 +126,7 @@
         <div class="flex flex-wrap justify-between items-center gap-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">Monthly Site Attendance Muster & Total Days Report (<span id="lblMusterYm"></span>)</h2>
-            <p class="text-xs text-slate-500">P = Present (1.0) | P+1/2 = Night Shift 6–9 PM (1.5) | P+P = Night After 9 PM (2.0) | 1/2 = Half Day | A = Absent</p>
+            <p class="text-xs text-slate-500"><b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 (अडीच दिवस) | <b>1/2</b>=0.5 | <b>A</b>=0</p>
           </div>
         </div>
 
@@ -418,7 +418,7 @@
       };
     }
 
-    const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0 };
+    const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0, "P+P+1/2": 2.5 };
     const todayStr = getLocalDateStr();
     document.getElementById('musterMonth').value = todayStr.slice(0, 7);
 
@@ -561,7 +561,7 @@
         <th class="p-2 sticky-col-1 min-w-[40px]">Sr.</th>
         <th class="p-2 sticky-col-2 min-w-[155px]">Worker Name</th>
         <th class="p-2 min-w-[110px]">UAN</th>`;
-      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[42px]">${d}</th>`;
+      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1 text-center min-w-[46px]">${d}</th>`;
       headHtml += `
         <th class="p-2 text-center bg-emerald-50 text-emerald-900 min-w-[50px]">P</th>
         <th class="p-2 text-center bg-blue-50 text-blue-900 min-w-[50px]">OT</th>
@@ -588,7 +588,7 @@
           const c = wAtt[dk] || "";
           totalDays += (CODE_WEIGHTS[c] || 0);
           if (c === 'P') pCount++;
-          if (c === 'P+1/2' || c === 'P+P') otCount++;
+          if (c === 'P+1/2' || c === 'P+P' || c === 'P+P+1/2') otCount++;
           if (c === 'A') aCount++;
 
           if (inlineEditEnabled) {
@@ -598,6 +598,7 @@
                 <option value="P" ${c === "P" ? "selected" : ""}>P</option>
                 <option value="P+1/2" ${c === "P+1/2" ? "selected" : ""}>P+1/2</option>
                 <option value="P+P" ${c === "P+P" ? "selected" : ""}>P+P</option>
+                <option value="P+P+1/2" ${c === "P+P+1/2" ? "selected" : ""}>P+P+1/2</option>
                 <option value="1/2" ${c === "1/2" ? "selected" : ""}>1/2</option>
                 <option value="A" ${c === "A" ? "selected" : ""}>A</option>
               </select>
@@ -608,6 +609,7 @@
             else if (c === 'A') badge = '<span class="bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">A</span>';
             else if (c === 'P+1/2') badge = '<span class="bg-blue-100 text-blue-800 font-bold px-1 py-0.5 rounded text-[10px]">P+½</span>';
             else if (c === 'P+P') badge = '<span class="bg-purple-100 text-purple-800 font-bold px-1 py-0.5 rounded text-[10px]">P+P</span>';
+            else if (c === 'P+P+1/2') badge = '<span class="bg-fuchsia-100 text-fuchsia-900 font-bold px-1 py-0.5 rounded text-[10px]">P+2½</span>';
             else if (c === '1/2') badge = '<span class="bg-amber-100 text-amber-800 font-bold px-1 py-0.5 rounded text-[10px]">½</span>';
             cells += `<td class="p-1 text-center">${badge}</td>`;
           }
@@ -1134,9 +1136,9 @@
 
         const rng = `${dStart}${rNum}:${dEnd}${rNum}`;
         row.getCell(4 + daysInMonth).value = { formula: `COUNTIF(${rng},"P")` };
-        row.getCell(5 + daysInMonth).value = { formula: `COUNTIF(${rng},"P+1/2")+COUNTIF(${rng},"P+P")` };
+        row.getCell(5 + daysInMonth).value = { formula: `COUNTIF(${rng},"P+1/2")+COUNTIF(${rng},"P+P")+COUNTIF(${rng},"P+P+1/2")` };
         row.getCell(6 + daysInMonth).value = { formula: `COUNTIF(${rng},"A")` };
-        row.getCell(7 + daysInMonth).value = { formula: `COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"1/2")*0.5` };
+        row.getCell(7 + daysInMonth).value = { formula: `COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5` };
 
         row.eachCell({ includeEmpty: true }, (cell) => {
           cell.border = borderThin;

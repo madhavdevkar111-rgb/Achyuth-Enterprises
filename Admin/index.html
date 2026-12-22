@@ -332,7 +332,13 @@
       <!-- TAB 5: BILLS -->
       <section id="tab-bills" class="hidden space-y-6">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <div class="flex justify-between items-center mb-4 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Hardware Bills (<span id="lblMonthBills"></span>)</h2><button type="button" onclick="exportBillsExcel()" class="bg-amber-500 text-slate-950 text-xs font-extrabold px-4 py-1.5 rounded-lg">Export Monthly Bills Excel</button></div>
+          <div class="flex justify-between items-center mb-4 border-b pb-2">
+            <h2 class="text-base font-bold text-blue-950">Hardware Bills (<span id="lblMonthBills"></span>)</h2>
+            <div class="flex gap-2">
+              <button type="button" onclick="resetBillForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Clear / New Bill</button>
+              <button type="button" onclick="exportBillsExcel()" class="bg-amber-500 text-slate-950 text-xs font-extrabold px-4 py-1.5 rounded-lg">Export Monthly Bills Excel</button>
+            </div>
+          </div>
           <form id="billForm" class="space-y-4">
             <input type="hidden" id="billEditId" />
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -346,7 +352,11 @@
               <div id="billItemsContainer" class="space-y-2"></div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-              <div class="md:col-span-2"><input type="file" id="billPhotos" accept="image/*" multiple class="w-full border rounded-lg px-3 py-1.5 text-sm" /><p id="photoStatus" class="text-xs text-blue-700 mt-1"></p></div>
+              <div class="md:col-span-2">
+                <input type="file" id="billPhotos" accept="image/*" multiple class="w-full border rounded-lg px-3 py-1.5 text-sm" />
+                <p id="photoStatus" class="text-xs text-blue-700 mt-1"></p>
+                <div id="existingBillPhotos" class="flex flex-wrap gap-2 mt-2"></div>
+              </div>
               <input type="number" id="billAmount" required class="border rounded-lg px-3 py-2 text-sm font-bold bg-emerald-50" />
               <button type="submit" id="saveBillBtn" class="bg-blue-900 text-white font-semibold py-2.5 px-4 rounded-lg text-sm">Save Invoice Live</button>
             </div>
@@ -506,6 +516,7 @@
 
     let workersCache={}, payrollGroupCache={}, monthAttCache={}, monthLeavePolicyCache={}, monthAdvCache={}, billsCache={}, planCache={}, jcbCache={}, machCache={}, dispCache={}, trnCache={}, valveCache={};
     let advFromVal = '', advToVal = '', pfFromVal = '', pfToVal = '';
+    let currentEditingPhotos = [];
 
     function getWorkerPayrollGroup(wid, name) {
       if (payrollGroupCache[wid]) return payrollGroupCache[wid];
@@ -547,19 +558,31 @@
       const rate = Number(w.rate || 600);
       const wa = monthAttCache[wid] || {};
 
-      let sD = 1, eD = dim;
-      if (pfFromVal && pfFromVal.startsWith(ym)) sD = Math.max(1, Math.min(dim, Number(pfFromVal.slice(8, 10)) || 1));
-      if (pfToVal && pfToVal.startsWith(ym)) eD = Math.max(sD, Math.min(dim, Number(pfToVal.slice(8, 10)) || dim));
+      const defaultFrom = `${ym}-01`;
+      const defaultTo = `${ym}-${String(dim).padStart(2, '0')}`;
+      const fromStr = (pfFromVal && pfFromVal.startsWith(ym)) ? pfFromVal : defaultFrom;
+      const toStr = (pfToVal && pfToVal.startsWith(ym)) ? pfToVal : defaultTo;
 
-      if (pfFromVal && pfToVal && (pfFromVal > `${ym}-01` || pfToVal < `${ym}-${String(dim).padStart(2,'0')}`)) {
-        let rangeDays = 0;
-        for (let d = sD; d <= eD; d++) {
-          const c = wa[String(d).padStart(2,'0')] || '';
-          rangeDays += (CODE_WEIGHTS[c] || 0);
-        }
-        return pt === 'monthly' ? Math.round((rate / dim) * rangeDays) : Math.round(rangeDays * rate);
+      const sD = Math.max(1, Math.min(dim, Number(fromStr.slice(8, 10)) || 1));
+      const eD = Math.max(sD, Math.min(dim, Number(toStr.slice(8, 10)) || dim));
+
+      let pfDays = 0, pfAbsent = 0;
+      for (let d = sD; d <= eD; d++) {
+        const c = wa[String(d).padStart(2, '0')] || '';
+        pfDays += (CODE_WEIGHTS[c] || 0);
+        if (c === 'A') pfAbsent += 1;
       }
-      return fullGross;
+
+      if (pt === 'monthly') {
+        const lr = monthLeavePolicyCache[wid] || 'full';
+        if (lr === 'deduct') {
+          const spanDays = eD - sD + 1;
+          return Math.round((rate / dim) * Math.max(0, spanDays - pfAbsent));
+        }
+        if (sD === 1 && eD === dim) return Math.round(rate);
+        return Math.round((rate / dim) * pfDays);
+      }
+      return Math.round(pfDays * rate);
     }
 
     const todayStr = getLocalDateStr();
@@ -599,16 +622,9 @@
       syncRangeInputs();
 
       if (!fromEl || !toEl) return;
-      if (cycle === 'h2') {
-        fromEl.value = `${ym}-16`;
-        toEl.value = `${ym}-${String(dim).padStart(2, '0')}`;
-      } else if (cycle === 'all') {
-        fromEl.value = `${ym}-01`;
-        toEl.value = `${ym}-${String(dim).padStart(2, '0')}`;
-      } else {
-        fromEl.value = `${ym}-01`;
-        toEl.value = `${ym}-${String(Math.min(15, dim)).padStart(2, '0')}`;
-      }
+      if (cycle === 'h2') { fromEl.value = `${ym}-16`; toEl.value = `${ym}-${String(dim).padStart(2, '0')}`; }
+      else if (cycle === 'all') { fromEl.value = `${ym}-01`; toEl.value = `${ym}-${String(dim).padStart(2, '0')}`; }
+      else { fromEl.value = `${ym}-01`; toEl.value = `${ym}-${String(Math.min(15, dim)).padStart(2, '0')}`; }
     }
 
     function applyHalfCyclePreset() { syncHalfDateDefaults(); renderSplitPayrollTables(); }
@@ -619,7 +635,6 @@
       const dim = new Date(y, m, 0).getDate();
       const fromVal = document.getElementById('halfFromDate')?.value || `${ym}-01`;
       const toVal = document.getElementById('halfToDate')?.value || `${ym}-${String(Math.min(15, dim)).padStart(2, '0')}`;
-
       let startD = 1, endD = Math.min(15, dim);
       if (fromVal.startsWith(ym)) startD = Math.max(1, Math.min(dim, Number(fromVal.slice(8, 10)) || 1));
       if (toVal.startsWith(ym)) endD = Math.max(startD, Math.min(dim, Number(toVal.slice(8, 10)) || dim));
@@ -649,46 +664,34 @@
     }
 
     function getSummaryRowsData(scope) {
-      const ym = getSelectedMonth();
-      const [y,m] = ym.split('-').map(Number);
-      const dim = new Date(y,m,0).getDate();
+      const ym = getSelectedMonth(); const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
       let startD = 1, endD = dim, filterMode = 'all';
-
       if (scope === 'monthly') filterMode = 'monthly';
       else if (scope === '15day_h1') { filterMode = '15day'; startD = 1; endD = Math.min(15, dim); }
       else if (scope === '15day_h2') { filterMode = '15day'; startD = 16; endD = dim; }
 
       const advMap = getAdvanceTotalsMap();
-      const list = Object.entries(workersCache)
-        .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
-        .filter(([wid,w],i)=>{
-          if (!matchesWorkerSearch(w,i)) return false;
-          const grp = getWorkerPayrollGroup(wid, w.name);
-          if (filterMode === 'monthly') return grp === 'monthly';
-          if (filterMode === '15day') return grp === '15day';
-          return true;
-        });
+      const list = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([wid,w],i)=>{
+        if (!matchesWorkerSearch(w,i)) return false;
+        const grp = getWorkerPayrollGroup(wid, w.name);
+        if (filterMode === 'monthly') return grp === 'monthly';
+        if (filterMode === '15day') return grp === '15day';
+        return true;
+      });
 
       return list.map(([wid,w],idx)=>{
-        const wa = monthAttCache[wid]||{};
-        const grp = getWorkerPayrollGroup(wid, w.name);
-        const pt = w.payType||'daily';
-        const rate = Number(w.rate||600);
-        const lr = monthLeavePolicyCache[wid]||'full';
+        const wa = monthAttCache[wid]||{}; const grp = getWorkerPayrollGroup(wid, w.name); const pt = w.payType||'daily'; const rate = Number(w.rate||600); const lr = monthLeavePolicyCache[wid]||'full';
         let days = 0, night = 0, abs = 0;
         for (let d = startD; d <= endD; d++) {
           const c = wa[String(d).padStart(2,'0')]||'';
-          if (c === 'P') days += 1;
-          else if (c === '1/2') days += 0.5;
+          if (c === 'P') days += 1; else if (c === '1/2') days += 0.5;
           else if (c === 'P+1/2') { days += 1; night += 0.5; }
           else if (c === 'P+P') { days += 1; night += 1; }
           else if (c === 'P+P+1/2') { days += 1; night += 1.5; }
           else if (c === 'A') abs += 1;
         }
         const totalDays = days + night;
-        const gross = (filterMode === 'all' && pt === 'monthly')
-          ? (lr === 'deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate))
-          : Math.round(totalDays * rate);
+        const gross = (filterMode === 'all' && pt === 'monthly') ? (lr === 'deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(totalDays * rate);
         const adv = advMap[wid]||0;
         const pfGross = getPfGrossForWorker(wid, w, gross, dim);
         const pf = Math.round(pfGross * 0.12);
@@ -704,85 +707,46 @@
       let tD=0, tN=0, tTD=0, tG=0, tA=0, tP=0, tNet=0;
       tb.innerHTML = rows.map(r => {
         tD+=r.days; tN+=r.night; tTD+=r.totalDays; tG+=r.gross; tA+=r.adv; tP+=r.pf; tNet+=r.net;
-        return `<tr>
-          <td class="p-2.5">${r.sr}</td>
-          <td class="p-2.5 font-semibold whitespace-nowrap">${r.name}</td>
-          <td class="p-2.5">
-            <select onchange="setWorkerPayrollGroup('${r.wid}', this.value)" class="border rounded px-1.5 py-0.5 text-xs font-bold ${r.grp==='monthly'?'bg-emerald-50 text-emerald-900':'bg-blue-50 text-blue-900'}">
-              <option value="monthly" ${r.grp==='monthly'?'selected':''}>Monthly</option>
-              <option value="15day" ${r.grp==='15day'?'selected':''}>15-Day</option>
-            </select>
-          </td>
-          <td class="p-2.5 text-right">${r.days}</td><td class="p-2.5 text-right">${r.night}</td><td class="p-2.5 text-right font-bold bg-slate-50">${r.totalDays}</td><td class="p-2.5 text-right font-bold text-emerald-800">₹${r.gross.toLocaleString('en-IN')}</td><td class="p-2.5 text-right text-amber-800">₹${r.adv.toLocaleString('en-IN')}</td><td class="p-2.5 text-right text-rose-800">₹${r.pf.toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-extrabold text-blue-950">₹${r.net.toLocaleString('en-IN')}</td>
-        </tr>`;
+        return `<tr><td class="p-2.5">${r.sr}</td><td class="p-2.5 font-semibold whitespace-nowrap">${r.name}</td><td class="p-2.5"><select onchange="setWorkerPayrollGroup('${r.wid}', this.value)" class="border rounded px-1.5 py-0.5 text-xs font-bold ${r.grp==='monthly'?'bg-emerald-50 text-emerald-900':'bg-blue-50 text-blue-900'}"><option value="monthly" ${r.grp==='monthly'?'selected':''}>Monthly</option><option value="15day" ${r.grp==='15day'?'selected':''}>15-Day</option></select></td><td class="p-2.5 text-right">${r.days}</td><td class="p-2.5 text-right">${r.night}</td><td class="p-2.5 text-right font-bold bg-slate-50">${r.totalDays}</td><td class="p-2.5 text-right font-bold text-emerald-800">₹${r.gross.toLocaleString('en-IN')}</td><td class="p-2.5 text-right text-amber-800">₹${r.adv.toLocaleString('en-IN')}</td><td class="p-2.5 text-right text-rose-800">₹${r.pf.toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-extrabold text-blue-950">₹${r.net.toLocaleString('en-IN')}</td></tr>`;
       }).join('');
       document.getElementById('paySummaryTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right">TOTAL</td><td class="p-3 text-right">${tD}</td><td class="p-3 text-right">${tN}</td><td class="p-3 text-right">${tTD}</td><td class="p-3 text-right">₹${tG.toLocaleString('en-IN')}</td><td class="p-3 text-right">₹${tA.toLocaleString('en-IN')}</td><td class="p-3 text-right">₹${tP.toLocaleString('en-IN')}</td><td class="p-3 text-right">₹${tNet.toLocaleString('en-IN')}</td></tr>`;
     }
 
     async function exportPayrollSummaryExcel(scope) {
-      const ym = getSelectedMonth();
-      const rows = getSummaryRowsData(scope);
-      const wb = new ExcelJS.Workbook();
-      const bt = makeBorderThin();
+      const ym = getSelectedMonth(); const rows = getSummaryRowsData(scope); const wb = new ExcelJS.Workbook(); const bt = makeBorderThin();
       const label = scope === 'monthly' ? '1-Month' : 'All Crew';
       const ws = wb.addWorksheet(`Summary (${label})`.slice(0,31));
       ws.mergeCells('A1:J1'); ws.getCell('A1').value = `ACHYUTH ENTERPRISES — PAYROLL SUMMARY (${label} • ${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
       const hRow = ws.getRow(3); hRow.values = ['Sr.', 'Worker Name', 'Group', 'Days', 'Night', 'Total Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay'];
       hRow.eachCell(c => { c.font = { bold: true }; c.border = bt; });
-
       rows.forEach((r, i) => {
-        const rN = 4 + i;
-        const row = ws.getRow(rN);
+        const rN = 4 + i; const row = ws.getRow(rN);
         row.values = [r.sr, r.name, r.grp === 'monthly' ? 'Monthly' : '15-Day', r.days, r.night, { formula: `D${rN}+E${rN}` }, r.gross, r.adv, r.pf, { formula: `G${rN}-H${rN}-I${rN}` }];
         row.eachCell((c, cn) => { c.border = bt; if (cn >= 7) c.numFmt = '₹#,##0'; });
       });
-
-      const endR = 3 + Math.max(rows.length, 1);
-      const totR = ws.getRow(endR+1);
+      const endR = 3 + Math.max(rows.length, 1); const totR = ws.getRow(endR+1);
       totR.getCell(2).value = 'TOTAL';
-      totR.getCell(4).value = { formula: `SUM(D4:D${endR})` };
-      totR.getCell(5).value = { formula: `SUM(E4:E${endR})` };
-      totR.getCell(6).value = { formula: `SUM(F4:F${endR})` };
-      totR.getCell(7).value = { formula: `SUM(G4:G${endR})` };
-      totR.getCell(8).value = { formula: `SUM(H4:H${endR})` };
-      totR.getCell(9).value = { formula: `SUM(I4:I${endR})` };
-      totR.getCell(10).value = { formula: `SUM(J4:J${endR})` };
-      totR.eachCell({ includeEmpty: true }, (c, cn) => { c.font = { bold: true }; c.border = bt; if (cn >= 7) c.numFmt = '₹#,##0'; });
+      for (let cn = 4; cn <= 10; cn++) { const cL = colLetter(cn); totR.getCell(cn).value = { formula: `SUM(${cL}4:${cL}${endR})` }; if (cn >= 7) totR.getCell(cn).numFmt = '₹#,##0'; }
+      totR.eachCell({ includeEmpty: true }, c => { c.font = { bold: true }; c.border = bt; });
       ws.columns = [{width:7},{width:26},{width:12},{width:10},{width:10},{width:12},{width:14},{width:14},{width:14},{width:15}];
-
-      const buf = await wb.xlsx.writeBuffer();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf]));
-      a.download = `Achyuth_Payroll_Summary_${scope}_${ym}.xlsx`;
-      a.click();
+      const buf = await wb.xlsx.writeBuffer(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf])); a.download = `Achyuth_Payroll_Summary_${scope}_${ym}.xlsx`; a.click();
     }
 
     function updateDashboardKPIs() {
-      const ym = getSelectedMonth();
-      const [y, m] = ym.split('-').map(Number);
-      const dim = new Date(y, m, 0).getDate();
-      const cur = getLocalDateStr();
-      const tdk = cur.slice(0,7)===ym ? cur.slice(8,10) : null;
+      const ym = getSelectedMonth(); const [y, m] = ym.split('-').map(Number); const dim = new Date(y, m, 0).getDate();
+      const cur = getLocalDateStr(); const tdk = cur.slice(0,7)===ym ? cur.slice(8,10) : null;
       const advMap = getAdvanceTotalsMap();
-
       let gGross=0, gAdv=0, gPf=0, gNet=0, present=0;
       Object.entries(workersCache).forEach(([wid, w]) => {
-        const wa = monthAttCache[wid] || {};
-        if (tdk && (CODE_WEIGHTS[wa[tdk]]||0) > 0) present++;
-        let days=0, abs=0;
-        for(let d=1;d<=dim;d++){ const c=wa[String(d).padStart(2,'0')]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='A') abs++; }
+        const wa = monthAttCache[wid] || {}; if (tdk && (CODE_WEIGHTS[wa[tdk]]||0) > 0) present++;
+        let days=0, abs=0; for(let d=1;d<=dim;d++){ const c=wa[String(d).padStart(2,'0')]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='A') abs++; }
         const pt = w.payType||'daily', rate = Number(w.rate||600), lr = monthLeavePolicyCache[wid]||'full';
         const gross = pt==='monthly' ? (lr==='deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(days*rate);
-        const adv = advMap[wid]||0;
-        const pfGross = getPfGrossForWorker(wid, w, gross, dim);
-        const pf = Math.round(pfGross * 0.12);
+        const adv = advMap[wid]||0; const pf = Math.round(getPfGrossForWorker(wid, w, gross, dim) * 0.12);
         gGross+=gross; gAdv+=adv; gPf+=pf; gNet+=(gross-adv-pf);
       });
-
       let billsSum=0; Object.values(billsCache).filter(b=>isSameMonth(b.date,ym)).forEach(b=>billsSum+=Number(b.amount||0));
-      let opsSum=0;
-      [jcbCache,machCache,dispCache,trnCache].forEach(c=>Object.values(c).filter(x=>isSameMonth(x.date,ym)).forEach(x=>opsSum+=Number(x.amount||0)));
-
+      let opsSum=0; [jcbCache,machCache,dispCache,trnCache].forEach(c=>Object.values(c).filter(x=>isSameMonth(x.date,ym)).forEach(x=>opsSum+=Number(x.amount||0)));
       document.getElementById('kpiWorkers').textContent = Object.keys(workersCache).length;
       document.getElementById('kpiPresent').textContent = present;
       document.getElementById('kpiNetPay').textContent = '₹'+gNet.toLocaleString('en-IN');
@@ -792,262 +756,184 @@
     }
 
     function renderPayrollTable() {
-      const ym = getSelectedMonth(); if(!ym) return;
-      const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
+      const ym = getSelectedMonth(); if(!ym) return; const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">Group</th><th class="p-2 text-right">Rate/Sal</th><th class="p-2">Leave Rule</th>`;
       for(let d=1;d<=dim;d++) hh += `<th class="p-1 text-center">${d}</th>`;
       hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-rose-100">PF (12%)</th><th class="p-2 text-right bg-blue-100">Net Pay</th><th class="p-2">Account</th><th class="p-2">IFSC</th></tr>`;
       document.getElementById('payrollThead').innerHTML = hh;
-
       const advMap = getAdvanceTotalsMap();
       const sorted = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
-
       let bh='', tDays=0, tGross=0, tAdv=0, tPf=0, tNet=0;
       sorted.forEach(([wid,w],idx)=>{
         const wa = monthAttCache[wid]||{}; const grp = getWorkerPayrollGroup(wid, w.name); const pt = w.payType||'daily'; const rate = Number(w.rate||600); const lr = monthLeavePolicyCache[wid]||'full';
         let days=0, abs=0, cells='';
-        for(let d=1;d<=dim;d++){
-          const dk=String(d).padStart(2,'0'); const c=wa[dk]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='A') abs++;
-          cells += `<td class="p-0.5 text-center"><select onchange="updateDayCode('${wid}','${dk}',this)" class="att-cell ${CODE_CLASSES[c]||'code-EMPTY'}">
-            <option value="" ${c===''?'selected':''}>-</option>
-            <option value="P" ${c==='P'?'selected':''}>P</option>
-            <option value="P+1/2" ${c==='P+1/2'?'selected':''}>P+1/2</option>
-            <option value="P+P" ${c==='P+P'?'selected':''}>P+P</option>
-            <option value="P+P+1/2" ${c==='P+P+1/2'?'selected':''}>P+P+1/2</option>
-            <option value="1/2" ${c==='1/2'?'selected':''}>1/2</option>
-            <option value="A" ${c==='A'?'selected':''}>A</option>
-          </select></td>`;
-        }
+        for(let d=1;d<=dim;d++){ const dk=String(d).padStart(2,'0'); const c=wa[dk]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='A') abs++; cells += `<td class="p-0.5 text-center"><select onchange="updateDayCode('${wid}','${dk}',this)" class="att-cell ${CODE_CLASSES[c]||'code-EMPTY'}"><option value="" ${c===''?'selected':''}>-</option><option value="P" ${c==='P'?'selected':''}>P</option><option value="P+1/2" ${c==='P+1/2'?'selected':''}>P+1/2</option><option value="P+P" ${c==='P+P'?'selected':''}>P+P</option><option value="P+P+1/2" ${c==='P+P+1/2'?'selected':''}>P+P+1/2</option><option value="1/2" ${c==='1/2'?'selected':''}>1/2</option><option value="A" ${c==='A'?'selected':''}>A</option></select></td>`; }
         const gross = pt==='monthly' ? (lr==='deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(days*rate);
-        const adv = advMap[wid]||0;
-        const pfGross = getPfGrossForWorker(wid, w, gross, dim);
-        const pf = Math.round(pfGross * 0.12);
-        const net = gross - adv - pf;
+        const adv = advMap[wid]||0; const pf = Math.round(getPfGrossForWorker(wid, w, gross, dim) * 0.12); const net = gross - adv - pf;
         tDays+=days; tGross+=gross; tAdv+=adv; tPf+=pf; tNet+=net;
-        bh += `<tr>
-          <td class="p-2 sticky-col-1 font-semibold">${w.sr||idx+1}</td>
-          <td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td>
-          <td class="p-2">
-            <select onchange="setWorkerPayrollGroup('${wid}', this.value)" class="border rounded px-1 py-0.5 text-[10px] font-bold ${grp==='monthly'?'bg-emerald-50 text-emerald-900':'bg-blue-50 text-blue-900'}">
-              <option value="monthly" ${grp==='monthly'?'selected':''}>Monthly</option>
-              <option value="15day" ${grp==='15day'?'selected':''}>15-Day</option>
-            </select>
-          </td>
-          <td class="p-2 text-right font-bold">₹${rate.toLocaleString('en-IN')}</td><td class="p-2">${pt==='monthly'?`<select onchange="db.ref('leave_policy/${ym}/${wid}').set(this.value)" class="border rounded text-xs"><option value="full" ${lr==='full'?'selected':''}>Full</option><option value="deduct" ${lr==='deduct'?'selected':''}>Deduct (-${abs}A)</option></select>`:'-'}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right font-semibold text-rose-800 bg-rose-50/50">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td><td class="p-2 font-mono text-xs">${w.account||'-'}</td><td class="p-2 font-mono text-xs">${w.ifsc||'-'}</td>
-        </tr>`;
+        bh += `<tr><td class="p-2 sticky-col-1 font-semibold">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td><td class="p-2"><select onchange="setWorkerPayrollGroup('${wid}', this.value)" class="border rounded px-1 py-0.5 text-[10px] font-bold ${grp==='monthly'?'bg-emerald-50 text-emerald-900':'bg-blue-50 text-blue-900'}"><option value="monthly" ${grp==='monthly'?'selected':''}>Monthly</option><option value="15day" ${grp==='15day'?'selected':''}>15-Day</option></select></td><td class="p-2 text-right font-bold">₹${rate.toLocaleString('en-IN')}</td><td class="p-2">${pt==='monthly'?`<select onchange="db.ref('leave_policy/${ym}/${wid}').set(this.value)" class="border rounded text-xs"><option value="full" ${lr==='full'?'selected':''}>Full</option><option value="deduct" ${lr==='deduct'?'selected':''}>Deduct (-${abs}A)</option></select>`:'-'}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right font-semibold text-rose-800 bg-rose-50/50">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td><td class="p-2 font-mono text-xs">${w.account||'-'}</td><td class="p-2 font-mono text-xs">${w.ifsc||'-'}</td></tr>`;
       });
       document.getElementById('payrollTbody').innerHTML = bh;
-      document.getElementById('sumTotalDays').textContent = tDays;
-      document.getElementById('sumGrossSalary').textContent = '₹'+tGross.toLocaleString('en-IN');
-      document.getElementById('sumTotalAdvance').textContent = '₹'+tAdv.toLocaleString('en-IN');
-      document.getElementById('sumTotalPf').textContent = '₹'+tPf.toLocaleString('en-IN');
+      document.getElementById('sumTotalDays').textContent = tDays; document.getElementById('sumGrossSalary').textContent = '₹'+tGross.toLocaleString('en-IN');
+      document.getElementById('sumTotalAdvance').textContent = '₹'+tAdv.toLocaleString('en-IN'); document.getElementById('sumTotalPf').textContent = '₹'+tPf.toLocaleString('en-IN');
       document.getElementById('sumNetPayable').textContent = '₹'+tNet.toLocaleString('en-IN');
     }
 
     function buildSplitPayrollTable(theadId, tbodyId, mode) {
-      const ym = getSelectedMonth(); if(!ym) return;
-      const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
+      const ym = getSelectedMonth(); if(!ym) return; const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
       const { startD, endD } = mode === '15day' ? getHalfDateRange() : { startD: 1, endD: dim };
-
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">Group</th><th class="p-2 text-right">Rate</th>`;
       for (let d = startD; d <= endD; d++) hh += `<th class="p-1 text-center">${d}</th>`;
       hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-rose-100">PF (12%)</th><th class="p-2 text-right bg-blue-100">Net Pay</th></tr>`;
       document.getElementById(theadId).innerHTML = hh;
-
       const advMap = getAdvanceTotalsMap();
-
-      const list = Object.entries(workersCache)
-        .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
-        .filter(([wid,w],i)=>matchesWorkerSearch(w,i) && getWorkerPayrollGroup(wid, w.name) === mode);
-
+      const list = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([wid,w],i)=>matchesWorkerSearch(w,i) && getWorkerPayrollGroup(wid, w.name) === mode);
       let bh = '';
       list.forEach(([wid,w],idx)=>{
-        const wa = monthAttCache[wid]||{}; const rate = Number(w.rate||600);
-        let days = 0, cells = '';
-        for (let d = startD; d <= endD; d++) {
-          const dk = String(d).padStart(2,'0'); const c = wa[dk]||''; days += (CODE_WEIGHTS[c]||0);
-          cells += `<td class="p-1 text-center font-bold">${c||'-'}</td>`;
-        }
-        const gross = Math.round(days * rate);
-        const adv = advMap[wid]||0;
-        const pfGross = getPfGrossForWorker(wid, w, gross, dim);
-        const pf = Math.round(pfGross * 0.12);
-        const net = gross - adv - pf;
-        bh += `<tr>
-          <td class="p-2 sticky-col-1">${w.sr||idx+1}</td>
-          <td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td>
-          <td class="p-2">
-            <select onchange="setWorkerPayrollGroup('${wid}', this.value)" class="border rounded px-1 py-0.5 text-[10px] font-bold">
-              <option value="monthly" ${mode==='monthly'?'selected':''}>Monthly</option>
-              <option value="15day" ${mode==='15day'?'selected':''}>15-Day</option>
-            </select>
-          </td>
-          <td class="p-2 text-right">₹${rate.toLocaleString('en-IN')}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right text-rose-800">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td>
-        </tr>`;
+        const wa = monthAttCache[wid]||{}; const rate = Number(w.rate||600); let days = 0, cells = '';
+        for (let d = startD; d <= endD; d++) { const dk = String(d).padStart(2,'0'); const c = wa[dk]||''; days += (CODE_WEIGHTS[c]||0); cells += `<td class="p-1 text-center font-bold">${c||'-'}</td>`; }
+        const gross = Math.round(days * rate); const adv = advMap[wid]||0; const pf = Math.round(getPfGrossForWorker(wid, w, gross, dim) * 0.12); const net = gross - adv - pf;
+        bh += `<tr><td class="p-2 sticky-col-1">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td><td class="p-2"><select onchange="setWorkerPayrollGroup('${wid}', this.value)" class="border rounded px-1 py-0.5 text-[10px] font-bold"><option value="monthly" ${mode==='monthly'?'selected':''}>Monthly</option><option value="15day" ${mode==='15day'?'selected':''}>15-Day</option></select></td><td class="p-2 text-right">₹${rate.toLocaleString('en-IN')}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right text-rose-800">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td></tr>`;
       });
       document.getElementById(tbodyId).innerHTML = bh;
     }
 
-    function renderSplitPayrollTables() {
-      buildSplitPayrollTable('monthlyPayThead', 'monthlyPayTbody', 'monthly');
-      buildSplitPayrollTable('halfPayThead', 'halfPayTbody', '15day');
-    }
+    function renderSplitPayrollTables() { buildSplitPayrollTable('monthlyPayThead', 'monthlyPayTbody', 'monthly'); buildSplitPayrollTable('halfPayThead', 'halfPayTbody', '15day'); }
 
     async function exportSplitPayrollExcel(mode) {
       const ym = getSelectedMonth(); const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
-      const { fromVal, toVal, startD, endD } = mode === '15day'
-        ? getHalfDateRange()
-        : { fromVal: `${ym}-01`, toVal: `${ym}-${String(dim).padStart(2,'0')}`, startD: 1, endD: dim };
-
+      const { fromVal, toVal, startD, endD } = mode === '15day' ? getHalfDateRange() : { fromVal: `${ym}-01`, toVal: `${ym}-${String(dim).padStart(2,'0')}`, startD: 1, endD: dim };
       const advMap = getAdvanceTotalsMap();
-
-      const list = Object.entries(workersCache)
-        .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
-        .filter(([wid,w])=>getWorkerPayrollGroup(wid, w.name) === mode);
-
+      const list = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([wid,w])=>getWorkerPayrollGroup(wid, w.name) === mode);
       const wb = new ExcelJS.Workbook(); const bt = makeBorderThin();
       const ws = wb.addWorksheet(mode === 'monthly' ? 'Monthly Payroll' : '15-Day Payroll');
-      ws.mergeCells('A1:H1');
-      ws.getCell('A1').value = mode === '15day'
-        ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`
-        : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
-      const h = ['Sr.', 'Worker Name', 'Rate'];
-      for (let d = startD; d <= endD; d++) h.push(d);
-      h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay');
-      ws.getRow(2).values = h;
-
-      const dayCount = endD - startD + 1;
-      const fC = colLetter(4), lC = colLetter(3+dayCount), dC = colLetter(4+dayCount), gC = colLetter(5+dayCount), aC = colLetter(6+dayCount), pC = colLetter(7+dayCount), nC = colLetter(8+dayCount);
-
+      ws.mergeCells('A1:H1'); ws.getCell('A1').value = mode === '15day' ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})` : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
+      const h = ['Sr.', 'Worker Name', 'Rate']; for (let d = startD; d <= endD; d++) h.push(d); h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay'); ws.getRow(2).values = h;
+      const dayCount = endD - startD + 1; const fC = colLetter(4), lC = colLetter(3+dayCount), dC = colLetter(4+dayCount), gC = colLetter(5+dayCount), aC = colLetter(6+dayCount), pC = colLetter(7+dayCount), nC = colLetter(8+dayCount);
       list.forEach(([wid,w],i)=>{
-        const rN = 3+i; const wa = monthAttCache[wid]||{};
-        const vals = [w.sr||i+1, w.name, Number(w.rate||600)];
+        const rN = 3+i; const wa = monthAttCache[wid]||{}; const vals = [w.sr||i+1, w.name, Number(w.rate||600)];
         for (let d = startD; d <= endD; d++) vals.push(wa[String(d).padStart(2,'0')]||'');
-        const grossEst = Math.round(
-          Array.from({length: dayCount}, (_,k)=>CODE_WEIGHTS[wa[String(startD+k).padStart(2,'0')]||'']||0).reduce((a,b)=>a+b,0) * Number(w.rate||600)
-        );
-        const pfVal = Math.round(getPfGrossForWorker(wid, w, grossEst, dim) * 0.12);
+        const pfVal = Math.round(getPfGrossForWorker(wid, w, 0, dim) * 0.12);
         vals.push(null, null, advMap[wid]||0, pfVal, null);
-        const row = ws.getRow(rN); row.values = vals;
-        const rng = `${fC}${rN}:${lC}${rN}`;
+        const row = ws.getRow(rN); row.values = vals; const rng = `${fC}${rN}:${lC}${rN}`;
         row.getCell(4+dayCount).value = { formula: `COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5` };
         row.getCell(5+dayCount).value = { formula: `ROUND(${dC}${rN}*C${rN},0)` };
         row.getCell(8+dayCount).value = { formula: `${gC}${rN}-${aC}${rN}-${pC}${rN}` };
         row.eachCell(c => c.border = bt);
         row.getCell(5+dayCount).numFmt = '₹#,##0'; row.getCell(6+dayCount).numFmt = '₹#,##0'; row.getCell(7+dayCount).numFmt = '₹#,##0'; row.getCell(8+dayCount).numFmt = '₹#,##0';
       });
-
-      const endR = 2 + Math.max(list.length, 1);
-      const totR = ws.getRow(endR+1);
-      totR.getCell(2).value = 'TOTAL';
-      totR.getCell(4+dayCount).value = { formula: `SUM(${dC}3:${dC}${endR})` };
-      totR.getCell(5+dayCount).value = { formula: `SUM(${gC}3:${gC}${endR})` };
-      totR.getCell(6+dayCount).value = { formula: `SUM(${aC}3:${aC}${endR})` };
-      totR.getCell(7+dayCount).value = { formula: `SUM(${pC}3:${pC}${endR})` };
-      totR.getCell(8+dayCount).value = { formula: `SUM(${nC}3:${nC}${endR})` };
+      const endR = 2 + Math.max(list.length, 1); const totR = ws.getRow(endR+1); totR.getCell(2).value = 'TOTAL';
+      totR.getCell(4+dayCount).value = { formula: `SUM(${dC}3:${dC}${endR})` }; totR.getCell(5+dayCount).value = { formula: `SUM(${gC}3:${gC}${endR})` };
+      totR.getCell(6+dayCount).value = { formula: `SUM(${aC}3:${aC}${endR})` }; totR.getCell(7+dayCount).value = { formula: `SUM(${pC}3:${pC}${endR})` }; totR.getCell(8+dayCount).value = { formula: `SUM(${nC}3:${nC}${endR})` };
       totR.eachCell({ includeEmpty: true }, c => { c.font = { bold: true }; c.border = bt; });
-
-      const buf = await wb.xlsx.writeBuffer();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf]));
-      a.download = mode === '15day' ? `Achyuth_15Day_Payroll_${fromVal}_to_${toVal}.xlsx` : `Achyuth_Monthly_Payroll_${ym}.xlsx`;
-      a.click();
+      const buf = await wb.xlsx.writeBuffer(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf]));
+      a.download = mode === '15day' ? `Achyuth_15Day_Payroll_${fromVal}_to_${toVal}.xlsx` : `Achyuth_Monthly_Payroll_${ym}.xlsx`; a.click();
     }
 
     function renderAttDaysTable() {
-      const ym = getSelectedMonth(); if(!ym) return;
-      const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
-      let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">UAN</th>`;
-      for(let d=1;d<=dim;d++) hh += `<th class="p-1 text-center">${d}</th>`;
-      hh += `<th class="p-2 text-center">P</th><th class="p-2 text-center">OT</th><th class="p-2 text-center">A</th><th class="p-2 text-right bg-slate-200">Total Days</th></tr>`;
+      const ym = getSelectedMonth(); if(!ym) return; const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
+      let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">UAN</th>`; for(let d=1;d<=dim;d++) hh += `<th class="p-1 text-center">${d}</th>`; hh += `<th class="p-2 text-center">P</th><th class="p-2 text-center">OT</th><th class="p-2 text-center">A</th><th class="p-2 text-right bg-slate-200">Total Days</th></tr>`;
       document.getElementById('attDaysThead').innerHTML = hh;
       const sorted = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
       let bh='';
-      sorted.forEach(([wid,w],idx)=>{
-        const wa=monthAttCache[wid]||{}; let days=0,p=0,ot=0,a=0,cells='';
-        for(let d=1;d<=dim;d++){ const c=wa[String(d).padStart(2,'0')]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='P')p++; if(['P+1/2','P+P','P+P+1/2'].includes(c))ot++; if(c==='A')a++; cells+=`<td class="p-1 text-center font-bold">${c||'-'}</td>`; }
-        bh+=`<tr><td class="p-2 sticky-col-1">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td><td class="p-2 font-mono text-xs">${w.uan||'-'}</td>${cells}<td class="p-2 text-center">${p}</td><td class="p-2 text-center">${ot}</td><td class="p-2 text-center">${a}</td><td class="p-2 text-right font-extrabold bg-slate-100">${days}</td></tr>`;
-      });
+      sorted.forEach(([wid,w],idx)=>{ const wa=monthAttCache[wid]||{}; let days=0,p=0,ot=0,a=0,cells=''; for(let d=1;d<=dim;d++){ const c=wa[String(d).padStart(2,'0')]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='P')p++; if(['P+1/2','P+P','P+P+1/2'].includes(c))ot++; if(c==='A')a++; cells+=`<td class="p-1 text-center font-bold">${c||'-'}</td>`; } bh+=`<tr><td class="p-2 sticky-col-1">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td><td class="p-2 font-mono text-xs">${w.uan||'-'}</td>${cells}<td class="p-2 text-center">${p}</td><td class="p-2 text-center">${ot}</td><td class="p-2 text-center">${a}</td><td class="p-2 text-right font-extrabold bg-slate-100">${days}</td></tr>`; });
       document.getElementById('attDaysTbody').innerHTML = bh;
     }
 
-    function updateDayCode(wid, dk, sel) {
-      const ym = getSelectedMonth(); const val = sel.value;
-      sel.className = 'att-cell ' + (CODE_CLASSES[val] || 'code-EMPTY');
-      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
-      else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
-    }
+    function updateDayCode(wid, dk, sel) { const ym = getSelectedMonth(); const val = sel.value; sel.className = 'att-cell ' + (CODE_CLASSES[val] || 'code-EMPTY'); if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove(); else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val); }
+    async function markTodayPresentAll() { const ym = getSelectedMonth(); const cur = getLocalDateStr(); if (ym !== cur.slice(0,7)) { alert("Select current month first."); return; } const dk = cur.slice(8,10); if (!confirm(`Mark all 'P' for ${cur}?`)) return; const upd={}; Object.keys(workersCache).forEach(wid=>upd[`${wid}/${dk}`]="P"); await db.ref(`attendance_monthly/${ym}`).update(upd); }
 
-    async function markTodayPresentAll() {
-      const ym = getSelectedMonth(); const cur = getLocalDateStr();
-      if (ym !== cur.slice(0,7)) { alert("Select current month first."); return; }
-      const dk = cur.slice(8,10);
-      if (!confirm(`Mark all 'P' for ${cur}?`)) return;
-      const upd={}; Object.keys(workersCache).forEach(wid=>upd[`${wid}/${dk}`]="P");
-      await db.ref(`attendance_monthly/${ym}`).update(upd);
-    }
-
-    function populateAdvanceDropdown() {
-      const s=document.getElementById('advWorkerId');
-      s.innerHTML = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).map(([id,w],i)=>`<option value="${id}">${w.sr||i+1}. ${w.name}</option>`).join('');
-    }
-    document.getElementById('advanceForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const editId=document.getElementById('advEditId').value, date=document.getElementById('advDate').value, ym=date.slice(0,7), wid=document.getElementById('advWorkerId').value;
-      const payload={date,workerId:wid,workerName:workersCache[wid]?.name||'',amount:Math.abs(Number(document.getElementById('advAmount').value)||0),note:document.getElementById('advNote').value.trim()};
-      if(editId) await db.ref(`advances/${ym}/${editId}`).update(payload); else await db.ref(`advances/${ym}`).push(payload);
-      document.getElementById('advEditId').value=''; document.getElementById('advAmount').value=''; document.getElementById('advNote').value='';
-    });
-    function renderAdvancesTable() {
-      const ym=getSelectedMonth(), q=getSearchQuery(), tb=document.getElementById('advancesTbody'); tb.innerHTML=''; let tot=0;
-      const list=Object.entries(monthAdvCache).map(([id,v])=>({id,...v})).filter(a=>!q||`${a.date} ${a.workerName||''} ${a.note||''}`.toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
-      list.forEach(a=>{ const amt=Math.abs(Number(a.amount||0)); tot+=amt; tb.innerHTML+=`<tr><td class="p-2.5">${a.date}</td><td class="p-2.5 font-semibold">${a.workerName}</td><td class="p-2.5 text-xs">${a.note||'-'}</td><td class="p-2.5 text-right font-bold">₹${amt.toLocaleString('en-IN')}</td><td class="p-2.5 no-print space-x-2"><button onclick="editAdvance('${ym}','${a.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('advances/${ym}/${a.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button></td></tr>`; });
-      document.getElementById('advancesTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td></td></tr>`;
-    }
+    function populateAdvanceDropdown() { const s=document.getElementById('advWorkerId'); s.innerHTML = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).map(([id,w],i)=>`<option value="${id}">${w.sr||i+1}. ${w.name}</option>`).join(''); }
+    document.getElementById('advanceForm').addEventListener('submit', async e => { e.preventDefault(); const editId=document.getElementById('advEditId').value, date=document.getElementById('advDate').value, ym=date.slice(0,7), wid=document.getElementById('advWorkerId').value; const payload={date,workerId:wid,workerName:workersCache[wid]?.name||'',amount:Math.abs(Number(document.getElementById('advAmount').value)||0),note:document.getElementById('advNote').value.trim()}; if(editId) await db.ref(`advances/${ym}/${editId}`).update(payload); else await db.ref(`advances/${ym}`).push(payload); document.getElementById('advEditId').value=''; document.getElementById('advAmount').value=''; document.getElementById('advNote').value=''; });
+    function renderAdvancesTable() { const ym=getSelectedMonth(), q=getSearchQuery(), tb=document.getElementById('advancesTbody'); tb.innerHTML=''; let tot=0; const list=Object.entries(monthAdvCache).map(([id,v])=>({id,...v})).filter(a=>!q||`${a.date} ${a.workerName||''} ${a.note||''}`.toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)); list.forEach(a=>{ const amt=Math.abs(Number(a.amount||0)); tot+=amt; tb.innerHTML+=`<tr><td class="p-2.5">${a.date}</td><td class="p-2.5 font-semibold">${a.workerName}</td><td class="p-2.5 text-xs">${a.note||'-'}</td><td class="p-2.5 text-right font-bold">₹${amt.toLocaleString('en-IN')}</td><td class="p-2.5 no-print space-x-2"><button onclick="editAdvance('${ym}','${a.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('advances/${ym}/${a.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button></td></tr>`; }); document.getElementById('advancesTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td></td></tr>`; }
     function editAdvance(ym,id){ const a=monthAdvCache[id]; if(!a)return; document.getElementById('advEditId').value=id; document.getElementById('advDate').value=a.date; document.getElementById('advWorkerId').value=a.workerId; document.getElementById('advAmount').value=Math.abs(Number(a.amount||0)); document.getElementById('advNote').value=a.note||''; }
 
     function onPayTypeChange(){ const pt=document.getElementById('wPayType').value; if(pt==='monthly'&&Number(document.getElementById('wRate').value)<2000)document.getElementById('wRate').value=20000; else if(pt==='daily'&&Number(document.getElementById('wRate').value)>2000)document.getElementById('wRate').value=600; }
     function resetWorkerForm(){ document.getElementById('workerForm').reset(); document.getElementById('wId').value=''; document.getElementById('saveWorkerBtn').textContent='Save'; }
-    document.getElementById('workerForm').addEventListener('submit', async e => {
-      e.preventDefault(); const id=document.getElementById('wId').value;
-      const data={name:document.getElementById('wName').value.trim(),role:document.getElementById('wRole').value,payType:document.getElementById('wPayType').value,rate:Number(document.getElementById('wRate').value)||600,uan:document.getElementById('wUan').value.trim(),pan:document.getElementById('wPan').value.trim().toUpperCase(),aadhaar:document.getElementById('wAadhaar').value.trim(),account:document.getElementById('wAccount').value.trim(),ifsc:document.getElementById('wIfsc').value.trim().toUpperCase()};
-      if(id) await db.ref('workers/'+id).update(data); else { data.sr=Object.keys(workersCache).length+1; await db.ref('workers/W_'+String(data.sr).padStart(2,'0')).set(data); }
-      resetWorkerForm();
-    });
-    function renderWorkers(){
-      const tb=document.getElementById('workersTbody'); tb.innerHTML='';
-      const entries=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
-      document.getElementById('workerCount').textContent=entries.length;
-      entries.forEach(([id,w],i)=>{
-        tb.innerHTML+=`<tr><td class="p-2.5">${w.sr||i+1}</td><td class="p-2.5 font-semibold">${w.name}</td><td class="p-2.5">${w.payType||'daily'}</td><td class="p-2.5 font-bold">₹${Number(w.rate||600).toLocaleString('en-IN')}</td><td class="p-2.5 font-mono text-xs">${w.uan||'-'}</td><td class="p-2.5 font-mono text-xs">${w.pan||'-'}</td><td class="p-2.5 text-xs">${w.aadhaar?'[Saved]':'Missing'}</td><td class="p-2.5 font-mono text-xs">${w.account||'-'}</td><td class="p-2.5 font-mono text-xs">${w.ifsc||'-'}</td><td class="p-2.5 no-print space-x-1"><button onclick="editWorker('${id}')" class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('workers/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`;
-      });
-    }
+    document.getElementById('workerForm').addEventListener('submit', async e => { e.preventDefault(); const id=document.getElementById('wId').value; const data={name:document.getElementById('wName').value.trim(),role:document.getElementById('wRole').value,payType:document.getElementById('wPayType').value,rate:Number(document.getElementById('wRate').value)||600,uan:document.getElementById('wUan').value.trim(),pan:document.getElementById('wPan').value.trim().toUpperCase(),aadhaar:document.getElementById('wAadhaar').value.trim(),account:document.getElementById('wAccount').value.trim(),ifsc:document.getElementById('wIfsc').value.trim().toUpperCase()}; if(id) await db.ref('workers/'+id).update(data); else { data.sr=Object.keys(workersCache).length+1; await db.ref('workers/W_'+String(data.sr).padStart(2,'0')).set(data); } resetWorkerForm(); });
+    function renderWorkers(){ const tb=document.getElementById('workersTbody'); tb.innerHTML=''; const entries=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i)); document.getElementById('workerCount').textContent=entries.length; entries.forEach(([id,w],i)=>{ tb.innerHTML+=`<tr><td class="p-2.5">${w.sr||i+1}</td><td class="p-2.5 font-semibold">${w.name}</td><td class="p-2.5">${w.payType||'daily'}</td><td class="p-2.5 font-bold">₹${Number(w.rate||600).toLocaleString('en-IN')}</td><td class="p-2.5 font-mono text-xs">${w.uan||'-'}</td><td class="p-2.5 font-mono text-xs">${w.pan||'-'}</td><td class="p-2.5 text-xs">${w.aadhaar?'[Saved]':'Missing'}</td><td class="p-2.5 font-mono text-xs">${w.account||'-'}</td><td class="p-2.5 font-mono text-xs">${w.ifsc||'-'}</td><td class="p-2.5 no-print space-x-1"><button onclick="editWorker('${id}')" class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('workers/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`; }); }
     function editWorker(id){ const w=workersCache[id]; if(!w)return; document.getElementById('wId').value=id; document.getElementById('wName').value=w.name||''; document.getElementById('wRole').value=w.role||'Helper'; document.getElementById('wPayType').value=w.payType||'daily'; document.getElementById('wRate').value=w.rate||600; document.getElementById('wUan').value=w.uan||''; document.getElementById('wPan').value=w.pan||''; document.getElementById('wAadhaar').value=w.aadhaar||''; document.getElementById('wAccount').value=w.account||''; document.getElementById('wIfsc').value=w.ifsc||''; document.getElementById('saveWorkerBtn').textContent='Update'; }
 
+    // ==================== BILLS (WITH FULL ITEMS & PHOTO EDIT) ====================
     function addBillItemRow(desc='',qty='',amt=''){ const d=document.createElement('div'); d.className='grid grid-cols-12 gap-2 bill-item-row'; d.innerHTML=`<input type="text" placeholder="Item *" value="${desc}" required class="item-desc col-span-6 border rounded px-2 py-1 text-xs"/><input type="text" placeholder="Qty" value="${qty}" class="item-qty col-span-3 border rounded px-2 py-1 text-xs"/><input type="number" placeholder="Amt" value="${amt}" oninput="recalcBillTotal()" class="item-amt col-span-2 border rounded px-2 py-1 text-xs"/><button type="button" onclick="this.parentElement.remove();recalcBillTotal()" class="col-span-1 text-red-600 font-bold text-xs">✕</button>`; document.getElementById('billItemsContainer').appendChild(d); }
     addBillItemRow();
     function recalcBillTotal(){ let s=0; document.querySelectorAll('.item-amt').forEach(i=>s+=Number(i.value||0)); if(s>0)document.getElementById('billAmount').value=s; }
     function compressImage(file){ return new Promise((res)=>{ const r=new FileReader(); r.readAsDataURL(file); r.onload=e=>{ const img=new Image(); img.src=e.target.result; img.onload=()=>{ const c=document.createElement('canvas'); const sc=img.width>700?700/img.width:1; c.width=img.width*sc; c.height=img.height*sc; c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.55)); }; }; }); }
+
+    function renderExistingBillPhotos() {
+      const box = document.getElementById('existingBillPhotos');
+      if (!box) return;
+      if (!currentEditingPhotos.length) { box.innerHTML = ''; return; }
+      box.innerHTML = currentEditingPhotos.map((src, idx) => `
+        <div class="relative inline-block">
+          <img src="${src}" onclick="openModal('${src}')" class="w-16 h-16 object-cover rounded-lg border-2 border-slate-300 cursor-pointer" />
+          <button type="button" onclick="removeExistingBillPhoto(${idx})" class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-5 h-5 text-[10px] font-bold flex items-center justify-center shadow">✕</button>
+        </div>
+      `).join('');
+    }
+    function removeExistingBillPhoto(idx) { currentEditingPhotos.splice(idx, 1); renderExistingBillPhotos(); }
+
+    function resetBillForm() {
+      document.getElementById('billForm').reset();
+      document.getElementById('billEditId').value = '';
+      document.getElementById('billDate').value = getLocalDateStr();
+      document.getElementById('billItemsContainer').innerHTML = '';
+      addBillItemRow();
+      currentEditingPhotos = [];
+      renderExistingBillPhotos();
+      document.getElementById('photoStatus').textContent = '';
+      document.getElementById('saveBillBtn').textContent = 'Save Invoice Live';
+    }
+
     document.getElementById('billForm').addEventListener('submit', async e => {
-      e.preventDefault(); const editId=document.getElementById('billEditId').value, files=document.getElementById('billPhotos').files;
-      const items=[]; document.querySelectorAll('.bill-item-row').forEach(r=>{ const desc=r.querySelector('.item-desc').value.trim(); const qty=r.querySelector('.item-qty').value.trim(); const amt=Number(r.querySelector('.item-amt').value||0); if(desc)items.push({desc,qty,amt}); });
-      let photos=editId&&billsCache[editId]?.photos?[...billsCache[editId].photos]:[];
-      for(let i=0;i<files.length;i++) photos.push(await compressImage(files[i]));
-      const payload={date:document.getElementById('billDate').value,site:document.getElementById('billSite').value.trim(),vendor:document.getElementById('billVendor').value.trim(),payment:document.getElementById('billPayment').value,items,item:items.map(x=>`${x.desc} (${x.qty})`).join(', '),amount:Number(document.getElementById('billAmount').value)||0,photos};
-      if(editId) await db.ref('bills/'+editId).update(payload); else await db.ref('bills').push(payload);
-      document.getElementById('billForm').reset(); document.getElementById('billEditId').value=''; document.getElementById('billDate').value=getLocalDateStr(); document.getElementById('billItemsContainer').innerHTML=''; addBillItemRow();
+      e.preventDefault();
+      const btn = document.getElementById('saveBillBtn'); const status = document.getElementById('photoStatus');
+      const editId = document.getElementById('billEditId').value; const files = document.getElementById('billPhotos').files;
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const items = [];
+        document.querySelectorAll('.bill-item-row').forEach(r=>{ const desc=r.querySelector('.item-desc').value.trim(); const qty=r.querySelector('.item-qty').value.trim(); const amt=Number(r.querySelector('.item-amt').value||0); if(desc)items.push({desc,qty,amt}); });
+        let photos = [...currentEditingPhotos];
+        for(let i=0;i<files.length;i++) { status.textContent = `Compressing photo ${i+1}/${files.length}...`; photos.push(await compressImage(files[i])); }
+        const payload = { date:document.getElementById('billDate').value, site:document.getElementById('billSite').value.trim(), vendor:document.getElementById('billVendor').value.trim(), payment:document.getElementById('billPayment').value, items, item:items.map(x=>`${x.desc}${x.qty?' ('+x.qty+')':''}`).join(', '), amount:Number(document.getElementById('billAmount').value)||0, photos };
+        if(editId) await db.ref('bills/'+editId).update(payload); else await db.ref('bills').push(payload);
+        resetBillForm();
+        status.textContent = editId ? '✓ Invoice updated!' : '✓ Invoice saved live!';
+        setTimeout(()=>{ status.textContent = ''; }, 2500);
+      } finally { btn.disabled = false; btn.textContent = 'Save Invoice Live'; }
     });
+
     db.ref('bills').on('value', s=>{ billsCache=s.val()||{}; renderBillsTable(); updateDashboardKPIs(); });
     function renderBillsTable(){
       const ym=getSelectedMonth(), q=getSearchQuery(), tb=document.getElementById('billsTbody'); tb.innerHTML=''; let tot=0;
       Object.entries(billsCache).map(([id,v])=>({id,...v})).reverse().filter(b=>isSameMonth(b.date,ym)&&(!q||`${b.date||''} ${b.site||''} ${b.vendor||''} ${b.item||''}`.toLowerCase().includes(q))).forEach(b=>{
         tot+=Number(b.amount||0);
+        const itemsDisplay = (b.items && b.items.length) ? b.items.map(it=>`<div>• <b>${it.desc}</b> <span class="text-xs text-slate-500">(${it.qty||'-'})</span> ${it.amt?'— ₹'+it.amt:''}</div>`).join('') : (b.item||'');
         const ph=(b.photos||[]).map(src=>`<img src="${src}" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border inline-block mr-1 cursor-pointer"/>`).join('')||'-';
-        tb.innerHTML+=`<tr><td class="p-2.5">${b.date||''}</td><td class="p-2.5">${b.site||''}</td><td class="p-2.5">${b.vendor||''}</td><td class="p-2.5 text-xs">${b.item||''}</td><td class="p-2.5 text-xs">${b.payment||''}</td><td class="p-2.5 text-right font-bold">₹${Number(b.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5">${ph}</td><td class="p-2.5 no-print space-x-1"><button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('bills/${b.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`;
+        tb.innerHTML+=`<tr><td class="p-2.5">${b.date||''}</td><td class="p-2.5">${b.site||''}</td><td class="p-2.5">${b.vendor||''}</td><td class="p-2.5 text-xs">${itemsDisplay}</td><td class="p-2.5 text-xs">${b.payment||''}</td><td class="p-2.5 text-right font-bold">₹${Number(b.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5">${ph}</td><td class="p-2.5 no-print space-x-1"><button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('bills/${b.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`;
       });
       document.getElementById('billsTfoot').innerHTML=`<tr><td colspan="5" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
     }
-    function editBill(id){ const b=billsCache[id]; if(!b)return; document.getElementById('billEditId').value=id; document.getElementById('billDate').value=b.date||getLocalDateStr(); document.getElementById('billSite').value=b.site||''; document.getElementById('billVendor').value=b.vendor||''; document.getElementById('billPayment').value=b.payment||'Cash Paid'; document.getElementById('billAmount').value=b.amount||0; }
+
+    function editBill(id){
+      const b=billsCache[id]; if(!b)return;
+      document.getElementById('billEditId').value=id;
+      document.getElementById('billDate').value=b.date||getLocalDateStr();
+      document.getElementById('billSite').value=b.site||'';
+      document.getElementById('billVendor').value=b.vendor||'';
+      document.getElementById('billPayment').value=b.payment||'Cash Paid';
+      document.getElementById('billAmount').value=b.amount||0;
+      const container = document.getElementById('billItemsContainer'); container.innerHTML = '';
+      if (Array.isArray(b.items) && b.items.length > 0) b.items.forEach(it => addBillItemRow(it.desc||'', it.qty||'', it.amt||''));
+      else if (b.item) addBillItemRow(b.item, b.qty||'', b.amount||'');
+      else addBillItemRow();
+      currentEditingPhotos = Array.isArray(b.photos) ? [...b.photos] : [];
+      renderExistingBillPhotos();
+      document.getElementById('billPhotos').value = '';
+      document.getElementById('photoStatus').textContent = `Editing invoice • ${currentEditingPhotos.length} existing photo(s)`;
+      document.getElementById('saveBillBtn').textContent = 'Update Invoice Live';
+      document.getElementById('billForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     function recalcJcb(){ const t=document.getElementById('jcbType').value, s=document.getElementById('jcbStart').value, e=document.getElementById('jcbEnd').value, r=t==='Breaker'?1300:900; let h=0; if(s&&e){const[sh,sm]=s.split(':').map(Number);const[eh,em]=e.split(':').map(Number);let d=(eh*60+em)-(sh*60+sm);if(d<0)d+=1440;h=Math.round((d/60)*100)/100;} document.getElementById('jcbHours').value=h; document.getElementById('jcbAmount').value=Math.round(h*r); }
     recalcJcb();
@@ -1109,18 +995,13 @@
 
     async function exportAllOperationsSummaryExcel(){
       const ym=getSelectedMonth(); const wb=new ExcelJS.Workbook(); const bt=makeBorderThin();
-      const bL=Object.values(billsCache).filter(b=>isSameMonth(b.date,ym));
-      const jL=Object.values(jcbCache).filter(x=>isSameMonth(x.date,ym));
-      const mL=Object.values(machCache).filter(x=>isSameMonth(x.date,ym));
-      const dL=Object.values(dispCache).filter(x=>isSameMonth(x.date,ym));
-      const tL=Object.values(trnCache).filter(x=>isSameMonth(x.date,ym));
+      const bL=Object.values(billsCache).filter(b=>isSameMonth(b.date,ym)); const jL=Object.values(jcbCache).filter(x=>isSameMonth(x.date,ym)); const mL=Object.values(machCache).filter(x=>isSameMonth(x.date,ym)); const dL=Object.values(dispCache).filter(x=>isSameMonth(x.date,ym)); const tL=Object.values(trnCache).filter(x=>isSameMonth(x.date,ym));
       const rB=buildSectionSheet(wb,'Hardware Bills',`HARDWARE BILLS (${ym})`,['Sr.','Date','Site','Vendor','Items','Mode','Amount'],bL.map((b,i)=>[i+1,b.date||'',b.site||'',b.vendor||'',b.item||'',b.payment||'',Number(b.amount||0)]),'G',[7,13,18,20,32,14,15]);
       const rJ=buildSectionSheet(wb,'JCB',`JCB (${ym})`,['Sr.','Date','Site','Type','Timing','Hours','Amount'],jL.map((x,i)=>[i+1,x.date||'',x.site||'',x.type||'',`${x.startTime||''}-${x.endTime||''}`,Number(x.hours||0),Number(x.amount||0)]),'G',[7,13,18,13,14,10,15]);
       const rM=buildSectionSheet(wb,'Machinery',`MACHINERY (${ym})`,['Sr.','Date','Machine','Site','Hrs','Rate','Amount'],mL.map((x,i)=>[i+1,x.date||'',x.type||'',x.site||'',Number(x.hours||0),Number(x.rate||0),Number(x.amount||0)]),'G',[7,13,16,18,11,11,15]);
       const rD=buildSectionSheet(wb,'Disposable',`DISPOSABLE (${ym})`,['Sr.','Date','Site','Description','Remark','Amount'],dL.map((x,i)=>[i+1,x.date||'',x.site||'',x.desc||'',x.remark||'',Number(x.amount||0)]),'F',[7,13,18,28,18,15]);
       const rT=buildSectionSheet(wb,'Transport',`TRANSPORT (${ym})`,['Sr.','Date','Route','Details','Remark','Amount'],tL.map((x,i)=>[i+1,x.date||'',x.site||'',x.desc||'',x.remark||'',Number(x.amount||0)]),'F',[7,13,20,28,18,15]);
-      const wsS=wb.addWorksheet('Summary'); wsS.mergeCells('A1:D1'); wsS.getCell('A1').value=`OPERATIONS SUMMARY (${ym})`;
-      wsS.getRow(4).values=['Sr.','Section','Entries','Total Amount (₹)'];
+      const wsS=wb.addWorksheet('Summary'); wsS.mergeCells('A1:D1'); wsS.getCell('A1').value=`OPERATIONS SUMMARY (${ym})`; wsS.getRow(4).values=['Sr.','Section','Entries','Total Amount (₹)'];
       [[1,'Hardware Bills',bL.length,{formula:rB}],[2,'JCB',jL.length,{formula:rJ}],[3,'Machinery',mL.length,{formula:rM}],[4,'Disposable',dL.length,{formula:rD}],[5,'Transport',tL.length,{formula:rT}]].forEach((v,i)=>{const r=wsS.getRow(5+i);r.values=v;r.eachCell(c=>c.border=bt);r.getCell(4).numFmt='₹#,##0';});
       const gR=wsS.getRow(10); gR.getCell(2).value='GRAND TOTAL'; gR.getCell(3).value={formula:'SUM(C5:C9)'}; gR.getCell(4).value={formula:'SUM(D5:D9)'}; gR.getCell(4).numFmt='₹#,##0';
       wsS.columns=[{width:7},{width:26},{width:14},{width:20}];
@@ -1130,8 +1011,7 @@
     async function exportValveInvoiceExcel(){
       const ym=getSelectedMonth(); const list=Object.values(valveCache).filter(x=>isSameMonth(x.date,ym)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
       const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Delivery Challan'); const bt=makeBorderThin();
-      ws.mergeCells('A1:H1'); ws.getCell('A1').value='ACHYUTH ENTERPRISES'; ws.getCell('A5').value='Tax Invoice'; ws.getCell('B6').value='Larsen & Turbo Limited (Pune)';
-      ws.getRow(9).values=['SR NO','DATE','DESCRIPTION','QTY','RATE','TRANSPORT','AMOUNT','Remark'];
+      ws.mergeCells('A1:H1'); ws.getCell('A1').value='ACHYUTH ENTERPRISES'; ws.getCell('A5').value='Tax Invoice'; ws.getCell('B6').value='Larsen & Turbo Limited (Pune)'; ws.getRow(9).values=['SR NO','DATE','DESCRIPTION','QTY','RATE','TRANSPORT','AMOUNT','Remark'];
       list.forEach((x,i)=>{const rN=10+i;const q=Number(x.qty||1),r=Number(x.rate||0),t=Number(x.transport||0);const row=ws.getRow(rN);row.values=[i+1,x.date||'',x.desc||'',q,r,t,(q>0&&r>0)?{formula:`E${rN}*D${rN}+F${rN}`}:Number(x.amount||0),x.remark||''];row.eachCell(c=>c.border=bt);row.getCell(7).numFmt='#,##0';});
       const endR=9+Math.max(list.length,1); const totR=ws.getRow(endR+1); totR.getCell(5).value='Total'; totR.getCell(7).value={formula:`SUM(G10:G${endR})`}; totR.getCell(7).numFmt='#,##0';
       ws.columns=[{width:9},{width:14},{width:36},{width:10},{width:12},{width:14},{width:16},{width:18}];
@@ -1141,8 +1021,7 @@
     async function exportBillsExcel(){
       const ym=getSelectedMonth(); const list=Object.values(billsCache).filter(b=>isSameMonth(b.date,ym)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
       const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Invoices'); const bt=makeBorderThin();
-      ws.mergeCells('A1:H1'); ws.getCell('A1').value=`ACHYUTH ENTERPRISES — BILLS (${ym})`;
-      ws.getRow(4).values=['Sr.','Date','Site','Vendor','Items','Mode','Amount (₹)','Photo'];
+      ws.mergeCells('A1:H1'); ws.getCell('A1').value=`ACHYUTH ENTERPRISES — BILLS (${ym})`; ws.getRow(4).values=['Sr.','Date','Site','Vendor','Items','Mode','Amount (₹)','Photo'];
       list.forEach((b,i)=>{const rN=5+i;const row=ws.getRow(rN);row.values=[i+1,b.date||'',b.site||'',b.vendor||'',b.item||'',b.payment||'',Number(b.amount||0),''];row.eachCell(c=>c.border=bt);row.getCell(7).numFmt='₹#,##0';const ph=(b.photos||[]).filter(p=>typeof p==='string'&&p.startsWith('data:image'));if(ph.length){row.height=78;ph.slice(0,2).forEach((src,pi)=>{try{const id=wb.addImage({base64:src.split(',')[1],extension:src.includes('png')?'png':'jpeg'});ws.addImage(id,{tl:{col:7+pi*0.95,row:rN-1+0.1},ext:{width:85,height:95}});}catch(e){}});}});
       const endR=4+Math.max(list.length,1); const totR=ws.getRow(endR+1); totR.getCell(4).value='GRAND TOTAL'; totR.getCell(7).value={formula:`SUM(G5:G${endR})`}; totR.getCell(7).numFmt='₹#,##0';
       ws.columns=[{width:7},{width:14},{width:22},{width:24},{width:40},{width:16},{width:16},{width:26}];
@@ -1151,18 +1030,14 @@
 
     async function exportCleanMasterExcel(){
       const ym=getSelectedMonth(); const [y,m]=ym.split('-').map(Number); const dim=new Date(y,m,0).getDate();
-      const advMap=getAdvanceTotalsMap();
-      const sorted=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999));
-      const wb=new ExcelJS.Workbook(); const bt=makeBorderThin();
-      const ws1=wb.addWorksheet('Payroll & Bank Sheet',{views:[{state:'frozen',xSplit:2,ySplit:4}]});
+      const advMap=getAdvanceTotalsMap(); const sorted=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999));
+      const wb=new ExcelJS.Workbook(); const bt=makeBorderThin(); const ws1=wb.addWorksheet('Payroll & Bank Sheet',{views:[{state:'frozen',xSplit:2,ySplit:4}]});
       const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
-      const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','PF (12%)','Net Payable','Bank A/C','IFSC');
-      ws1.getRow(4).values=h1;
+      const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','PF (12%)','Net Payable','Bank A/C','IFSC'); ws1.getRow(4).values=h1;
       const fCol=colLetter(6),lCol=colLetter(5+dim),dCol=colLetter(6+dim),gCol=colLetter(7+dim),aCol=colLetter(8+dim),pCol=colLetter(9+dim),nCol=colLetter(10+dim);
       sorted.forEach(([wid,w],i)=>{
         const rN=5+i; const wa=monthAttCache[wid]||{}; const pt=w.payType==='monthly'?'Monthly Fixed':'Daily Wages'; const lr=(monthLeavePolicyCache[wid]||'full')==='full'?'Full Salary':'Deduct Leaves';
-        const grossEst = pt==='monthly' ? Number(w.rate||600) : Math.round(Array.from({length:dim},(_,k)=>CODE_WEIGHTS[wa[String(k+1).padStart(2,'0')]||'']||0).reduce((a,b)=>a+b,0) * Number(w.rate||600));
-        const pfVal = Math.round(getPfGrossForWorker(wid, w, grossEst, dim) * 0.12);
+        const pfVal = Math.round(getPfGrossForWorker(wid, w, 0, dim) * 0.12);
         const vals=[w.sr||i+1,w.name,pt,Number(w.rate||600),pt==='Monthly Fixed'?lr:'Per-Day']; for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||''); vals.push(null,null,advMap[wid]||0,pfVal,null,w.account||'',w.ifsc||'');
         const row=ws1.getRow(rN); row.values=vals; const rng=`${fCol}${rN}:${lCol}${rN}`;
         row.getCell(6+dim).value={formula:`COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5`};
@@ -1172,25 +1047,16 @@
         row.getCell(7+dim).numFmt='₹#,##0'; row.getCell(8+dim).numFmt='₹#,##0'; row.getCell(9+dim).numFmt='₹#,##0'; row.getCell(10+dim).numFmt='₹#,##0';
       });
       const end1=4+sorted.length; const tot1=ws1.getRow(end1+1); tot1.getCell(2).value='GRAND TOTAL';
-      tot1.getCell(6+dim).value={formula:`SUM(${dCol}5:${dCol}${end1})`};
-      tot1.getCell(7+dim).value={formula:`SUM(${gCol}5:${gCol}${end1})`}; tot1.getCell(7+dim).numFmt='₹#,##0';
-      tot1.getCell(8+dim).value={formula:`SUM(${aCol}5:${aCol}${end1})`}; tot1.getCell(8+dim).numFmt='₹#,##0';
-      tot1.getCell(9+dim).value={formula:`SUM(${pCol}5:${pCol}${end1})`}; tot1.getCell(9+dim).numFmt='₹#,##0';
-      tot1.getCell(10+dim).value={formula:`SUM(${nCol}5:${nCol}${end1})`}; tot1.getCell(10+dim).numFmt='₹#,##0';
+      tot1.getCell(6+dim).value={formula:`SUM(${dCol}5:${dCol}${end1})`}; tot1.getCell(7+dim).value={formula:`SUM(${gCol}5:${gCol}${end1})`}; tot1.getCell(8+dim).value={formula:`SUM(${aCol}5:${aCol}${end1})`}; tot1.getCell(9+dim).value={formula:`SUM(${pCol}5:${pCol}${end1})`}; tot1.getCell(10+dim).value={formula:`SUM(${nCol}5:${nCol}${end1})`};
+      [7,8,9,10].forEach(k=>tot1.getCell(k+dim).numFmt='₹#,##0');
       ws1.columns=[{width:6},{width:24},...Array(3).fill({width:14}),...Array(dim).fill({width:7}),...Array(7).fill({width:15})];
-
-      const ws2=wb.addWorksheet('Attendance Days Only'); const h2=['Sr.','Worker Name','UAN']; for(let d=1;d<=dim;d++)h2.push(d); h2.push('P','OT','A','Total Days');
-      ws2.getRow(4).values=h2; const dS2=colLetter(4),dE2=colLetter(3+dim);
+      const ws2=wb.addWorksheet('Attendance Days Only'); const h2=['Sr.','Worker Name','UAN']; for(let d=1;d<=dim;d++)h2.push(d); h2.push('P','OT','A','Total Days'); ws2.getRow(4).values=h2; const dS2=colLetter(4),dE2=colLetter(3+dim);
       sorted.forEach(([wid,w],i)=>{const rN=5+i;const wa=monthAttCache[wid]||{};const vals=[w.sr||i+1,w.name,w.uan||''];for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||'');vals.push(null,null,null,null);const row=ws2.getRow(rN);row.values=vals;const rng=`${dS2}${rN}:${dE2}${rN}`;row.getCell(4+dim).value={formula:`COUNTIF(${rng},"P")`};row.getCell(5+dim).value={formula:`COUNTIF(${rng},"P+1/2")+COUNTIF(${rng},"P+P")+COUNTIF(${rng},"P+P+1/2")`};row.getCell(6+dim).value={formula:`COUNTIF(${rng},"A")`};row.getCell(7+dim).value={formula:`COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5`};row.eachCell({includeEmpty:true},c=>c.border=bt);});
-
-      const wsAdv=wb.addWorksheet('Advance Date-Wise'); wsAdv.getRow(3).values=['Sr.','Date','Worker Name','Note','Advance Amount (₹)'];
-      const advList=Object.values(monthAdvCache).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+      const wsAdv=wb.addWorksheet('Advance Date-Wise'); wsAdv.getRow(3).values=['Sr.','Date','Worker Name','Note','Advance Amount (₹)']; const advList=Object.values(monthAdvCache).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
       advList.forEach((a,i)=>{const r=wsAdv.getRow(4+i);r.values=[i+1,a.date||'',a.workerName||'',a.note||'',Math.abs(Number(a.amount||0))];r.eachCell(c=>c.border=bt);r.getCell(5).numFmt='₹#,##0';});
       const advEnd=3+Math.max(advList.length,1); const advTot=wsAdv.getRow(advEnd+1); advTot.getCell(3).value='TOTAL ADVANCE'; advTot.getCell(5).value={formula:`SUM(E4:E${advEnd})`}; advTot.getCell(5).numFmt='₹#,##0';
-
       const ws3=wb.addWorksheet('Workers KYC & Bank'); ws3.getRow(3).values=['Sr.','Worker Name','Role','Pay Type','Rate','UAN','PAN','Aadhaar','Bank A/C','IFSC'];
       sorted.forEach(([_,w],i)=>{const r=ws3.getRow(4+i);r.values=[w.sr||i+1,w.name,w.role||'Helper',w.payType||'daily',Number(w.rate||600),w.uan||'',w.pan||'',w.aadhaar||'',w.account||'',w.ifsc||''];r.eachCell({includeEmpty:true},c=>c.border=bt);});
-
       const buf=await wb.xlsx.writeBuffer(); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf])); a.download=`Achyuth_Payroll_${ym}.xlsx`; a.click();
     }
 

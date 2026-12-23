@@ -375,20 +375,59 @@
         </div>
       </section>
 
-      <!-- TAB 6: JCB -->
+      <!-- TAB 6: JCB (AM/PM ONLY - NO DAY/NIGHT SHIFT) -->
       <section id="tab-jcb" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">JCB Log (<span id="lblMonthJcb"></span>)</h2><button type="button" onclick="exportJcbExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly JCB Excel</button></div>
+          <div class="flex justify-between items-center mb-3 border-b pb-2">
+            <div>
+              <h2 class="text-base font-bold text-blue-950">JCB Log (<span id="lblMonthJcb"></span>)</h2>
+              <p class="text-xs text-slate-500">फक्त Start/End वेळ व AM/PM निवडा (उदा. 11:00 PM → 03:00 AM = 4 hrs)</p>
+            </div>
+            <button type="button" onclick="exportJcbExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly JCB Excel</button>
+          </div>
           <form id="jcbForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
-            <input type="hidden" id="jcbEditId" /><input type="date" id="jcbDate" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="jcbSite" placeholder="Site *" required class="border rounded-lg px-3 py-2 text-sm" />
-            <select id="jcbType" onchange="recalcJcb()" class="border rounded-lg px-3 py-2 text-sm font-bold bg-blue-50"><option value="Bucket">Bucket (₹900/hr)</option><option value="Breaker">Breaker (₹1,300/hr)</option></select>
-            <input type="time" id="jcbStart" value="10:00" onchange="recalcJcb()" required class="border rounded-lg px-3 py-2 text-sm" /><input type="time" id="jcbEnd" value="12:00" onchange="recalcJcb()" required class="border rounded-lg px-3 py-2 text-sm" />
-            <div class="flex gap-1.5"><input type="number" id="jcbHours" readonly class="w-16 border rounded-lg px-2 py-2 text-xs font-bold bg-slate-100" /><input type="number" id="jcbAmount" readonly class="w-full border rounded-lg px-2 py-2 text-sm font-extrabold bg-emerald-50" /></div>
-            <div class="md:col-span-6 flex gap-2"><input type="text" id="jcbRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm flex-1" /><button type="submit" class="bg-blue-900 text-white font-bold rounded-lg px-5 py-2 text-sm">Save JCB</button></div>
+            <input type="hidden" id="jcbEditId" />
+            <input type="date" id="jcbDate" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="jcbSite" placeholder="Site *" required class="border rounded-lg px-3 py-2 text-sm" />
+            <select id="jcbType" onchange="recalcJcb()" class="border rounded-lg px-3 py-2 text-sm font-bold bg-blue-50">
+              <option value="Bucket">Bucket (₹900/hr)</option>
+              <option value="Breaker">Breaker (₹1,300/hr)</option>
+            </select>
+            <div class="flex gap-1">
+              <input type="time" id="jcbStart" value="10:00" onchange="recalcJcb()" required class="border rounded-lg px-2 py-2 text-xs w-full" />
+              <select id="jcbStartAmPm" onchange="recalcJcb()" class="border rounded-lg px-1.5 py-2 text-xs font-bold bg-slate-50">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </div>
+            <div class="flex gap-1">
+              <input type="time" id="jcbEnd" value="12:00" onchange="recalcJcb()" required class="border rounded-lg px-2 py-2 text-xs w-full" />
+              <select id="jcbEndAmPm" onchange="recalcJcb()" class="border rounded-lg px-1.5 py-2 text-xs font-bold bg-slate-50">
+                <option value="AM">AM</option>
+                <option value="PM" selected>PM</option>
+              </select>
+            </div>
+            <div class="flex gap-1.5">
+              <input type="number" id="jcbHours" readonly class="w-16 border rounded-lg px-2 py-2 text-xs font-bold bg-slate-100" />
+              <input type="number" id="jcbAmount" readonly class="w-full border rounded-lg px-2 py-2 text-sm font-extrabold bg-emerald-50" />
+            </div>
+            <div class="md:col-span-6 flex gap-2">
+              <input type="text" id="jcbRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm flex-1" />
+              <button type="submit" id="saveJcbBtn" class="bg-blue-900 text-white font-bold rounded-lg px-5 py-2 text-sm">Save JCB</button>
+              <button type="button" onclick="resetJcbForm()" class="bg-slate-200 text-slate-800 font-semibold rounded-lg px-3 py-2 text-sm">Clear</button>
+            </div>
           </form>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm"><thead><tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase"><th class="p-2.5">Date</th><th class="p-2.5">Site</th><th class="p-2.5">Type</th><th class="p-2.5">Timing</th><th class="p-2.5 text-right">Hours</th><th class="p-2.5 text-right">Rate</th><th class="p-2.5 text-right">Amount</th><th class="p-2.5">Remark</th><th class="p-2.5 no-print">Action</th></tr></thead><tbody id="jcbTbody"></tbody><tfoot id="jcbTfoot" class="bg-slate-100 font-bold"></tfoot></table>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase">
+                <th class="p-2.5">Date</th><th class="p-2.5">Site</th><th class="p-2.5">Type</th><th class="p-2.5">Timing (AM/PM)</th><th class="p-2.5 text-right">Hours</th><th class="p-2.5 text-right">Rate</th><th class="p-2.5 text-right">Amount</th><th class="p-2.5">Remark</th><th class="p-2.5 no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="jcbTbody"></tbody>
+            <tfoot id="jcbTfoot" class="bg-slate-100 font-bold"></tfoot>
+          </table>
         </div>
       </section>
 
@@ -727,7 +766,7 @@
           ? (lr === 'deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate))
           : Math.round(totalDays * rate);
         const adv = advMap[wid]||0;
-        const pfGross = getPfGrossForWorker(wid, w, gross, dim);
+        const pfGross = getPfGrossForWorker(wid, w, 0, dim);
         const pf = Math.round(pfGross * 0.12);
         const net = gross - adv - pf;
         return { wid, sr: w.sr||idx+1, name: w.name, grp, days, night, totalDays, gross, adv, pf, net };
@@ -1113,11 +1152,109 @@
       document.getElementById('billForm').scrollIntoView({behavior:'smooth'});
     }
 
-    function recalcJcb(){ const t=document.getElementById('jcbType').value, s=document.getElementById('jcbStart').value, e=document.getElementById('jcbEnd').value, r=t==='Breaker'?1300:900; let h=0; if(s&&e){const[sh,sm]=s.split(':').map(Number);const[eh,em]=e.split(':').map(Number);let d=(eh*60+em)-(sh*60+sm);if(d<0)d+=1440;h=Math.round((d/60)*100)/100;} document.getElementById('jcbHours').value=h; document.getElementById('jcbAmount').value=Math.round(h*r); }
+    function toMinutes12(timeStr, ampm) {
+      if (!timeStr) return 0;
+      let [h, m] = timeStr.split(':').map(Number);
+      h = h % 12;
+      if (ampm === 'PM') h += 12;
+      return h * 60 + (m || 0);
+    }
+    function format12Hour(timeStr, ampm) {
+      if (!timeStr) return '';
+      let [h, m] = timeStr.split(':').map(Number);
+      const suffix = ampm || (h >= 12 ? 'PM' : 'AM');
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${String(h12).padStart(2, '0')}:${String(m || 0).padStart(2, '0')} ${suffix}`;
+    }
+    function recalcJcb() {
+      const t = document.getElementById('jcbType').value;
+      const r = t === 'Breaker' ? 1300 : 900;
+      const sMin = toMinutes12(document.getElementById('jcbStart').value, document.getElementById('jcbStartAmPm').value);
+      const eMin = toMinutes12(document.getElementById('jcbEnd').value, document.getElementById('jcbEndAmPm').value);
+      let diff = eMin - sMin;
+      if (diff < 0) diff += 1440;
+      const h = Math.round((diff / 60) * 100) / 100;
+      document.getElementById('jcbHours').value = h;
+      document.getElementById('jcbAmount').value = Math.round(h * r);
+    }
+    function resetJcbForm() {
+      document.getElementById('jcbEditId').value = '';
+      document.getElementById('jcbSite').value = '';
+      document.getElementById('jcbType').value = 'Bucket';
+      document.getElementById('jcbStart').value = '10:00';
+      document.getElementById('jcbStartAmPm').value = 'AM';
+      document.getElementById('jcbEnd').value = '12:00';
+      document.getElementById('jcbEndAmPm').value = 'PM';
+      document.getElementById('jcbRemark').value = '';
+      document.getElementById('saveJcbBtn').textContent = 'Save JCB';
+      recalcJcb();
+    }
+    function editJcb(id) {
+      const x = jcbCache[id];
+      if (!x) return;
+      document.getElementById('jcbEditId').value = id;
+      document.getElementById('jcbDate').value = x.date || getLocalDateStr();
+      document.getElementById('jcbSite').value = x.site || '';
+      document.getElementById('jcbType').value = x.type || 'Bucket';
+      document.getElementById('jcbStart').value = x.startTime || '10:00';
+      document.getElementById('jcbStartAmPm').value = x.startAmPm || 'AM';
+      document.getElementById('jcbEnd').value = x.endTime || '12:00';
+      document.getElementById('jcbEndAmPm').value = x.endAmPm || 'PM';
+      document.getElementById('jcbRemark').value = x.remark || '';
+      document.getElementById('saveJcbBtn').textContent = 'Update JCB';
+      recalcJcb();
+      document.getElementById('jcbForm').scrollIntoView({ behavior: 'smooth' });
+    }
     recalcJcb();
-    document.getElementById('jcbForm').addEventListener('submit', async e=>{ e.preventDefault(); recalcJcb(); const id=document.getElementById('jcbEditId').value, t=document.getElementById('jcbType').value; const p={date:document.getElementById('jcbDate').value,site:document.getElementById('jcbSite').value.trim(),type:t,startTime:document.getElementById('jcbStart').value,endTime:document.getElementById('jcbEnd').value,hours:Number(document.getElementById('jcbHours').value)||0,rate:t==='Breaker'?1300:900,amount:Number(document.getElementById('jcbAmount').value)||0,remark:document.getElementById('jcbRemark').value.trim()}; if(id)await db.ref('jcb_logs/'+id).update(p);else await db.ref('jcb_logs').push(p); document.getElementById('jcbEditId').value=''; });
-    db.ref('jcb_logs').on('value', s=>{ jcbCache=s.val()||{}; renderJcbTable(); updateDashboardKPIs(); });
-    function renderJcbTable(){ const ym=getSelectedMonth(),tb=document.getElementById('jcbTbody'); tb.innerHTML=''; let tot=0; Object.entries(jcbCache).map(([id,v])=>({id,...v})).reverse().filter(x=>isSameMonth(x.date,ym)).forEach(x=>{ tot+=Number(x.amount||0); tb.innerHTML+=`<tr><td class="p-2.5">${x.date||''}</td><td class="p-2.5">${x.site||''}</td><td class="p-2.5">${x.type||''}</td><td class="p-2.5 text-xs">${x.startTime||''}-${x.endTime||''}</td><td class="p-2.5 text-right">${x.hours||0}</td><td class="p-2.5 text-right">₹${Number(x.rate||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${x.remark||'-'}</td><td class="p-2.5 no-print"><button onclick="if(confirm('Delete?')) db.ref('jcb_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`; }); document.getElementById('jcbTfoot').innerHTML=`<tr><td colspan="6" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`; }
+    document.getElementById('jcbForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      recalcJcb();
+      const id = document.getElementById('jcbEditId').value;
+      const t = document.getElementById('jcbType').value;
+      const p = {
+        date: document.getElementById('jcbDate').value,
+        site: document.getElementById('jcbSite').value.trim(),
+        type: t,
+        startTime: document.getElementById('jcbStart').value,
+        startAmPm: document.getElementById('jcbStartAmPm').value,
+        endTime: document.getElementById('jcbEnd').value,
+        endAmPm: document.getElementById('jcbEndAmPm').value,
+        hours: Number(document.getElementById('jcbHours').value) || 0,
+        rate: t === 'Breaker' ? 1300 : 900,
+        amount: Number(document.getElementById('jcbAmount').value) || 0,
+        remark: document.getElementById('jcbRemark').value.trim()
+      };
+      if (id) await db.ref('jcb_logs/' + id).update(p); else await db.ref('jcb_logs').push(p);
+      resetJcbForm();
+    });
+    db.ref('jcb_logs').on('value', s => { jcbCache = s.val() || {}; renderJcbTable(); updateDashboardKPIs(); });
+    function renderJcbTable() {
+      const ym = getSelectedMonth(), q = getSearchQuery(), tb = document.getElementById('jcbTbody');
+      tb.innerHTML = '';
+      let tot = 0, totHrs = 0;
+      Object.entries(jcbCache).map(([id, v]) => ({ id, ...v })).reverse()
+        .filter(x => isSameMonth(x.date, ym) && (!q || `${x.date||''} ${x.site||''} ${x.type||''} ${x.remark||''}`.toLowerCase().includes(q)))
+        .forEach(x => {
+          tot += Number(x.amount || 0);
+          totHrs += Number(x.hours || 0);
+          const timing = `${format12Hour(x.startTime, x.startAmPm)} → ${format12Hour(x.endTime, x.endAmPm)}`;
+          tb.innerHTML += `<tr>
+            <td class="p-2.5">${x.date||''}</td>
+            <td class="p-2.5 font-semibold">${x.site||''}</td>
+            <td class="p-2.5">${x.type||''}</td>
+            <td class="p-2.5 text-xs font-mono whitespace-nowrap">${timing}</td>
+            <td class="p-2.5 text-right">${x.hours||0}</td>
+            <td class="p-2.5 text-right">₹${Number(x.rate||0).toLocaleString('en-IN')}</td>
+            <td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td>
+            <td class="p-2.5 text-xs">${x.remark||'-'}</td>
+            <td class="p-2.5 no-print space-x-1 whitespace-nowrap">
+              <button onclick="editJcb('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
+              <button onclick="if(confirm('Delete?')) db.ref('jcb_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button>
+            </td>
+          </tr>`;
+        });
+      document.getElementById('jcbTfoot').innerHTML = `<tr><td colspan="4" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">${totHrs} hrs</td><td></td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    }
 
     function recalcMach(){ const h=Number(document.getElementById('machHours').value||0),r=Number(document.getElementById('machRate').value||0); if(h>0&&r>0)document.getElementById('machAmount').value=Math.round(h*r); }
     document.getElementById('machForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('machEditId').value; const p={date:document.getElementById('machDate').value,type:document.getElementById('machType').value,site:document.getElementById('machSite').value.trim(),hours:Number(document.getElementById('machHours').value)||0,rate:Number(document.getElementById('machRate').value)||0,amount:Number(document.getElementById('machAmount').value)||0,remark:document.getElementById('machRemark').value.trim()}; if(id)await db.ref('machinery_logs/'+id).update(p);else await db.ref('machinery_logs').push(p); document.getElementById('machEditId').value=''; });
@@ -1155,7 +1292,7 @@
     }
 
     async function exportAdvanceOnlyExcel(){ const ym=getSelectedMonth(); const list=Object.values(monthAdvCache).sort((a,b)=>(a.date||'').localeCompare(b.date||'')); await downloadSimpleRegister('Advance',`ADVANCE (${ym})`,['Sr.','Date','Worker','Note','Amount (₹)'],list.map((a,i)=>[i+1,a.date||'',a.workerName||'',a.note||'',Math.abs(Number(a.amount||0))]),5,`Achyuth_Advance_${ym}`,[7,14,25,22,16]); }
-    async function exportJcbExcel(){ const ym=getSelectedMonth(); const list=Object.values(jcbCache).filter(x=>isSameMonth(x.date,ym)); await downloadSimpleRegister('JCB',`JCB (${ym})`,['Sr.','Date','Site','Type','Timing','Hours','Rate','Amount (₹)','Remark'],list.map((x,i)=>[i+1,x.date||'',x.site||'',x.type||'',`${x.startTime||''}-${x.endTime||''}`,Number(x.hours||0),Number(x.rate||0),Number(x.amount||0),x.remark||'']),8,`Achyuth_JCB_${ym}`,[7,13,18,13,14,10,11,15,22]); }
+    async function exportJcbExcel(){ const ym=getSelectedMonth(); const list=Object.values(jcbCache).filter(x=>isSameMonth(x.date,ym)); await downloadSimpleRegister('JCB',`JCB (${ym})`,['Sr.','Date','Site','Type','Timing (AM/PM)','Hours','Rate','Amount (₹)','Remark'],list.map((x,i)=>[i+1,x.date||'',x.site||'',x.type||'',`${format12Hour(x.startTime,x.startAmPm)} → ${format12Hour(x.endTime,x.endAmPm)}`,Number(x.hours||0),Number(x.rate||0),Number(x.amount||0),x.remark||'']),8,`Achyuth_JCB_${ym}`,[7,13,18,13,22,10,11,15,22]); }
     async function exportMachineryExcel(){ const ym=getSelectedMonth(); const list=Object.values(machCache).filter(x=>isSameMonth(x.date,ym)); await downloadSimpleRegister('Machinery',`MACHINERY (${ym})`,['Sr.','Date','Machine','Site','Hrs','Rate','Amount (₹)','Remark'],list.map((x,i)=>[i+1,x.date||'',x.type||'',x.site||'',Number(x.hours||0),Number(x.rate||0),Number(x.amount||0),x.remark||'']),7,`Achyuth_Machinery_${ym}`,[7,13,16,18,11,11,15,22]); }
     async function exportDisposableExcel(){ const ym=getSelectedMonth(); const list=Object.values(dispCache).filter(x=>isSameMonth(x.date,ym)); await downloadSimpleRegister('Disposable',`DISPOSABLE (${ym})`,['Sr.','Date','Site','Description','Amount (₹)','Remark'],list.map((x,i)=>[i+1,x.date||'',x.site||'',x.desc||'',Number(x.amount||0),x.remark||'']),5,`Achyuth_Disposable_${ym}`,[7,13,18,30,15,20]); }
     async function exportTransportExcel(){ const ym=getSelectedMonth(); const list=Object.values(trnCache).filter(x=>isSameMonth(x.date,ym)); await downloadSimpleRegister('Transport',`TRANSPORT (${ym})`,['Sr.','Date','Route','Details','Amount (₹)','Remark'],list.map((x,i)=>[i+1,x.date||'',x.site||'',x.desc||'',Number(x.amount||0),x.remark||'']),5,`Achyuth_Transport_${ym}`,[7,13,22,30,15,20]); }
@@ -1179,7 +1316,7 @@
       const dL=Object.values(dispCache).filter(x=>isSameMonth(x.date,ym));
       const tL=Object.values(trnCache).filter(x=>isSameMonth(x.date,ym));
       const rB=buildSectionSheet(wb,'Hardware Bills',`HARDWARE BILLS (${ym})`,['Sr.','Date','Site','Vendor','Items','Mode','Amount'],bL.map((b,i)=>[i+1,b.date||'',b.site||'',b.vendor||'',b.item||'',b.payment||'',Number(b.amount||0)]),'G',[7,13,18,20,32,14,15]);
-      const rJ=buildSectionSheet(wb,'JCB',`JCB (${ym})`,['Sr.','Date','Site','Type','Timing','Hours','Amount'],jL.map((x,i)=>[i+1,x.date||'',x.site||'',x.type||'',`${x.startTime||''}-${x.endTime||''}`,Number(x.hours||0),Number(x.amount||0)]),'G',[7,13,18,13,14,10,15]);
+      const rJ=buildSectionSheet(wb,'JCB',`JCB (${ym})`,['Sr.','Date','Site','Type','Timing','Hours','Amount'],jL.map((x,i)=>[i+1,x.date||'',x.site||'',x.type||'',`${format12Hour(x.startTime,x.startAmPm)} → ${format12Hour(x.endTime,x.endAmPm)}`,Number(x.hours||0),Number(x.amount||0)]),'G',[7,13,18,13,22,10,15]);
       const rM=buildSectionSheet(wb,'Machinery',`MACHINERY (${ym})`,['Sr.','Date','Machine','Site','Hrs','Rate','Amount'],mL.map((x,i)=>[i+1,x.date||'',x.type||'',x.site||'',Number(x.hours||0),Number(x.rate||0),Number(x.amount||0)]),'G',[7,13,16,18,11,11,15]);
       const rD=buildSectionSheet(wb,'Disposable',`DISPOSABLE (${ym})`,['Sr.','Date','Site','Description','Remark','Amount'],dL.map((x,i)=>[i+1,x.date||'',x.site||'',x.desc||'',x.remark||'',Number(x.amount||0)]),'F',[7,13,18,28,18,15]);
       const rT=buildSectionSheet(wb,'Transport',`TRANSPORT (${ym})`,['Sr.','Date','Route','Details','Remark','Amount'],tL.map((x,i)=>[i+1,x.date||'',x.site||'',x.desc||'',x.remark||'',Number(x.amount||0)]),'F',[7,13,20,28,18,15]);

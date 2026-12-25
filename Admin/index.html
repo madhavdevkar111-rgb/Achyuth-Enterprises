@@ -287,6 +287,7 @@
             <h2 class="text-base font-bold text-blue-950">Add / Edit Worker Advance (हफ्ता / उचल)</h2>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-blue-950 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">Month: <b id="lblMonthAdv"></b></span>
+              <button type="button" onclick="resetAdvanceForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Clear</button>
               <button type="button" onclick="exportAdvanceOnlyExcel()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow">Export Monthly Advance Excel</button>
             </div>
           </div>
@@ -295,7 +296,7 @@
             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label><input type="date" id="advDate" required class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
             <div class="md:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Select Worker *</label><select id="advWorkerId" required class="w-full border rounded-lg px-3 py-2 text-sm font-semibold"></select></div>
             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label><input type="number" id="advAmount" min="0" step="any" required class="w-full border rounded-lg px-3 py-2 text-sm font-bold" /></div>
-            <div class="flex items-end gap-2"><input type="text" id="advNote" placeholder="Note" class="w-full border rounded-lg px-3 py-2 text-sm" /><button type="submit" class="bg-blue-900 text-white font-semibold rounded-lg px-4 py-2 text-sm">Save</button></div>
+            <div class="flex items-end gap-2"><input type="text" id="advNote" placeholder="Note" class="w-full border rounded-lg px-3 py-2 text-sm" /><button type="submit" id="saveAdvBtn" class="bg-blue-900 text-white font-semibold rounded-lg px-4 py-2 text-sm">Save</button></div>
           </form>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -333,7 +334,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: BILLS -->
+      <!-- TAB 5: BILLS (WITH LIVE CAMERA CAPTURE) -->
       <section id="tab-bills" class="hidden space-y-6">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <div class="flex justify-between items-center mb-4 border-b pb-2">
@@ -356,12 +357,17 @@
               <div id="billItemsContainer" class="space-y-2"></div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-              <div class="md:col-span-2">
-                <input type="file" id="billPhotos" accept="image/*" multiple class="w-full border rounded-lg px-3 py-1.5 text-sm" />
-                <p id="photoStatus" class="text-xs text-blue-700 mt-1"></p>
-                <div id="existingBillPhotos" class="flex flex-wrap gap-2 mt-2"></div>
+              <div class="md:col-span-2 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openBillCamera()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+                    📷 Open Live Camera
+                  </button>
+                  <input type="file" id="billPhotos" accept="image/*" capture="environment" multiple class="flex-1 border rounded-lg px-3 py-1.5 text-sm bg-white" />
+                </div>
+                <p id="photoStatus" class="text-xs text-blue-700 font-medium"></p>
+                <div id="existingBillPhotos" class="flex flex-wrap gap-2"></div>
               </div>
-              <input type="number" id="billAmount" required class="border rounded-lg px-3 py-2 text-sm font-bold bg-emerald-50" />
+              <input type="number" id="billAmount" step="any" required class="border rounded-lg px-3 py-2 text-sm font-bold bg-emerald-50" />
               <button type="submit" id="saveBillBtn" class="bg-blue-900 text-white font-semibold py-2.5 px-4 rounded-lg text-sm">Save Invoice Live</button>
             </div>
           </form>
@@ -375,7 +381,7 @@
         </div>
       </section>
 
-      <!-- TAB 6: JCB (AM/PM ONLY - NO DAY/NIGHT SHIFT) -->
+      <!-- TAB 6: JCB (AM/PM ONLY) -->
       <section id="tab-jcb" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
           <div class="flex justify-between items-center mb-3 border-b pb-2">
@@ -434,7 +440,7 @@
       <!-- TAB 7: MACHINERY -->
       <section id="tab-machinery" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Machinery (<span id="lblMonthMach"></span>)</h2><button type="button" onclick="exportMachineryExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly Machinery Excel</button></div>
+          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Machinery (<span id="lblMonthMach"></span>)</h2><div class="flex gap-2"><button type="button" onclick="resetMachForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Clear</button><button type="button" onclick="exportMachineryExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly Machinery Excel</button></div></div>
           <form id="machForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
             <input type="hidden" id="machEditId" /><input type="date" id="machDate" required class="border rounded-lg px-3 py-2 text-sm" />
             <select id="machType" class="border rounded-lg px-3 py-2 text-sm font-bold bg-blue-50"><option value="Mud Pump">Mud Pump</option><option value="DG">DG</option><option value="Hand Breaker">Hand Breaker</option></select>
@@ -442,7 +448,7 @@
             <input type="number" id="machHours" step="0.01" oninput="recalcMach()" value="1" class="border rounded-lg px-3 py-2 text-sm font-bold" />
             <input type="number" id="machRate" oninput="recalcMach()" value="0" class="border rounded-lg px-3 py-2 text-sm font-bold" />
             <input type="number" id="machAmount" required class="border rounded-lg px-3 py-2 text-sm font-extrabold bg-emerald-50" />
-            <div class="md:col-span-6 flex gap-2"><input type="text" id="machRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm flex-1" /><button type="submit" class="bg-blue-900 text-white font-bold rounded-lg px-5 py-2 text-sm">Save</button></div>
+            <div class="md:col-span-6 flex gap-2"><input type="text" id="machRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm flex-1" /><button type="submit" id="saveMachBtn" class="bg-blue-900 text-white font-bold rounded-lg px-5 py-2 text-sm">Save</button></div>
           </form>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -453,9 +459,9 @@
       <!-- TAB 8: DISPOSABLE -->
       <section id="tab-disposable" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Disposable (<span id="lblMonthDisp"></span>)</h2><button type="button" onclick="exportDisposableExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly Disposable Excel</button></div>
+          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Disposable (<span id="lblMonthDisp"></span>)</h2><div class="flex gap-2"><button type="button" onclick="resetDispForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Clear</button><button type="button" onclick="exportDisposableExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly Disposable Excel</button></div></div>
           <form id="dispForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
-            <input type="hidden" id="dispEditId" /><input type="date" id="dispDate" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="dispSite" placeholder="Site *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="dispDesc" placeholder="Description *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="number" id="dispAmount" placeholder="Amount *" required class="border rounded-lg px-3 py-2 text-sm font-bold" /><div class="flex gap-2"><input type="text" id="dispRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm w-full" /><button type="submit" class="bg-blue-900 text-white font-bold rounded-lg px-4 py-2 text-sm">Save</button></div>
+            <input type="hidden" id="dispEditId" /><input type="date" id="dispDate" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="dispSite" placeholder="Site *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="dispDesc" placeholder="Description *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="number" id="dispAmount" placeholder="Amount *" required class="border rounded-lg px-3 py-2 text-sm font-bold" /><div class="flex gap-2"><input type="text" id="dispRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm w-full" /><button type="submit" id="saveDispBtn" class="bg-blue-900 text-white font-bold rounded-lg px-4 py-2 text-sm">Save</button></div>
           </form>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -466,9 +472,9 @@
       <!-- TAB 9: TRANSPORT -->
       <section id="tab-transport" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Transport (<span id="lblMonthTrn"></span>)</h2><button type="button" onclick="exportTransportExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly Transport Excel</button></div>
+          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Transport (<span id="lblMonthTrn"></span>)</h2><div class="flex gap-2"><button type="button" onclick="resetTrnForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Clear</button><button type="button" onclick="exportTransportExcel()" class="bg-blue-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Export Monthly Transport Excel</button></div></div>
           <form id="trnForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
-            <input type="hidden" id="trnEditId" /><input type="date" id="trnDate" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="trnSite" placeholder="Route *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="trnDesc" placeholder="Details *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="number" id="trnAmount" placeholder="Amount *" required class="border rounded-lg px-3 py-2 text-sm font-bold" /><div class="flex gap-2"><input type="text" id="trnRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm w-full" /><button type="submit" class="bg-blue-900 text-white font-bold rounded-lg px-4 py-2 text-sm">Save</button></div>
+            <input type="hidden" id="trnEditId" /><input type="date" id="trnDate" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="trnSite" placeholder="Route *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="trnDesc" placeholder="Details *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="number" id="trnAmount" placeholder="Amount *" required class="border rounded-lg px-3 py-2 text-sm font-bold" /><div class="flex gap-2"><input type="text" id="trnRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm w-full" /><button type="submit" id="saveTrnBtn" class="bg-blue-900 text-white font-bold rounded-lg px-4 py-2 text-sm">Save</button></div>
           </form>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -479,9 +485,9 @@
       <!-- TAB 10: DELIVERY CHALLAN -->
       <section id="tab-valves" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Achyuth Enterprises Delivery Challan (<span id="lblMonthValve"></span>)</h2><button type="button" onclick="exportValveInvoiceExcel()" class="bg-indigo-600 text-white text-xs font-bold px-4 py-1.5 rounded-lg">Export Monthly Delivery Challan Excel</button></div>
+          <div class="flex justify-between items-center mb-3 border-b pb-2"><h2 class="text-base font-bold text-blue-950">Achyuth Enterprises Delivery Challan (<span id="lblMonthValve"></span>)</h2><div class="flex gap-2"><button type="button" onclick="resetValveForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Clear</button><button type="button" onclick="exportValveInvoiceExcel()" class="bg-indigo-600 text-white text-xs font-bold px-4 py-1.5 rounded-lg">Export Monthly Delivery Challan Excel</button></div></div>
           <form id="valveForm" class="grid grid-cols-1 md:grid-cols-7 gap-3">
-            <input type="hidden" id="valveEditId" /><input type="date" id="valveDate" required class="border rounded-lg px-2.5 py-2 text-sm" /><input type="text" id="valveDesc" placeholder="Description *" required class="md:col-span-2 border rounded-lg px-2.5 py-2 text-sm font-semibold" /><input type="number" id="valveQty" step="any" oninput="recalcValve()" value="1" class="border rounded-lg px-2.5 py-2 text-sm font-bold" /><input type="number" id="valveRate" step="any" oninput="recalcValve()" value="0" class="border rounded-lg px-2.5 py-2 text-sm font-bold" /><input type="number" id="valveTrn" step="any" oninput="recalcValve()" value="0" class="border rounded-lg px-2.5 py-2 text-sm" /><input type="number" id="valveAmount" step="any" required class="border rounded-lg px-2.5 py-2 text-sm font-extrabold bg-emerald-50" /><div class="md:col-span-7 flex gap-2"><input type="text" id="valveRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm flex-1" /><button type="submit" class="bg-blue-900 text-white font-bold rounded-lg px-5 py-2 text-sm">Save Challan</button></div>
+            <input type="hidden" id="valveEditId" /><input type="date" id="valveDate" required class="border rounded-lg px-2.5 py-2 text-sm" /><input type="text" id="valveDesc" placeholder="Description *" required class="md:col-span-2 border rounded-lg px-2.5 py-2 text-sm font-semibold" /><input type="number" id="valveQty" step="any" oninput="recalcValve()" value="1" class="border rounded-lg px-2.5 py-2 text-sm font-bold" /><input type="number" id="valveRate" step="any" oninput="recalcValve()" value="0" class="border rounded-lg px-2.5 py-2 text-sm font-bold" /><input type="number" id="valveTrn" step="any" oninput="recalcValve()" value="0" class="border rounded-lg px-2.5 py-2 text-sm" /><input type="number" id="valveAmount" step="any" required class="border rounded-lg px-2.5 py-2 text-sm font-extrabold bg-emerald-50" /><div class="md:col-span-7 flex gap-2"><input type="text" id="valveRemark" placeholder="Remark" class="border rounded-lg px-3 py-2 text-sm flex-1" /><button type="submit" id="saveValveBtn" class="bg-blue-900 text-white font-bold rounded-lg px-5 py-2 text-sm">Save Challan</button></div>
           </form>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -492,12 +498,35 @@
       <!-- TAB 11: MASTER PLAN -->
       <section id="tab-masterplan" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print">
-          <form id="planForm" class="grid grid-cols-1 md:grid-cols-5 gap-3"><input type="hidden" id="planEditId" /><input type="text" id="planZone" placeholder="Zone *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="planScope" placeholder="Scope *" required class="border rounded-lg px-3 py-2 text-sm md:col-span-2" /><select id="planStatus" class="border rounded-lg px-3 py-2 text-sm font-semibold"><option value="In Progress">In Progress</option><option value="Completed">Completed</option><option value="Planned">Planned</option></select><div class="flex gap-2"><input type="text" id="planRemarks" placeholder="Remarks" class="border rounded-lg px-3 py-2 text-sm w-full" /><button type="submit" class="bg-blue-900 text-white font-semibold rounded-lg px-4 py-2 text-sm">Save</button></div></form>
+          <div class="flex justify-end mb-2"><button type="button" onclick="resetPlanForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1 rounded-lg">Clear</button></div>
+          <form id="planForm" class="grid grid-cols-1 md:grid-cols-5 gap-3"><input type="hidden" id="planEditId" /><input type="text" id="planZone" placeholder="Zone *" required class="border rounded-lg px-3 py-2 text-sm" /><input type="text" id="planScope" placeholder="Scope *" required class="border rounded-lg px-3 py-2 text-sm md:col-span-2" /><select id="planStatus" class="border rounded-lg px-3 py-2 text-sm font-semibold"><option value="In Progress">In Progress</option><option value="Completed">Completed</option><option value="Planned">Planned</option></select><div class="flex gap-2"><input type="text" id="planRemarks" placeholder="Remarks" class="border rounded-lg px-3 py-2 text-sm w-full" /><button type="submit" id="savePlanBtn" class="bg-blue-900 text-white font-semibold rounded-lg px-4 py-2 text-sm">Save</button></div></form>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto"><table class="w-full text-left border-collapse text-sm"><thead><tr class="bg-slate-100 text-slate-700 border-b text-xs uppercase"><th class="p-2.5">Zone</th><th class="p-2.5">Scope</th><th class="p-2.5">Status</th><th class="p-2.5">Remarks</th><th class="p-2.5 no-print">Action</th></tr></thead><tbody id="planTbody"></tbody></table></div>
       </section>
 
     </main>
+  </div>
+
+  <!-- ==================== LIVE CAMERA MODAL ==================== -->
+  <div id="cameraModal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-2xl max-w-lg w-full p-4 space-y-3 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+        <h3 class="text-sm font-bold">Live Bill Camera (Rear Lens)</h3>
+        <button type="button" onclick="closeBillCamera()" class="text-slate-300 hover:text-white text-sm font-bold">✕ Close</button>
+      </div>
+      <div class="relative bg-black rounded-xl overflow-hidden aspect-[4/3]">
+        <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+        <canvas id="cameraCanvas" class="hidden"></canvas>
+      </div>
+      <p id="cameraErr" class="text-xs text-rose-400 hidden"></p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="switchCameraFacing()" class="bg-slate-700 hover:bg-slate-600 text-xs font-bold px-3 py-2 rounded-lg">🔄 Switch Camera</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeBillCamera()" class="bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-3.5 py-2 rounded-lg">Cancel</button>
+          <button type="button" onclick="captureBillPhoto()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-lg shadow">📸 Capture & Attach</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="imgModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4"><img id="modalImg" src="" class="max-h-[90vh] max-w-[95vw] rounded-lg" /></div>
@@ -518,7 +547,7 @@
         document.getElementById("loginErr").classList.remove("hidden");
       }
     });
-    function logoutAdmin() { sessionStorage.removeItem("ae_admin_auth"); location.reload(); }
+    function logoutAdmin() { closeBillCamera(); sessionStorage.removeItem("ae_admin_auth"); location.reload(); }
 
     const firebaseConfig = {
       apiKey: "AIzaSyDhfFLAehx5B_rPZ67_R94jVeByUnFK0qM",
@@ -546,6 +575,7 @@
     function isSameMonth(d, ym) { return !ym || String(d || '').startsWith(ym); }
     function colLetter(n) { let s=''; while(n>0){ let m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-m)/26);} return s; }
     function makeBorderThin() { const t={style:'thin',color:{argb:'FFCBD5E1'}}; return {top:t,left:t,bottom:t,right:t}; }
+    function escapeHtmlText(str) { return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
     const CODE_WEIGHTS = { "": 0, "A": 0, "1/2": 0.5, "P": 1.0, "P+1/2": 1.5, "P+P": 2.0, "P+P+1/2": 2.5 };
     const CODE_CLASSES = { "": "code-EMPTY", "A": "code-A", "1/2": "code-H", "P": "code-P", "P+1/2": "code-P12", "P+P": "code-PP", "P+P+1/2": "code-PP12" };
@@ -561,17 +591,55 @@
     let advFromVal = '', advToVal = '', pfFromVal = '', pfToVal = '';
     let currentEditingPhotos = [];
 
+    let cameraStream = null;
+    let cameraFacingMode = 'environment';
+
+    async function openBillCamera() {
+      const modal = document.getElementById('cameraModal');
+      const errEl = document.getElementById('cameraErr');
+      const video = document.getElementById('cameraVideo');
+      errEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errEl.textContent = 'Live camera API not supported in this browser. Use the file picker next to it.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      stopCameraStream();
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: cameraFacingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        video.srcObject = cameraStream;
+      } catch (err) {
+        errEl.textContent = 'Camera permission denied or unavailable. Use the file picker next to it.';
+        errEl.classList.remove('hidden');
+      }
+    }
+    function stopCameraStream() { if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; } }
+    function closeBillCamera() { stopCameraStream(); document.getElementById('cameraModal').classList.add('hidden'); }
+    async function switchCameraFacing() { cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment'; await openBillCamera(); }
+    function captureBillPhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      if (!video.videoWidth || !video.videoHeight) return;
+      const maxW = 700, scale = video.videoWidth > maxW ? maxW / video.videoWidth : 1;
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      currentEditingPhotos.push(canvas.toDataURL('image/jpeg', 0.58));
+      renderExistingBillPhotos();
+      document.getElementById('photoStatus').textContent = `Captured live photo • Total attached: ${currentEditingPhotos.length}`;
+      closeBillCamera();
+    }
+
     function getWorkerPayrollGroup(wid, name) {
       if (payrollGroupCache[wid]) return payrollGroupCache[wid];
       const n = String(name || '').toLowerCase().trim();
       return MONTHLY_PAYROLL_KEYS.some(k => n.includes(k)) ? 'monthly' : '15day';
     }
-
-    function setWorkerPayrollGroup(wid, grp) {
-      payrollGroupCache[wid] = grp;
-      db.ref('payroll_groups/' + wid).set(grp);
-      renderAllTables();
-    }
+    function setWorkerPayrollGroup(wid, grp) { payrollGroupCache[wid] = grp; db.ref('payroll_groups/' + wid).set(grp); renderAllTables(); }
 
     function syncRangeInputs() {
       document.querySelectorAll('[data-adv-from]').forEach(el => { el.value = advFromVal; });
@@ -579,20 +647,13 @@
       document.querySelectorAll('[data-pf-from]').forEach(el => { el.value = pfFromVal; });
       document.querySelectorAll('[data-pf-to]').forEach(el => { el.value = pfToVal; });
     }
-
     function setAdvRangeFromInput(val) { advFromVal = val || ''; syncRangeInputs(); renderAllTables(); }
     function setAdvRangeToInput(val) { advToVal = val || ''; syncRangeInputs(); renderAllTables(); }
     function setPfRangeFromInput(val) { pfFromVal = val || ''; syncRangeInputs(); renderAllTables(); }
     function setPfRangeToInput(val) { pfToVal = val || ''; syncRangeInputs(); renderAllTables(); }
-
     function resetPfToFullMonth() {
-      const ym = getSelectedMonth();
-      const [y, m] = ym.split('-').map(Number);
-      const dim = new Date(y, m, 0).getDate();
-      pfFromVal = `${ym}-01`;
-      pfToVal = `${ym}-${String(dim).padStart(2, '0')}`;
-      syncRangeInputs();
-      renderAllTables();
+      const ym = getSelectedMonth(); const [y, m] = ym.split('-').map(Number); const dim = new Date(y, m, 0).getDate();
+      pfFromVal = `${ym}-01`; pfToVal = `${ym}-${String(dim).padStart(2, '0')}`; syncRangeInputs(); renderAllTables();
     }
 
     function getAdvanceTotalsMap() {
@@ -606,35 +667,19 @@
     }
 
     function getPfGrossForWorker(wid, w, _ignoredGross, dim) {
-      const ym = getSelectedMonth();
-      const pt = w.payType || 'daily';
-      const rate = Number(w.rate || 600);
-      const wa = monthAttCache[wid] || {};
-
+      const ym = getSelectedMonth(); const pt = w.payType || 'daily'; const rate = Number(w.rate || 600); const wa = monthAttCache[wid] || {};
       const fromStr = (pfFromVal && pfFromVal.startsWith(ym)) ? pfFromVal : `${ym}-01`;
       const toStr = (pfToVal && pfToVal.startsWith(ym)) ? pfToVal : `${ym}-${String(dim).padStart(2, '0')}`;
-
       const sD = Math.max(1, Math.min(dim, Number(fromStr.slice(8, 10)) || 1));
       const eD = Math.max(sD, Math.min(dim, Number(toStr.slice(8, 10)) || dim));
-
-      let pfDays = 0;
-      let pfAbsent = 0;
-      for (let d = sD; d <= eD; d++) {
-        const c = wa[String(d).padStart(2, '0')] || '';
-        pfDays += (CODE_WEIGHTS[c] || 0);
-        if (c === 'A') pfAbsent += 1;
-      }
-
+      let pfDays = 0, pfAbsent = 0;
+      for (let d = sD; d <= eD; d++) { const c = wa[String(d).padStart(2, '0')] || ''; pfDays += (CODE_WEIGHTS[c] || 0); if (c === 'A') pfAbsent += 1; }
       if (pt === 'monthly') {
         const lr = monthLeavePolicyCache[wid] || 'full';
-        if (lr === 'deduct') {
-          const spanDays = eD - sD + 1;
-          return Math.round((rate / dim) * Math.max(0, spanDays - pfAbsent));
-        }
+        if (lr === 'deduct') return Math.round((rate / dim) * Math.max(0, (eD - sD + 1) - pfAbsent));
         if (sD === 1 && eD === dim) return Math.round(rate);
         return Math.round((rate / dim) * pfDays);
       }
-
       return Math.round(pfDays * rate);
     }
 
@@ -661,41 +706,24 @@
     }
 
     function syncHalfDateDefaults() {
-      const ym = getSelectedMonth();
-      const [y, m] = ym.split('-').map(Number);
-      const dim = new Date(y, m, 0).getDate();
+      const ym = getSelectedMonth(); const [y, m] = ym.split('-').map(Number); const dim = new Date(y, m, 0).getDate();
       const cycle = document.getElementById('halfCycleSelect')?.value || 'h1';
-      const fromEl = document.getElementById('halfFromDate');
-      const toEl = document.getElementById('halfToDate');
-
+      const fromEl = document.getElementById('halfFromDate'), toEl = document.getElementById('halfToDate');
       if (!advFromVal || !advFromVal.startsWith(ym)) advFromVal = `${ym}-01`;
       if (!advToVal || !advToVal.startsWith(ym)) advToVal = `${ym}-${String(dim).padStart(2, '0')}`;
       if (!pfFromVal || !pfFromVal.startsWith(ym)) pfFromVal = `${ym}-01`;
       if (!pfToVal || !pfToVal.startsWith(ym)) pfToVal = `${ym}-${String(dim).padStart(2, '0')}`;
       syncRangeInputs();
-
       if (!fromEl || !toEl) return;
-      if (cycle === 'h2') {
-        fromEl.value = `${ym}-16`;
-        toEl.value = `${ym}-${String(dim).padStart(2, '0')}`;
-      } else if (cycle === 'all') {
-        fromEl.value = `${ym}-01`;
-        toEl.value = `${ym}-${String(dim).padStart(2, '0')}`;
-      } else {
-        fromEl.value = `${ym}-01`;
-        toEl.value = `${ym}-${String(Math.min(15, dim)).padStart(2, '0')}`;
-      }
+      if (cycle === 'h2') { fromEl.value = `${ym}-16`; toEl.value = `${ym}-${String(dim).padStart(2, '0')}`; }
+      else if (cycle === 'all') { fromEl.value = `${ym}-01`; toEl.value = `${ym}-${String(dim).padStart(2, '0')}`; }
+      else { fromEl.value = `${ym}-01`; toEl.value = `${ym}-${String(Math.min(15, dim)).padStart(2, '0')}`; }
     }
-
     function applyHalfCyclePreset() { syncHalfDateDefaults(); renderSplitPayrollTables(); }
-
     function getHalfDateRange() {
-      const ym = getSelectedMonth();
-      const [y, m] = ym.split('-').map(Number);
-      const dim = new Date(y, m, 0).getDate();
+      const ym = getSelectedMonth(); const [y, m] = ym.split('-').map(Number); const dim = new Date(y, m, 0).getDate();
       const fromVal = document.getElementById('halfFromDate')?.value || `${ym}-01`;
       const toVal = document.getElementById('halfToDate')?.value || `${ym}-${String(Math.min(15, dim)).padStart(2, '0')}`;
-
       let startD = 1, endD = Math.min(15, dim);
       if (fromVal.startsWith(ym)) startD = Math.max(1, Math.min(dim, Number(fromVal.slice(8, 10)) || 1));
       if (toVal.startsWith(ym)) endD = Math.max(startD, Math.min(dim, Number(toVal.slice(8, 10)) || dim));
@@ -714,9 +742,7 @@
 
     let attL=null, advL=null, polL=null;
     function loadMonthlyData() {
-      syncMonthLabels();
-      syncHalfDateDefaults();
-      const ym = getSelectedMonth();
+      syncMonthLabels(); syncHalfDateDefaults(); const ym = getSelectedMonth();
       if(attL) attL.off(); if(advL) advL.off(); if(polL) polL.off();
       attL = db.ref('attendance_monthly/'+ym); attL.on('value', s => { monthAttCache = s.val() || {}; renderPayrollTable(); renderPayrollSummaryTab(); renderSplitPayrollTables(); renderAttDaysTable(); updateDashboardKPIs(); });
       polL = db.ref('leave_policy/'+ym); polL.on('value', s => { monthLeavePolicyCache = s.val() || {}; renderPayrollTable(); renderPayrollSummaryTab(); updateDashboardKPIs(); });
@@ -725,122 +751,64 @@
     }
 
     function getSummaryRowsData(scope) {
-      const ym = getSelectedMonth();
-      const [y,m] = ym.split('-').map(Number);
-      const dim = new Date(y,m,0).getDate();
+      const ym = getSelectedMonth(); const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
       let startD = 1, endD = dim, filterMode = 'all';
-
       if (scope === 'monthly') filterMode = 'monthly';
       else if (scope === '15day_h1') { filterMode = '15day'; startD = 1; endD = Math.min(15, dim); }
       else if (scope === '15day_h2') { filterMode = '15day'; startD = 16; endD = dim; }
-
       const advMap = getAdvanceTotalsMap();
-      const list = Object.entries(workersCache)
-        .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
-        .filter(([wid,w],i)=>{
-          if (!matchesWorkerSearch(w,i)) return false;
-          const grp = getWorkerPayrollGroup(wid, w.name);
-          if (filterMode === 'monthly') return grp === 'monthly';
-          if (filterMode === '15day') return grp === '15day';
-          return true;
-        });
-
-      return list.map(([wid,w],idx)=>{
-        const wa = monthAttCache[wid]||{};
+      const list = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([wid,w],i)=>{
+        if (!matchesWorkerSearch(w,i)) return false;
         const grp = getWorkerPayrollGroup(wid, w.name);
-        const pt = w.payType||'daily';
-        const rate = Number(w.rate||600);
-        const lr = monthLeavePolicyCache[wid]||'full';
+        if (filterMode === 'monthly') return grp === 'monthly';
+        if (filterMode === '15day') return grp === '15day';
+        return true;
+      });
+      return list.map(([wid,w],idx)=>{
+        const wa = monthAttCache[wid]||{}, grp = getWorkerPayrollGroup(wid, w.name), pt = w.payType||'daily', rate = Number(w.rate||600), lr = monthLeavePolicyCache[wid]||'full';
         let days = 0, night = 0, abs = 0;
         for (let d = startD; d <= endD; d++) {
           const c = wa[String(d).padStart(2,'0')]||'';
-          if (c === 'P') days += 1;
-          else if (c === '1/2') days += 0.5;
+          if (c === 'P') days += 1; else if (c === '1/2') days += 0.5;
           else if (c === 'P+1/2') { days += 1; night += 0.5; }
           else if (c === 'P+P') { days += 1; night += 1; }
           else if (c === 'P+P+1/2') { days += 1; night += 1.5; }
           else if (c === 'A') abs += 1;
         }
         const totalDays = days + night;
-        const gross = (filterMode === 'all' && pt === 'monthly')
-          ? (lr === 'deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate))
-          : Math.round(totalDays * rate);
-        const adv = advMap[wid]||0;
-        const pfGross = getPfGrossForWorker(wid, w, 0, dim);
-        const pf = Math.round(pfGross * 0.12);
-        const net = gross - adv - pf;
+        const gross = (filterMode === 'all' && pt === 'monthly') ? (lr === 'deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(totalDays * rate);
+        const adv = advMap[wid]||0, pf = Math.round(getPfGrossForWorker(wid, w, 0, dim) * 0.12), net = gross - adv - pf;
         return { wid, sr: w.sr||idx+1, name: w.name, grp, days, night, totalDays, gross, adv, pf, net };
       });
     }
 
     function renderPayrollSummaryTab() {
-      const scope = document.getElementById('summaryScopeSelect')?.value || 'all';
-      const rows = getSummaryRowsData(scope);
-      const tb = document.getElementById('paySummaryTbody');
+      const scope = document.getElementById('summaryScopeSelect')?.value || 'all', rows = getSummaryRowsData(scope), tb = document.getElementById('paySummaryTbody');
       let tD=0, tN=0, tTD=0, tG=0, tA=0, tP=0, tNet=0;
       tb.innerHTML = rows.map(r => {
         tD+=r.days; tN+=r.night; tTD+=r.totalDays; tG+=r.gross; tA+=r.adv; tP+=r.pf; tNet+=r.net;
-        return `<tr>
-          <td class="p-2.5">${r.sr}</td>
-          <td class="p-2.5 font-semibold whitespace-nowrap">${r.name}</td>
-          <td class="p-2.5">
-            <select onchange="setWorkerPayrollGroup('${r.wid}', this.value)" class="border rounded px-1.5 py-0.5 text-xs font-bold ${r.grp==='monthly'?'bg-emerald-50 text-emerald-900':'bg-blue-50 text-blue-900'}">
-              <option value="monthly" ${r.grp==='monthly'?'selected':''}>Monthly</option>
-              <option value="15day" ${r.grp==='15day'?'selected':''}>15-Day</option>
-            </select>
-          </td>
-          <td class="p-2.5 text-right">${r.days}</td><td class="p-2.5 text-right">${r.night}</td><td class="p-2.5 text-right font-bold bg-slate-50">${r.totalDays}</td><td class="p-2.5 text-right font-bold text-emerald-800">₹${r.gross.toLocaleString('en-IN')}</td><td class="p-2.5 text-right text-amber-800">₹${r.adv.toLocaleString('en-IN')}</td><td class="p-2.5 text-right text-rose-800">₹${r.pf.toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-extrabold text-blue-950">₹${r.net.toLocaleString('en-IN')}</td>
-        </tr>`;
+        return `<tr><td class="p-2.5">${r.sr}</td><td class="p-2.5 font-semibold whitespace-nowrap">${escapeHtmlText(r.name)}</td><td class="p-2.5"><select onchange="setWorkerPayrollGroup('${r.wid}', this.value)" class="border rounded px-1.5 py-0.5 text-xs font-bold ${r.grp==='monthly'?'bg-emerald-50 text-emerald-900':'bg-blue-50 text-blue-900'}"><option value="monthly" ${r.grp==='monthly'?'selected':''}>Monthly</option><option value="15day" ${r.grp==='15day'?'selected':''}>15-Day</option></select></td><td class="p-2.5 text-right">${r.days}</td><td class="p-2.5 text-right">${r.night}</td><td class="p-2.5 text-right font-bold bg-slate-50">${r.totalDays}</td><td class="p-2.5 text-right font-bold text-emerald-800">₹${r.gross.toLocaleString('en-IN')}</td><td class="p-2.5 text-right text-amber-800">₹${r.adv.toLocaleString('en-IN')}</td><td class="p-2.5 text-right text-rose-800">₹${r.pf.toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-extrabold text-blue-950">₹${r.net.toLocaleString('en-IN')}</td></tr>`;
       }).join('');
       document.getElementById('paySummaryTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right">TOTAL</td><td class="p-3 text-right">${tD}</td><td class="p-3 text-right">${tN}</td><td class="p-3 text-right">${tTD}</td><td class="p-3 text-right">₹${tG.toLocaleString('en-IN')}</td><td class="p-3 text-right">₹${tA.toLocaleString('en-IN')}</td><td class="p-3 text-right">₹${tP.toLocaleString('en-IN')}</td><td class="p-3 text-right">₹${tNet.toLocaleString('en-IN')}</td></tr>`;
     }
 
     async function exportPayrollSummaryExcel(scope) {
-      const ym = getSelectedMonth();
-      const rows = getSummaryRowsData(scope);
-      const wb = new ExcelJS.Workbook();
-      const bt = makeBorderThin();
-      const label = scope === 'monthly' ? '1-Month' : 'All Crew';
-      const ws = wb.addWorksheet(`Summary (${label})`.slice(0,31));
+      const ym = getSelectedMonth(), rows = getSummaryRowsData(scope), wb = new ExcelJS.Workbook(), bt = makeBorderThin();
+      const label = scope === 'monthly' ? '1-Month' : 'All Crew', ws = wb.addWorksheet(`Summary (${label})`.slice(0,31));
       ws.mergeCells('A1:J1'); ws.getCell('A1').value = `ACHYUTH ENTERPRISES — PAYROLL SUMMARY (${label} • ${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
-      const hRow = ws.getRow(3); hRow.values = ['Sr.', 'Worker Name', 'Group', 'Days', 'Night', 'Total Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay'];
-      hRow.eachCell(c => { c.font = { bold: true }; c.border = bt; });
-
-      rows.forEach((r, i) => {
-        const rN = 4 + i;
-        const row = ws.getRow(rN);
-        row.values = [r.sr, r.name, r.grp === 'monthly' ? 'Monthly' : '15-Day', r.days, r.night, { formula: `D${rN}+E${rN}` }, r.gross, r.adv, r.pf, { formula: `G${rN}-H${rN}-I${rN}` }];
-        row.eachCell((c, cn) => { c.border = bt; if (cn >= 7) c.numFmt = '₹#,##0'; });
-      });
-
-      const endR = 3 + Math.max(rows.length, 1);
-      const totR = ws.getRow(endR+1);
+      const hRow = ws.getRow(3); hRow.values = ['Sr.', 'Worker Name', 'Group', 'Days', 'Night', 'Total Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay']; hRow.eachCell(c => { c.font = { bold: true }; c.border = bt; });
+      rows.forEach((r, i) => { const rN = 4 + i, row = ws.getRow(rN); row.values = [r.sr, r.name, r.grp === 'monthly' ? 'Monthly' : '15-Day', r.days, r.night, { formula: `D${rN}+E${rN}` }, r.gross, r.adv, r.pf, { formula: `G${rN}-H${rN}-I${rN}` }]; row.eachCell((c, cn) => { c.border = bt; if (cn >= 7) c.numFmt = '₹#,##0'; }); });
+      const endR = 3 + Math.max(rows.length, 1), totR = ws.getRow(endR+1);
       totR.getCell(2).value = 'TOTAL';
-      totR.getCell(4).value = { formula: `SUM(D4:D${endR})` };
-      totR.getCell(5).value = { formula: `SUM(E4:E${endR})` };
-      totR.getCell(6).value = { formula: `SUM(F4:F${endR})` };
-      totR.getCell(7).value = { formula: `SUM(G4:G${endR})` };
-      totR.getCell(8).value = { formula: `SUM(H4:H${endR})` };
-      totR.getCell(9).value = { formula: `SUM(I4:I${endR})` };
-      totR.getCell(10).value = { formula: `SUM(J4:J${endR})` };
-      totR.eachCell({ includeEmpty: true }, (c, cn) => { c.font = { bold: true }; c.border = bt; if (cn >= 7) c.numFmt = '₹#,##0'; });
+      for (let c = 4; c <= 10; c++) { const col = colLetter(c); totR.getCell(c).value = { formula: `SUM(${col}4:${col}${endR})` }; if (c >= 7) totR.getCell(c).numFmt = '₹#,##0'; }
+      totR.eachCell({ includeEmpty: true }, c => { c.font = { bold: true }; c.border = bt; });
       ws.columns = [{width:7},{width:26},{width:12},{width:10},{width:10},{width:12},{width:14},{width:14},{width:14},{width:15}];
-
-      const buf = await wb.xlsx.writeBuffer();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf]));
-      a.download = `Achyuth_Payroll_Summary_${scope}_${ym}.xlsx`;
-      a.click();
+      const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf])); a.download = `Achyuth_Payroll_Summary_${scope}_${ym}.xlsx`; a.click();
     }
 
     function updateDashboardKPIs() {
-      const ym = getSelectedMonth();
-      const [y, m] = ym.split('-').map(Number);
-      const dim = new Date(y, m, 0).getDate();
-      const cur = getLocalDateStr();
-      const tdk = cur.slice(0,7)===ym ? cur.slice(8,10) : null;
+      const ym = getSelectedMonth(), [y, m] = ym.split('-').map(Number), dim = new Date(y, m, 0).getDate(), cur = getLocalDateStr(), tdk = cur.slice(0,7)===ym ? cur.slice(8,10) : null;
       const advMap = getAdvanceTotalsMap();
-
       let gGross=0, gAdv=0, gPf=0, gNet=0, present=0;
       Object.entries(workersCache).forEach(([wid, w]) => {
         const wa = monthAttCache[wid] || {};
@@ -849,16 +817,11 @@
         for(let d=1;d<=dim;d++){ const c=wa[String(d).padStart(2,'0')]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='A') abs++; }
         const pt = w.payType||'daily', rate = Number(w.rate||600), lr = monthLeavePolicyCache[wid]||'full';
         const gross = pt==='monthly' ? (lr==='deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(days*rate);
-        const adv = advMap[wid]||0;
-        const pfGross = getPfGrossForWorker(wid, w, 0, dim);
-        const pf = Math.round(pfGross * 0.12);
+        const adv = advMap[wid]||0, pf = Math.round(getPfGrossForWorker(wid, w, 0, dim) * 0.12);
         gGross+=gross; gAdv+=adv; gPf+=pf; gNet+=(gross-adv-pf);
       });
-
       let billsSum=0; Object.values(billsCache).filter(b=>isSameMonth(b.date,ym)).forEach(b=>billsSum+=Number(b.amount||0));
-      let opsSum=0;
-      [jcbCache,machCache,dispCache,trnCache].forEach(c=>Object.values(c).filter(x=>isSameMonth(x.date,ym)).forEach(x=>opsSum+=Number(x.amount||0)));
-
+      let opsSum=0; [jcbCache,machCache,dispCache,trnCache].forEach(c=>Object.values(c).filter(x=>isSameMonth(x.date,ym)).forEach(x=>opsSum+=Number(x.amount||0)));
       document.getElementById('kpiWorkers').textContent = Object.keys(workersCache).length;
       document.getElementById('kpiPresent').textContent = present;
       document.getElementById('kpiNetPay').textContent = '₹'+gNet.toLocaleString('en-IN');
@@ -868,217 +831,120 @@
     }
 
     function renderPayrollTable() {
-      const ym = getSelectedMonth(); if(!ym) return;
-      const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
+      const ym = getSelectedMonth(); if(!ym) return; const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">Group</th><th class="p-2 text-right">Rate/Sal</th><th class="p-2">Leave Rule</th>`;
       for(let d=1;d<=dim;d++) hh += `<th class="p-1 text-center">${d}</th>`;
       hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-rose-100">PF (12%)</th><th class="p-2 text-right bg-blue-100">Net Pay</th><th class="p-2">Account</th><th class="p-2">IFSC</th></tr>`;
       document.getElementById('payrollThead').innerHTML = hh;
-
-      const advMap = getAdvanceTotalsMap();
-      const sorted = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
-
+      const advMap = getAdvanceTotalsMap(), sorted = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
       let bh='', tDays=0, tGross=0, tAdv=0, tPf=0, tNet=0;
       sorted.forEach(([wid,w],idx)=>{
-        const wa = monthAttCache[wid]||{}; const grp = getWorkerPayrollGroup(wid, w.name); const pt = w.payType||'daily'; const rate = Number(w.rate||600); const lr = monthLeavePolicyCache[wid]||'full';
+        const wa = monthAttCache[wid]||{}, grp = getWorkerPayrollGroup(wid, w.name), pt = w.payType||'daily', rate = Number(w.rate||600), lr = monthLeavePolicyCache[wid]||'full';
         let days=0, abs=0, cells='';
         for(let d=1;d<=dim;d++){
-          const dk=String(d).padStart(2,'0'); const c=wa[dk]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='A') abs++;
-          cells += `<td class="p-0.5 text-center"><select onchange="updateDayCode('${wid}','${dk}',this)" class="att-cell ${CODE_CLASSES[c]||'code-EMPTY'}">
-            <option value="" ${c===''?'selected':''}>-</option>
-            <option value="P" ${c==='P'?'selected':''}>P</option>
-            <option value="P+1/2" ${c==='P+1/2'?'selected':''}>P+1/2</option>
-            <option value="P+P" ${c==='P+P'?'selected':''}>P+P</option>
-            <option value="P+P+1/2" ${c==='P+P+1/2'?'selected':''}>P+P+1/2</option>
-            <option value="1/2" ${c==='1/2'?'selected':''}>1/2</option>
-            <option value="A" ${c==='A'?'selected':''}>A</option>
-          </select></td>`;
+          const dk=String(d).padStart(2,'0'), c=wa[dk]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='A') abs++;
+          cells += `<td class="p-0.5 text-center"><select onchange="updateDayCode('${wid}','${dk}',this)" class="att-cell ${CODE_CLASSES[c]||'code-EMPTY'}"><option value="" ${c===''?'selected':''}>-</option><option value="P" ${c==='P'?'selected':''}>P</option><option value="P+1/2" ${c==='P+1/2'?'selected':''}>P+1/2</option><option value="P+P" ${c==='P+P'?'selected':''}>P+P</option><option value="P+P+1/2" ${c==='P+P+1/2'?'selected':''}>P+P+1/2</option><option value="1/2" ${c==='1/2'?'selected':''}>1/2</option><option value="A" ${c==='A'?'selected':''}>A</option></select></td>`;
         }
         const gross = pt==='monthly' ? (lr==='deduct' ? Math.round((rate/dim)*Math.max(0,dim-abs)) : Math.round(rate)) : Math.round(days*rate);
-        const adv = advMap[wid]||0;
-        const pfGross = getPfGrossForWorker(wid, w, 0, dim);
-        const pf = Math.round(pfGross * 0.12);
-        const net = gross - adv - pf;
+        const adv = advMap[wid]||0, pf = Math.round(getPfGrossForWorker(wid, w, 0, dim) * 0.12), net = gross - adv - pf;
         tDays+=days; tGross+=gross; tAdv+=adv; tPf+=pf; tNet+=net;
-        bh += `<tr>
-          <td class="p-2 sticky-col-1 font-semibold">${w.sr||idx+1}</td>
-          <td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td>
-          <td class="p-2">
-            <select onchange="setWorkerPayrollGroup('${wid}', this.value)" class="border rounded px-1 py-0.5 text-[10px] font-bold ${grp==='monthly'?'bg-emerald-50 text-emerald-900':'bg-blue-50 text-blue-900'}">
-              <option value="monthly" ${grp==='monthly'?'selected':''}>Monthly</option>
-              <option value="15day" ${grp==='15day'?'selected':''}>15-Day</option>
-            </select>
-          </td>
-          <td class="p-2 text-right font-bold">₹${rate.toLocaleString('en-IN')}</td><td class="p-2">${pt==='monthly'?`<select onchange="db.ref('leave_policy/${ym}/${wid}').set(this.value)" class="border rounded text-xs"><option value="full" ${lr==='full'?'selected':''}>Full</option><option value="deduct" ${lr==='deduct'?'selected':''}>Deduct (-${abs}A)</option></select>`:'-'}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right font-semibold text-rose-800 bg-rose-50/50">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td><td class="p-2 font-mono text-xs">${w.account||'-'}</td><td class="p-2 font-mono text-xs">${w.ifsc||'-'}</td>
-        </tr>`;
+        bh += `<tr><td class="p-2 sticky-col-1 font-semibold">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${escapeHtmlText(w.name)}</td><td class="p-2"><select onchange="setWorkerPayrollGroup('${wid}', this.value)" class="border rounded px-1 py-0.5 text-[10px] font-bold ${grp==='monthly'?'bg-emerald-50 text-emerald-900':'bg-blue-50 text-blue-900'}"><option value="monthly" ${grp==='monthly'?'selected':''}>Monthly</option><option value="15day" ${grp==='15day'?'selected':''}>15-Day</option></select></td><td class="p-2 text-right font-bold">₹${rate.toLocaleString('en-IN')}</td><td class="p-2">${pt==='monthly'?`<select onchange="db.ref('leave_policy/${ym}/${wid}').set(this.value)" class="border rounded text-xs"><option value="full" ${lr==='full'?'selected':''}>Full</option><option value="deduct" ${lr==='deduct'?'selected':''}>Deduct (-${abs}A)</option></select>`:'-'}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right font-semibold text-rose-800 bg-rose-50/50">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td><td class="p-2 font-mono text-xs">${w.account||'-'}</td><td class="p-2 font-mono text-xs">${w.ifsc||'-'}</td></tr>`;
       });
       document.getElementById('payrollTbody').innerHTML = bh;
-      document.getElementById('sumTotalDays').textContent = tDays;
-      document.getElementById('sumGrossSalary').textContent = '₹'+tGross.toLocaleString('en-IN');
-      document.getElementById('sumTotalAdvance').textContent = '₹'+tAdv.toLocaleString('en-IN');
-      document.getElementById('sumTotalPf').textContent = '₹'+tPf.toLocaleString('en-IN');
+      document.getElementById('sumTotalDays').textContent = tDays; document.getElementById('sumGrossSalary').textContent = '₹'+tGross.toLocaleString('en-IN');
+      document.getElementById('sumTotalAdvance').textContent = '₹'+tAdv.toLocaleString('en-IN'); document.getElementById('sumTotalPf').textContent = '₹'+tPf.toLocaleString('en-IN');
       document.getElementById('sumNetPayable').textContent = '₹'+tNet.toLocaleString('en-IN');
     }
 
     function buildSplitPayrollTable(theadId, tbodyId, mode) {
-      const ym = getSelectedMonth(); if(!ym) return;
-      const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
+      const ym = getSelectedMonth(); if(!ym) return; const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
       const { startD, endD } = mode === '15day' ? getHalfDateRange() : { startD: 1, endD: dim };
-
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">Group</th><th class="p-2 text-right">Rate</th>`;
       for (let d = startD; d <= endD; d++) hh += `<th class="p-1 text-center">${d}</th>`;
       hh += `<th class="p-2 text-right bg-slate-200">Days</th><th class="p-2 text-right bg-emerald-100">Gross</th><th class="p-2 text-right bg-amber-100">Advance</th><th class="p-2 text-right bg-rose-100">PF (12%)</th><th class="p-2 text-right bg-blue-100">Net Pay</th></tr>`;
       document.getElementById(theadId).innerHTML = hh;
-
       const advMap = getAdvanceTotalsMap();
-
-      const list = Object.entries(workersCache)
-        .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
-        .filter(([wid,w],i)=>matchesWorkerSearch(w,i) && getWorkerPayrollGroup(wid, w.name) === mode);
-
+      const list = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([wid,w],i)=>matchesWorkerSearch(w,i) && getWorkerPayrollGroup(wid, w.name) === mode);
       let bh = '';
       list.forEach(([wid,w],idx)=>{
-        const wa = monthAttCache[wid]||{}; const rate = Number(w.rate||600);
-        let days = 0, cells = '';
-        for (let d = startD; d <= endD; d++) {
-          const dk = String(d).padStart(2,'0'); const c = wa[dk]||''; days += (CODE_WEIGHTS[c]||0);
-          cells += `<td class="p-1 text-center font-bold">${c||'-'}</td>`;
-        }
-        const gross = Math.round(days * rate);
-        const adv = advMap[wid]||0;
-        const pfGross = getPfGrossForWorker(wid, w, 0, dim);
-        const pf = Math.round(pfGross * 0.12);
-        const net = gross - adv - pf;
-        bh += `<tr>
-          <td class="p-2 sticky-col-1">${w.sr||idx+1}</td>
-          <td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td>
-          <td class="p-2">
-            <select onchange="setWorkerPayrollGroup('${wid}', this.value)" class="border rounded px-1 py-0.5 text-[10px] font-bold">
-              <option value="monthly" ${mode==='monthly'?'selected':''}>Monthly</option>
-              <option value="15day" ${mode==='15day'?'selected':''}>15-Day</option>
-            </select>
-          </td>
-          <td class="p-2 text-right">₹${rate.toLocaleString('en-IN')}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right text-rose-800">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td>
-        </tr>`;
+        const wa = monthAttCache[wid]||{}, rate = Number(w.rate||600); let days = 0, cells = '';
+        for (let d = startD; d <= endD; d++) { const dk = String(d).padStart(2,'0'), c = wa[dk]||''; days += (CODE_WEIGHTS[c]||0); cells += `<td class="p-1 text-center font-bold">${c||'-'}</td>`; }
+        const gross = Math.round(days * rate), adv = advMap[wid]||0, pf = Math.round(getPfGrossForWorker(wid, w, 0, dim) * 0.12), net = gross - adv - pf;
+        bh += `<tr><td class="p-2 sticky-col-1">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${escapeHtmlText(w.name)}</td><td class="p-2"><select onchange="setWorkerPayrollGroup('${wid}', this.value)" class="border rounded px-1 py-0.5 text-[10px] font-bold"><option value="monthly" ${mode==='monthly'?'selected':''}>Monthly</option><option value="15day" ${mode==='15day'?'selected':''}>15-Day</option></select></td><td class="p-2 text-right">₹${rate.toLocaleString('en-IN')}</td>${cells}<td class="p-2 text-right font-bold bg-slate-50">${days}</td><td class="p-2 text-right font-bold text-emerald-800">₹${gross.toLocaleString('en-IN')}</td><td class="p-2 text-right text-amber-800">₹${adv.toLocaleString('en-IN')}</td><td class="p-2 text-right text-rose-800">₹${pf.toLocaleString('en-IN')}</td><td class="p-2 text-right font-extrabold text-blue-950">₹${net.toLocaleString('en-IN')}</td></tr>`;
       });
       document.getElementById(tbodyId).innerHTML = bh;
     }
-
-    function renderSplitPayrollTables() {
-      buildSplitPayrollTable('monthlyPayThead', 'monthlyPayTbody', 'monthly');
-      buildSplitPayrollTable('halfPayThead', 'halfPayTbody', '15day');
-    }
+    function renderSplitPayrollTables() { buildSplitPayrollTable('monthlyPayThead', 'monthlyPayTbody', 'monthly'); buildSplitPayrollTable('halfPayThead', 'halfPayTbody', '15day'); }
 
     async function exportSplitPayrollExcel(mode) {
-      const ym = getSelectedMonth(); const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
-      const { fromVal, toVal, startD, endD } = mode === '15day'
-        ? getHalfDateRange()
-        : { fromVal: `${ym}-01`, toVal: `${ym}-${String(dim).padStart(2,'0')}`, startD: 1, endD: dim };
-
+      const ym = getSelectedMonth(), [y,m] = ym.split('-').map(Number), dim = new Date(y,m,0).getDate();
+      const { fromVal, toVal, startD, endD } = mode === '15day' ? getHalfDateRange() : { fromVal: `${ym}-01`, toVal: `${ym}-${String(dim).padStart(2,'0')}`, startD: 1, endD: dim };
       const advMap = getAdvanceTotalsMap();
-
-      const list = Object.entries(workersCache)
-        .sort((a,b)=>(a[1].sr||999)-(b[1].sr||999))
-        .filter(([wid,w])=>getWorkerPayrollGroup(wid, w.name) === mode);
-
-      const wb = new ExcelJS.Workbook(); const bt = makeBorderThin();
-      const ws = wb.addWorksheet(mode === 'monthly' ? 'Monthly Payroll' : '15-Day Payroll');
-      ws.mergeCells('A1:H1');
-      ws.getCell('A1').value = mode === '15day'
-        ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`
-        : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
-      const h = ['Sr.', 'Worker Name', 'Rate'];
-      for (let d = startD; d <= endD; d++) h.push(d);
-      h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay');
-      ws.getRow(2).values = h;
-
-      const dayCount = endD - startD + 1;
-      const fC = colLetter(4), lC = colLetter(3+dayCount), dC = colLetter(4+dayCount), gC = colLetter(5+dayCount), aC = colLetter(6+dayCount), pC = colLetter(7+dayCount), nC = colLetter(8+dayCount);
-
+      const list = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([wid,w])=>getWorkerPayrollGroup(wid, w.name) === mode);
+      const wb = new ExcelJS.Workbook(), bt = makeBorderThin(), ws = wb.addWorksheet(mode === 'monthly' ? 'Monthly Payroll' : '15-Day Payroll');
+      ws.mergeCells('A1:H1'); ws.getCell('A1').value = mode === '15day' ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})` : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
+      const h = ['Sr.', 'Worker Name', 'Rate']; for (let d = startD; d <= endD; d++) h.push(d); h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay'); ws.getRow(2).values = h;
+      const dayCount = endD - startD + 1, fC = colLetter(4), lC = colLetter(3+dayCount), dC = colLetter(4+dayCount), gC = colLetter(5+dayCount), aC = colLetter(6+dayCount), pC = colLetter(7+dayCount), nC = colLetter(8+dayCount);
       list.forEach(([wid,w],i)=>{
-        const rN = 3+i; const wa = monthAttCache[wid]||{};
-        const vals = [w.sr||i+1, w.name, Number(w.rate||600)];
+        const rN = 3+i, wa = monthAttCache[wid]||{}, vals = [w.sr||i+1, w.name, Number(w.rate||600)];
         for (let d = startD; d <= endD; d++) vals.push(wa[String(d).padStart(2,'0')]||'');
-        const pfGross = getPfGrossForWorker(wid, w, 0, dim);
-        const pfVal = Math.round(pfGross * 0.12);
+        const pfVal = Math.round(getPfGrossForWorker(wid, w, 0, dim) * 0.12);
         vals.push(null, null, advMap[wid]||0, pfVal, null);
-        const row = ws.getRow(rN); row.values = vals;
-        const rng = `${fC}${rN}:${lC}${rN}`;
+        const row = ws.getRow(rN); row.values = vals; const rng = `${fC}${rN}:${lC}${rN}`;
         row.getCell(4+dayCount).value = { formula: `COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5` };
         row.getCell(5+dayCount).value = { formula: `ROUND(${dC}${rN}*C${rN},0)` };
         row.getCell(8+dayCount).value = { formula: `${gC}${rN}-${aC}${rN}-${pC}${rN}` };
         row.eachCell(c => c.border = bt);
-        row.getCell(5+dayCount).numFmt = '₹#,##0'; row.getCell(6+dayCount).numFmt = '₹#,##0'; row.getCell(7+dayCount).numFmt = '₹#,##0'; row.getCell(8+dayCount).numFmt = '₹#,##0';
+        [5,6,7,8].forEach(k => row.getCell(k+dayCount).numFmt = '₹#,##0');
       });
-
-      const endR = 2 + Math.max(list.length, 1);
-      const totR = ws.getRow(endR+1);
-      totR.getCell(2).value = 'TOTAL';
-      totR.getCell(4+dayCount).value = { formula: `SUM(${dC}3:${dC}${endR})` };
-      totR.getCell(5+dayCount).value = { formula: `SUM(${gC}3:${gC}${endR})` };
-      totR.getCell(6+dayCount).value = { formula: `SUM(${aC}3:${aC}${endR})` };
-      totR.getCell(7+dayCount).value = { formula: `SUM(${pC}3:${pC}${endR})` };
-      totR.getCell(8+dayCount).value = { formula: `SUM(${nC}3:${nC}${endR})` };
+      const endR = 2 + Math.max(list.length, 1), totR = ws.getRow(endR+1); totR.getCell(2).value = 'TOTAL';
+      [dC,gC,aC,pC,nC].forEach((cLet, idx) => { const colIdx = 4+dayCount+idx; totR.getCell(colIdx).value = { formula: `SUM(${cLet}3:${cLet}${endR})` }; if (idx>0) totR.getCell(colIdx).numFmt = '₹#,##0'; });
       totR.eachCell({ includeEmpty: true }, c => { c.font = { bold: true }; c.border = bt; });
-
-      const buf = await wb.xlsx.writeBuffer();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf]));
-      a.download = mode === '15day' ? `Achyuth_15Day_Payroll_${fromVal}_to_${toVal}.xlsx` : `Achyuth_Monthly_Payroll_${ym}.xlsx`;
-      a.click();
+      const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf])); a.download = mode === '15day' ? `Achyuth_15Day_Payroll_${fromVal}_to_${toVal}.xlsx` : `Achyuth_Monthly_Payroll_${ym}.xlsx`; a.click();
     }
 
     function renderAttDaysTable() {
-      const ym = getSelectedMonth(); if(!ym) return;
-      const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
+      const ym = getSelectedMonth(); if(!ym) return; const [y,m] = ym.split('-').map(Number); const dim = new Date(y,m,0).getDate();
       let hh = `<tr><th class="p-2 sticky-col-1">Sr.</th><th class="p-2 sticky-col-2">Worker Name</th><th class="p-2">UAN</th>`;
-      for(let d=1;d<=dim;d++) hh += `<th class="p-1 text-center">${d}</th>`;
-      hh += `<th class="p-2 text-center">P</th><th class="p-2 text-center">OT</th><th class="p-2 text-center">A</th><th class="p-2 text-right bg-slate-200">Total Days</th></tr>`;
+      for(let d=1;d<=dim;d++) hh += `<th class="p-1 text-center">${d}</th>`; hh += `<th class="p-2 text-center">P</th><th class="p-2 text-center">OT</th><th class="p-2 text-center">A</th><th class="p-2 text-right bg-slate-200">Total Days</th></tr>`;
       document.getElementById('attDaysThead').innerHTML = hh;
       const sorted = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
       let bh='';
       sorted.forEach(([wid,w],idx)=>{
         const wa=monthAttCache[wid]||{}; let days=0,p=0,ot=0,a=0,cells='';
         for(let d=1;d<=dim;d++){ const c=wa[String(d).padStart(2,'0')]||''; days+=(CODE_WEIGHTS[c]||0); if(c==='P')p++; if(['P+1/2','P+P','P+P+1/2'].includes(c))ot++; if(c==='A')a++; cells+=`<td class="p-1 text-center font-bold">${c||'-'}</td>`; }
-        bh+=`<tr><td class="p-2 sticky-col-1">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${w.name}</td><td class="p-2 font-mono text-xs">${w.uan||'-'}</td>${cells}<td class="p-2 text-center">${p}</td><td class="p-2 text-center">${ot}</td><td class="p-2 text-center">${a}</td><td class="p-2 text-right font-extrabold bg-slate-100">${days}</td></tr>`;
+        bh+=`<tr><td class="p-2 sticky-col-1">${w.sr||idx+1}</td><td class="p-2 sticky-col-2 font-semibold whitespace-nowrap">${escapeHtmlText(w.name)}</td><td class="p-2 font-mono text-xs">${w.uan||'-'}</td>${cells}<td class="p-2 text-center">${p}</td><td class="p-2 text-center">${ot}</td><td class="p-2 text-center">${a}</td><td class="p-2 text-right font-extrabold bg-slate-100">${days}</td></tr>`;
       });
       document.getElementById('attDaysTbody').innerHTML = bh;
     }
 
     function updateDayCode(wid, dk, sel) {
-      const ym = getSelectedMonth(); const val = sel.value;
+      const ym = getSelectedMonth(), val = sel.value;
       sel.className = 'att-cell ' + (CODE_CLASSES[val] || 'code-EMPTY');
-      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove();
-      else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
+      if (val === "") db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).remove(); else db.ref(`attendance_monthly/${ym}/${wid}/${dk}`).set(val);
     }
-
     async function markTodayPresentAll() {
-      const ym = getSelectedMonth(); const cur = getLocalDateStr();
-      if (ym !== cur.slice(0,7)) { alert("Select current month first."); return; }
-      const dk = cur.slice(8,10);
-      if (!confirm(`Mark all 'P' for ${cur}?`)) return;
-      const upd={}; Object.keys(workersCache).forEach(wid=>upd[`${wid}/${dk}`]="P");
-      await db.ref(`attendance_monthly/${ym}`).update(upd);
+      const ym = getSelectedMonth(), cur = getLocalDateStr(); if (ym !== cur.slice(0,7)) { alert("Select current month first."); return; }
+      const dk = cur.slice(8,10); if (!confirm(`Mark all 'P' for ${cur}?`)) return;
+      const upd={}; Object.keys(workersCache).forEach(wid=>upd[`${wid}/${dk}`]="P"); await db.ref(`attendance_monthly/${ym}`).update(upd);
     }
 
-    function populateAdvanceDropdown() {
-      const s=document.getElementById('advWorkerId');
-      s.innerHTML = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).map(([id,w],i)=>`<option value="${id}">${w.sr||i+1}. ${w.name}</option>`).join('');
-    }
+    function populateAdvanceDropdown() { const s=document.getElementById('advWorkerId'); s.innerHTML = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).map(([id,w],i)=>`<option value="${id}">${w.sr||i+1}. ${escapeHtmlText(w.name)}</option>`).join(''); }
+    function resetAdvanceForm() { document.getElementById('advEditId').value=''; document.getElementById('advDate').value=getLocalDateStr(); document.getElementById('advAmount').value=''; document.getElementById('advNote').value=''; document.getElementById('saveAdvBtn').textContent='Save'; }
     document.getElementById('advanceForm').addEventListener('submit', async e => {
       e.preventDefault();
       const editId=document.getElementById('advEditId').value, date=document.getElementById('advDate').value, ym=date.slice(0,7), wid=document.getElementById('advWorkerId').value;
       const payload={date,workerId:wid,workerName:workersCache[wid]?.name||'',amount:Math.abs(Number(document.getElementById('advAmount').value)||0),note:document.getElementById('advNote').value.trim()};
       if(editId) await db.ref(`advances/${ym}/${editId}`).update(payload); else await db.ref(`advances/${ym}`).push(payload);
-      document.getElementById('advEditId').value=''; document.getElementById('advAmount').value=''; document.getElementById('advNote').value='';
+      resetAdvanceForm();
     });
     function renderAdvancesTable() {
       const ym=getSelectedMonth(), q=getSearchQuery(), tb=document.getElementById('advancesTbody'); tb.innerHTML=''; let tot=0;
       const list=Object.entries(monthAdvCache).map(([id,v])=>({id,...v})).filter(a=>!q||`${a.date} ${a.workerName||''} ${a.note||''}`.toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
-      list.forEach(a=>{ const amt=Math.abs(Number(a.amount||0)); tot+=amt; tb.innerHTML+=`<tr><td class="p-2.5">${a.date}</td><td class="p-2.5 font-semibold">${a.workerName}</td><td class="p-2.5 text-xs">${a.note||'-'}</td><td class="p-2.5 text-right font-bold">₹${amt.toLocaleString('en-IN')}</td><td class="p-2.5 no-print space-x-2"><button onclick="editAdvance('${ym}','${a.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('advances/${ym}/${a.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Delete</button></td></tr>`; });
+      list.forEach(a=>{ const amt=Math.abs(Number(a.amount||0)); tot+=amt; tb.innerHTML+=`<tr><td class="p-2.5">${a.date}</td><td class="p-2.5 font-semibold">${escapeHtmlText(a.workerName)}</td><td class="p-2.5 text-xs">${escapeHtmlText(a.note||'-')}</td><td class="p-2.5 text-right font-bold">₹${amt.toLocaleString('en-IN')}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editAdvance('${ym}','${a.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('advances/${ym}/${a.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button></td></tr>`; });
       document.getElementById('advancesTfoot').innerHTML = `<tr><td colspan="3" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td></td></tr>`;
     }
-    function editAdvance(ym,id){ const a=monthAdvCache[id]; if(!a)return; document.getElementById('advEditId').value=id; document.getElementById('advDate').value=a.date; document.getElementById('advWorkerId').value=a.workerId; document.getElementById('advAmount').value=Math.abs(Number(a.amount||0)); document.getElementById('advNote').value=a.note||''; }
+    function editAdvance(ym,id){ const a=monthAdvCache[id]; if(!a)return; document.getElementById('advEditId').value=id; document.getElementById('advDate').value=a.date; document.getElementById('advWorkerId').value=a.workerId; document.getElementById('advAmount').value=Math.abs(Number(a.amount||0)); document.getElementById('advNote').value=a.note||''; document.getElementById('saveAdvBtn').textContent='Update'; document.getElementById('advanceForm').scrollIntoView({behavior:'smooth'}); }
 
     function onPayTypeChange(){ const pt=document.getElementById('wPayType').value; if(pt==='monthly'&&Number(document.getElementById('wRate').value)<2000)document.getElementById('wRate').value=20000; else if(pt==='daily'&&Number(document.getElementById('wRate').value)>2000)document.getElementById('wRate').value=600; }
     function resetWorkerForm(){ document.getElementById('workerForm').reset(); document.getElementById('wId').value=''; document.getElementById('saveWorkerBtn').textContent='Save'; }
@@ -1093,38 +959,30 @@
       const entries=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([_,w],i)=>matchesWorkerSearch(w,i));
       document.getElementById('workerCount').textContent=entries.length;
       entries.forEach(([id,w],i)=>{
-        tb.innerHTML+=`<tr><td class="p-2.5">${w.sr||i+1}</td><td class="p-2.5 font-semibold">${w.name}</td><td class="p-2.5">${w.payType||'daily'}</td><td class="p-2.5 font-bold">₹${Number(w.rate||600).toLocaleString('en-IN')}</td><td class="p-2.5 font-mono text-xs">${w.uan||'-'}</td><td class="p-2.5 font-mono text-xs">${w.pan||'-'}</td><td class="p-2.5 text-xs">${w.aadhaar?'[Saved]':'Missing'}</td><td class="p-2.5 font-mono text-xs">${w.account||'-'}</td><td class="p-2.5 font-mono text-xs">${w.ifsc||'-'}</td><td class="p-2.5 no-print space-x-1"><button onclick="editWorker('${id}')" class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('workers/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`;
+        tb.innerHTML+=`<tr><td class="p-2.5">${w.sr||i+1}</td><td class="p-2.5 font-semibold">${escapeHtmlText(w.name)}</td><td class="p-2.5">${w.payType||'daily'}</td><td class="p-2.5 font-bold">₹${Number(w.rate||600).toLocaleString('en-IN')}</td><td class="p-2.5 font-mono text-xs">${w.uan||'-'}</td><td class="p-2.5 font-mono text-xs">${w.pan||'-'}</td><td class="p-2.5 text-xs">${w.aadhaar?'[Saved]':'Missing'}</td><td class="p-2.5 font-mono text-xs">${w.account||'-'}</td><td class="p-2.5 font-mono text-xs">${w.ifsc||'-'}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editWorker('${id}')" class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('workers/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`;
       });
     }
-    function editWorker(id){ const w=workersCache[id]; if(!w)return; document.getElementById('wId').value=id; document.getElementById('wName').value=w.name||''; document.getElementById('wRole').value=w.role||'Helper'; document.getElementById('wPayType').value=w.payType||'daily'; document.getElementById('wRate').value=w.rate||600; document.getElementById('wUan').value=w.uan||''; document.getElementById('wPan').value=w.pan||''; document.getElementById('wAadhaar').value=w.aadhaar||''; document.getElementById('wAccount').value=w.account||''; document.getElementById('wIfsc').value=w.ifsc||''; document.getElementById('saveWorkerBtn').textContent='Update'; }
+    function editWorker(id){ const w=workersCache[id]; if(!w)return; document.getElementById('wId').value=id; document.getElementById('wName').value=w.name||''; document.getElementById('wRole').value=w.role||'Helper'; document.getElementById('wPayType').value=w.payType||'daily'; document.getElementById('wRate').value=w.rate||600; document.getElementById('wUan').value=w.uan||''; document.getElementById('wPan').value=w.pan||''; document.getElementById('wAadhaar').value=w.aadhaar||''; document.getElementById('wAccount').value=w.account||''; document.getElementById('wIfsc').value=w.ifsc||''; document.getElementById('saveWorkerBtn').textContent='Update'; document.getElementById('workerForm').scrollIntoView({behavior:'smooth'}); }
 
-    function addBillItemRow(desc='',qty='',amt=''){ const d=document.createElement('div'); d.className='grid grid-cols-12 gap-2 bill-item-row'; d.innerHTML=`<input type="text" placeholder="Item *" value="${desc}" required class="item-desc col-span-6 border rounded px-2 py-1 text-xs"/><input type="text" placeholder="Qty" value="${qty}" class="item-qty col-span-3 border rounded px-2 py-1 text-xs"/><input type="number" placeholder="Amt" value="${amt}" oninput="recalcBillTotal()" class="item-amt col-span-2 border rounded px-2 py-1 text-xs"/><button type="button" onclick="this.parentElement.remove();recalcBillTotal()" class="col-span-1 text-red-600 font-bold text-xs">✕</button>`; document.getElementById('billItemsContainer').appendChild(d); }
+    function addBillItemRow(desc='',qty='',amt='',triggerRecalc=false){
+      const container=document.getElementById('billItemsContainer'), d=document.createElement('div'); d.className='grid grid-cols-12 gap-2 bill-item-row';
+      const descInp=document.createElement('input'); descInp.type='text'; descInp.placeholder='Item *'; descInp.required=true; descInp.className='item-desc col-span-6 border rounded px-2 py-1 text-xs'; descInp.value=desc??'';
+      const qtyInp=document.createElement('input'); qtyInp.type='text'; qtyInp.placeholder='Qty'; qtyInp.className='item-qty col-span-3 border rounded px-2 py-1 text-xs'; qtyInp.value=qty??'';
+      const amtInp=document.createElement('input'); amtInp.type='number'; amtInp.step='any'; amtInp.placeholder='Amt'; amtInp.className='item-amt col-span-2 border rounded px-2 py-1 text-xs'; amtInp.value=(amt===''||amt===null||amt===undefined)?'':amt; amtInp.oninput=()=>recalcBillTotal();
+      const delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='col-span-1 text-red-600 font-bold text-xs'; delBtn.textContent='✕'; delBtn.onclick=()=>{ d.remove(); recalcBillTotal(); };
+      d.append(descInp, qtyInp, amtInp, delBtn); container.appendChild(d); if(triggerRecalc) recalcBillTotal();
+    }
     addBillItemRow();
-    function recalcBillTotal(){ let s=0; document.querySelectorAll('.item-amt').forEach(i=>s+=Number(i.value||0)); if(s>0)document.getElementById('billAmount').value=s; }
+    function recalcBillTotal(){ let s=0, hasAny=false; document.querySelectorAll('.item-amt').forEach(i=>{ const raw=String(i.value??'').trim(); if(raw!==''){hasAny=true;s+=Number(raw)||0;} }); if(hasAny) document.getElementById('billAmount').value=s; }
     function compressImage(file){ return new Promise((res)=>{ const r=new FileReader(); r.readAsDataURL(file); r.onload=e=>{ const img=new Image(); img.src=e.target.result; img.onload=()=>{ const c=document.createElement('canvas'); const sc=img.width>700?700/img.width:1; c.width=img.width*sc; c.height=img.height*sc; c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.55)); }; }; }); }
-    function renderExistingBillPhotos() {
-      const box = document.getElementById('existingBillPhotos');
-      if (!box) return;
-      if (!currentEditingPhotos.length) { box.innerHTML = ''; return; }
-      box.innerHTML = currentEditingPhotos.map((src, idx) => `<div class="relative inline-block"><img src="${src}" onclick="openModal('${src}')" class="w-16 h-16 object-cover rounded-lg border-2 border-slate-300 cursor-pointer"/><button type="button" onclick="removeExistingBillPhoto(${idx})" class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-5 h-5 text-[10px] font-bold">✕</button></div>`).join('');
-    }
-    function removeExistingBillPhoto(idx) { currentEditingPhotos.splice(idx, 1); renderExistingBillPhotos(); }
-    function resetBillForm() {
-      document.getElementById('billForm').reset();
-      document.getElementById('billEditId').value = '';
-      document.getElementById('billDate').value = getLocalDateStr();
-      document.getElementById('billItemsContainer').innerHTML = '';
-      addBillItemRow();
-      currentEditingPhotos = [];
-      renderExistingBillPhotos();
-      document.getElementById('photoStatus').textContent = '';
-      document.getElementById('saveBillBtn').textContent = 'Save Invoice Live';
-    }
+    function renderExistingBillPhotos(){ const box=document.getElementById('existingBillPhotos'); if(!box)return; box.innerHTML=!currentEditingPhotos.length?'':currentEditingPhotos.map((src,idx)=>`<div class="relative inline-block"><img src="${src}" onclick="openModal('${src}')" class="w-16 h-16 object-cover rounded-lg border-2 border-slate-300 cursor-pointer"/><button type="button" onclick="removeExistingBillPhoto(${idx})" class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-5 h-5 text-[10px] font-bold">✕</button></div>`).join(''); }
+    function removeExistingBillPhoto(idx){ currentEditingPhotos.splice(idx,1); renderExistingBillPhotos(); }
+    function resetBillForm(){ document.getElementById('billForm').reset(); document.getElementById('billEditId').value=''; document.getElementById('billDate').value=getLocalDateStr(); document.getElementById('billItemsContainer').innerHTML=''; addBillItemRow(); currentEditingPhotos=[]; renderExistingBillPhotos(); document.getElementById('photoStatus').textContent=''; document.getElementById('saveBillBtn').textContent='Save Invoice Live'; }
+    document.getElementById('billPhotos').addEventListener('change', ()=>{ const c=document.getElementById('billPhotos').files.length; document.getElementById('photoStatus').textContent=`Existing: ${currentEditingPhotos.length} photo(s) • New selected: ${c}`; });
     document.getElementById('billForm').addEventListener('submit', async e => {
-      e.preventDefault(); const editId=document.getElementById('billEditId').value, files=document.getElementById('billPhotos').files;
-      const items=[]; document.querySelectorAll('.bill-item-row').forEach(r=>{ const desc=r.querySelector('.item-desc').value.trim(); const qty=r.querySelector('.item-qty').value.trim(); const amt=Number(r.querySelector('.item-amt').value||0); if(desc)items.push({desc,qty,amt}); });
-      let photos=[...currentEditingPhotos];
-      for(let i=0;i<files.length;i++) photos.push(await compressImage(files[i]));
+      e.preventDefault(); const editId=document.getElementById('billEditId').value, files=document.getElementById('billPhotos').files, items=[];
+      document.querySelectorAll('.bill-item-row').forEach(r=>{ const desc=r.querySelector('.item-desc').value.trim(), qty=r.querySelector('.item-qty').value.trim(), amt=Number(r.querySelector('.item-amt').value||0); if(desc) items.push({desc,qty,amt}); });
+      let photos=[...currentEditingPhotos]; for(let i=0;i<files.length;i++) photos.push(await compressImage(files[i]));
       const payload={date:document.getElementById('billDate').value,site:document.getElementById('billSite').value.trim(),vendor:document.getElementById('billVendor').value.trim(),payment:document.getElementById('billPayment').value,items,item:items.map(x=>`${x.desc}${x.qty?' ('+x.qty+')':''}`).join(', '),amount:Number(document.getElementById('billAmount').value)||0,photos};
       if(editId) await db.ref('bills/'+editId).update(payload); else await db.ref('bills').push(payload);
       resetBillForm();
@@ -1135,148 +993,96 @@
       Object.entries(billsCache).map(([id,v])=>({id,...v})).reverse().filter(b=>isSameMonth(b.date,ym)&&(!q||`${b.date||''} ${b.site||''} ${b.vendor||''} ${b.item||''}`.toLowerCase().includes(q))).forEach(b=>{
         tot+=Number(b.amount||0);
         const ph=(b.photos||[]).map(src=>`<img src="${src}" onclick="openModal('${src}')" class="w-10 h-10 object-cover rounded border inline-block mr-1 cursor-pointer"/>`).join('')||'-';
-        tb.innerHTML+=`<tr><td class="p-2.5">${b.date||''}</td><td class="p-2.5">${b.site||''}</td><td class="p-2.5">${b.vendor||''}</td><td class="p-2.5 text-xs">${b.item||''}</td><td class="p-2.5 text-xs">${b.payment||''}</td><td class="p-2.5 text-right font-bold">₹${Number(b.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5">${ph}</td><td class="p-2.5 no-print space-x-1"><button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('bills/${b.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`;
+        tb.innerHTML+=`<tr><td class="p-2.5">${escapeHtmlText(b.date||'')}</td><td class="p-2.5">${escapeHtmlText(b.site||'')}</td><td class="p-2.5">${escapeHtmlText(b.vendor||'')}</td><td class="p-2.5 text-xs">${escapeHtmlText(b.item||'')}</td><td class="p-2.5 text-xs">${escapeHtmlText(b.payment||'')}</td><td class="p-2.5 text-right font-bold">₹${Number(b.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5">${ph}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editBill('${b.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">Edit</button><button onclick="if(confirm('Delete?')) db.ref('bills/${b.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`;
       });
       document.getElementById('billsTfoot').innerHTML=`<tr><td colspan="5" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
     }
     function editBill(id){
       const b=billsCache[id]; if(!b)return;
-      document.getElementById('billEditId').value=id; document.getElementById('billDate').value=b.date||getLocalDateStr();
-      document.getElementById('billSite').value=b.site||''; document.getElementById('billVendor').value=b.vendor||'';
-      document.getElementById('billPayment').value=b.payment||'Cash Paid'; document.getElementById('billAmount').value=b.amount||0;
+      document.getElementById('billEditId').value=id; document.getElementById('billDate').value=b.date||getLocalDateStr(); document.getElementById('billSite').value=b.site||''; document.getElementById('billVendor').value=b.vendor||''; document.getElementById('billPayment').value=b.payment||'Cash Paid';
       const container=document.getElementById('billItemsContainer'); container.innerHTML='';
-      if(Array.isArray(b.items)&&b.items.length) b.items.forEach(it=>addBillItemRow(it.desc||'',it.qty||'',it.amt||''));
-      else addBillItemRow(b.item||'',b.qty||'',b.amount||'');
-      currentEditingPhotos=Array.isArray(b.photos)?[...b.photos]:[]; renderExistingBillPhotos();
-      document.getElementById('saveBillBtn').textContent='Update Invoice Live';
-      document.getElementById('billForm').scrollIntoView({behavior:'smooth'});
+      const rawItems = Array.isArray(b.items) ? b.items : (b.items && typeof b.items === 'object' ? Object.values(b.items) : []);
+      if(rawItems.length) rawItems.forEach(it=>addBillItemRow(it?.desc??it?.item??it?.name??'',it?.qty??'',it?.amt??it?.amount??'',false));
+      else if(b.item) String(b.item).split(',').map(s=>s.trim()).filter(Boolean).forEach(part=>{ const m=part.match(/^(.*?)\s*\(([^)]*)\)\s*$/); if(m) addBillItemRow(m[1].trim(),m[2].trim(),'',false); else addBillItemRow(part,b.qty||'','',false); });
+      else addBillItemRow('','','',false);
+      document.getElementById('billAmount').value=b.amount??0;
+      currentEditingPhotos=Array.isArray(b.photos)?[...b.photos]:(b.photos&&typeof b.photos==='object'?Object.values(b.photos):[]);
+      renderExistingBillPhotos(); document.getElementById('billPhotos').value=''; document.getElementById('photoStatus').textContent=`Editing • ${rawItems.length||1} item(s), ${currentEditingPhotos.length} existing photo(s)`;
+      document.getElementById('saveBillBtn').textContent='Update Invoice Live'; document.getElementById('billForm').scrollIntoView({behavior:'smooth'});
     }
 
-    function toMinutes12(timeStr, ampm) {
-      if (!timeStr) return 0;
-      let [h, m] = timeStr.split(':').map(Number);
-      h = h % 12;
-      if (ampm === 'PM') h += 12;
-      return h * 60 + (m || 0);
-    }
-    function format12Hour(timeStr, ampm) {
-      if (!timeStr) return '';
-      let [h, m] = timeStr.split(':').map(Number);
-      const suffix = ampm || (h >= 12 ? 'PM' : 'AM');
-      const h12 = h % 12 === 0 ? 12 : h % 12;
-      return `${String(h12).padStart(2, '0')}:${String(m || 0).padStart(2, '0')} ${suffix}`;
-    }
-    function recalcJcb() {
-      const t = document.getElementById('jcbType').value;
-      const r = t === 'Breaker' ? 1300 : 900;
-      const sMin = toMinutes12(document.getElementById('jcbStart').value, document.getElementById('jcbStartAmPm').value);
-      const eMin = toMinutes12(document.getElementById('jcbEnd').value, document.getElementById('jcbEndAmPm').value);
-      let diff = eMin - sMin;
-      if (diff < 0) diff += 1440;
-      const h = Math.round((diff / 60) * 100) / 100;
-      document.getElementById('jcbHours').value = h;
-      document.getElementById('jcbAmount').value = Math.round(h * r);
-    }
-    function resetJcbForm() {
-      document.getElementById('jcbEditId').value = '';
-      document.getElementById('jcbSite').value = '';
-      document.getElementById('jcbType').value = 'Bucket';
-      document.getElementById('jcbStart').value = '10:00';
-      document.getElementById('jcbStartAmPm').value = 'AM';
-      document.getElementById('jcbEnd').value = '12:00';
-      document.getElementById('jcbEndAmPm').value = 'PM';
-      document.getElementById('jcbRemark').value = '';
-      document.getElementById('saveJcbBtn').textContent = 'Save JCB';
-      recalcJcb();
-    }
-    function editJcb(id) {
-      const x = jcbCache[id];
-      if (!x) return;
-      document.getElementById('jcbEditId').value = id;
-      document.getElementById('jcbDate').value = x.date || getLocalDateStr();
-      document.getElementById('jcbSite').value = x.site || '';
-      document.getElementById('jcbType').value = x.type || 'Bucket';
-      document.getElementById('jcbStart').value = x.startTime || '10:00';
-      document.getElementById('jcbStartAmPm').value = x.startAmPm || 'AM';
-      document.getElementById('jcbEnd').value = x.endTime || '12:00';
-      document.getElementById('jcbEndAmPm').value = x.endAmPm || 'PM';
-      document.getElementById('jcbRemark').value = x.remark || '';
-      document.getElementById('saveJcbBtn').textContent = 'Update JCB';
-      recalcJcb();
-      document.getElementById('jcbForm').scrollIntoView({ behavior: 'smooth' });
-    }
+    function toMinutes12(timeStr, ampm){ if(!timeStr)return 0; let[h,m]=timeStr.split(':').map(Number); h=h%12; if(ampm==='PM')h+=12; return h*60+(m||0); }
+    function format12Hour(timeStr, ampm){ if(!timeStr)return ''; let[h,m]=timeStr.split(':').map(Number); const suffix=ampm||(h>=12?'PM':'AM'); const h12=h%12===0?12:h%12; return `${String(h12).padStart(2,'0')}:${String(m||0).padStart(2,'0')} ${suffix}`; }
+    function recalcJcb(){ const t=document.getElementById('jcbType').value, r=t==='Breaker'?1300:900, sMin=toMinutes12(document.getElementById('jcbStart').value,document.getElementById('jcbStartAmPm').value), eMin=toMinutes12(document.getElementById('jcbEnd').value,document.getElementById('jcbEndAmPm').value); let diff=eMin-sMin; if(diff<0)diff+=1440; const h=Math.round((diff/60)*100)/100; document.getElementById('jcbHours').value=h; document.getElementById('jcbAmount').value=Math.round(h*r); }
+    function resetJcbForm(){ document.getElementById('jcbEditId').value=''; document.getElementById('jcbSite').value=''; document.getElementById('jcbType').value='Bucket'; document.getElementById('jcbStart').value='10:00'; document.getElementById('jcbStartAmPm').value='AM'; document.getElementById('jcbEnd').value='12:00'; document.getElementById('jcbEndAmPm').value='PM'; document.getElementById('jcbRemark').value=''; document.getElementById('saveJcbBtn').textContent='Save JCB'; recalcJcb(); }
+    function editJcb(id){ const x=jcbCache[id]; if(!x)return; document.getElementById('jcbEditId').value=id; document.getElementById('jcbDate').value=x.date||getLocalDateStr(); document.getElementById('jcbSite').value=x.site||''; document.getElementById('jcbType').value=x.type||'Bucket'; document.getElementById('jcbStart').value=x.startTime||'10:00'; document.getElementById('jcbStartAmPm').value=x.startAmPm||'AM'; document.getElementById('jcbEnd').value=x.endTime||'12:00'; document.getElementById('jcbEndAmPm').value=x.endAmPm||'PM'; document.getElementById('jcbRemark').value=x.remark||''; document.getElementById('saveJcbBtn').textContent='Update JCB'; recalcJcb(); document.getElementById('jcbForm').scrollIntoView({behavior:'smooth'}); }
     recalcJcb();
-    document.getElementById('jcbForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      recalcJcb();
-      const id = document.getElementById('jcbEditId').value;
-      const t = document.getElementById('jcbType').value;
-      const p = {
-        date: document.getElementById('jcbDate').value,
-        site: document.getElementById('jcbSite').value.trim(),
-        type: t,
-        startTime: document.getElementById('jcbStart').value,
-        startAmPm: document.getElementById('jcbStartAmPm').value,
-        endTime: document.getElementById('jcbEnd').value,
-        endAmPm: document.getElementById('jcbEndAmPm').value,
-        hours: Number(document.getElementById('jcbHours').value) || 0,
-        rate: t === 'Breaker' ? 1300 : 900,
-        amount: Number(document.getElementById('jcbAmount').value) || 0,
-        remark: document.getElementById('jcbRemark').value.trim()
-      };
-      if (id) await db.ref('jcb_logs/' + id).update(p); else await db.ref('jcb_logs').push(p);
-      resetJcbForm();
-    });
-    db.ref('jcb_logs').on('value', s => { jcbCache = s.val() || {}; renderJcbTable(); updateDashboardKPIs(); });
-    function renderJcbTable() {
-      const ym = getSelectedMonth(), q = getSearchQuery(), tb = document.getElementById('jcbTbody');
-      tb.innerHTML = '';
-      let tot = 0, totHrs = 0;
-      Object.entries(jcbCache).map(([id, v]) => ({ id, ...v })).reverse()
-        .filter(x => isSameMonth(x.date, ym) && (!q || `${x.date||''} ${x.site||''} ${x.type||''} ${x.remark||''}`.toLowerCase().includes(q)))
-        .forEach(x => {
-          tot += Number(x.amount || 0);
-          totHrs += Number(x.hours || 0);
-          const timing = `${format12Hour(x.startTime, x.startAmPm)} → ${format12Hour(x.endTime, x.endAmPm)}`;
-          tb.innerHTML += `<tr>
-            <td class="p-2.5">${x.date||''}</td>
-            <td class="p-2.5 font-semibold">${x.site||''}</td>
-            <td class="p-2.5">${x.type||''}</td>
-            <td class="p-2.5 text-xs font-mono whitespace-nowrap">${timing}</td>
-            <td class="p-2.5 text-right">${x.hours||0}</td>
-            <td class="p-2.5 text-right">₹${Number(x.rate||0).toLocaleString('en-IN')}</td>
-            <td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td>
-            <td class="p-2.5 text-xs">${x.remark||'-'}</td>
-            <td class="p-2.5 no-print space-x-1 whitespace-nowrap">
-              <button onclick="editJcb('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button>
-              <button onclick="if(confirm('Delete?')) db.ref('jcb_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button>
-            </td>
-          </tr>`;
-        });
-      document.getElementById('jcbTfoot').innerHTML = `<tr><td colspan="4" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">${totHrs} hrs</td><td></td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    document.getElementById('jcbForm').addEventListener('submit', async e=>{ e.preventDefault(); recalcJcb(); const id=document.getElementById('jcbEditId').value, t=document.getElementById('jcbType').value; const p={date:document.getElementById('jcbDate').value,site:document.getElementById('jcbSite').value.trim(),type:t,startTime:document.getElementById('jcbStart').value,startAmPm:document.getElementById('jcbStartAmPm').value,endTime:document.getElementById('jcbEnd').value,endAmPm:document.getElementById('jcbEndAmPm').value,hours:Number(document.getElementById('jcbHours').value)||0,rate:t==='Breaker'?1300:900,amount:Number(document.getElementById('jcbAmount').value)||0,remark:document.getElementById('jcbRemark').value.trim()}; if(id)await db.ref('jcb_logs/'+id).update(p);else await db.ref('jcb_logs').push(p); resetJcbForm(); });
+    db.ref('jcb_logs').on('value', s=>{ jcbCache=s.val()||{}; renderJcbTable(); updateDashboardKPIs(); });
+    function renderJcbTable(){
+      const ym=getSelectedMonth(), q=getSearchQuery(), tb=document.getElementById('jcbTbody'); tb.innerHTML=''; let tot=0, totHrs=0;
+      Object.entries(jcbCache).map(([id,v])=>({id,...v})).reverse().filter(x=>isSameMonth(x.date,ym)&&(!q||`${x.date||''} ${x.site||''} ${x.type||''} ${x.remark||''}`.toLowerCase().includes(q))).forEach(x=>{
+        tot+=Number(x.amount||0); totHrs+=Number(x.hours||0);
+        const timing=`${format12Hour(x.startTime,x.startAmPm)} → ${format12Hour(x.endTime,x.endAmPm)}`;
+        tb.innerHTML+=`<tr><td class="p-2.5">${x.date||''}</td><td class="p-2.5 font-semibold">${escapeHtmlText(x.site||'')}</td><td class="p-2.5">${x.type||''}</td><td class="p-2.5 text-xs font-mono whitespace-nowrap">${timing}</td><td class="p-2.5 text-right">${x.hours||0}</td><td class="p-2.5 text-right">₹${Number(x.rate||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${escapeHtmlText(x.remark||'-')}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editJcb('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('jcb_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button></td></tr>`;
+      });
+      document.getElementById('jcbTfoot').innerHTML=`<tr><td colspan="4" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">${totHrs} hrs</td><td></td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
     }
 
     function recalcMach(){ const h=Number(document.getElementById('machHours').value||0),r=Number(document.getElementById('machRate').value||0); if(h>0&&r>0)document.getElementById('machAmount').value=Math.round(h*r); }
-    document.getElementById('machForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('machEditId').value; const p={date:document.getElementById('machDate').value,type:document.getElementById('machType').value,site:document.getElementById('machSite').value.trim(),hours:Number(document.getElementById('machHours').value)||0,rate:Number(document.getElementById('machRate').value)||0,amount:Number(document.getElementById('machAmount').value)||0,remark:document.getElementById('machRemark').value.trim()}; if(id)await db.ref('machinery_logs/'+id).update(p);else await db.ref('machinery_logs').push(p); document.getElementById('machEditId').value=''; });
+    function resetMachForm(){ document.getElementById('machEditId').value=''; document.getElementById('machDate').value=getLocalDateStr(); document.getElementById('machSite').value=''; document.getElementById('machHours').value=1; document.getElementById('machRate').value=0; document.getElementById('machAmount').value=''; document.getElementById('machRemark').value=''; document.getElementById('saveMachBtn').textContent='Save'; }
+    function editMach(id){ const x=machCache[id]; if(!x)return; document.getElementById('machEditId').value=id; document.getElementById('machDate').value=x.date||getLocalDateStr(); document.getElementById('machType').value=x.type||'Mud Pump'; document.getElementById('machSite').value=x.site||''; document.getElementById('machHours').value=x.hours??1; document.getElementById('machRate').value=x.rate??0; document.getElementById('machAmount').value=x.amount??0; document.getElementById('machRemark').value=x.remark||''; document.getElementById('saveMachBtn').textContent='Update'; document.getElementById('machForm').scrollIntoView({behavior:'smooth'}); }
+    document.getElementById('machForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('machEditId').value; const p={date:document.getElementById('machDate').value,type:document.getElementById('machType').value,site:document.getElementById('machSite').value.trim(),hours:Number(document.getElementById('machHours').value)||0,rate:Number(document.getElementById('machRate').value)||0,amount:Number(document.getElementById('machAmount').value)||0,remark:document.getElementById('machRemark').value.trim()}; if(id)await db.ref('machinery_logs/'+id).update(p);else await db.ref('machinery_logs').push(p); resetMachForm(); });
     db.ref('machinery_logs').on('value', s=>{ machCache=s.val()||{}; renderMachTable(); updateDashboardKPIs(); });
-    function renderMachTable(){ const ym=getSelectedMonth(),tb=document.getElementById('machTbody'); tb.innerHTML=''; let tot=0; Object.entries(machCache).map(([id,v])=>({id,...v})).reverse().filter(x=>isSameMonth(x.date,ym)).forEach(x=>{ tot+=Number(x.amount||0); tb.innerHTML+=`<tr><td class="p-2.5">${x.date||''}</td><td class="p-2.5">${x.type||''}</td><td class="p-2.5">${x.site||''}</td><td class="p-2.5 text-right">${x.hours||0}</td><td class="p-2.5 text-right">₹${Number(x.rate||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${x.remark||'-'}</td><td class="p-2.5 no-print"><button onclick="if(confirm('Delete?')) db.ref('machinery_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`; }); document.getElementById('machTfoot').innerHTML=`<tr><td colspan="5" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`; }
+    function renderMachTable(){
+      const ym=getSelectedMonth(), tb=document.getElementById('machTbody'); tb.innerHTML=''; let tot=0;
+      Object.entries(machCache).map(([id,v])=>({id,...v})).reverse().filter(x=>isSameMonth(x.date,ym)).forEach(x=>{ tot+=Number(x.amount||0); tb.innerHTML+=`<tr><td class="p-2.5">${x.date||''}</td><td class="p-2.5">${x.type||''}</td><td class="p-2.5">${escapeHtmlText(x.site||'')}</td><td class="p-2.5 text-right">${x.hours||0}</td><td class="p-2.5 text-right">₹${Number(x.rate||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${escapeHtmlText(x.remark||'-')}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editMach('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('machinery_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button></td></tr>`; });
+      document.getElementById('machTfoot').innerHTML=`<tr><td colspan="5" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    }
 
-    document.getElementById('dispForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('dispEditId').value; const p={date:document.getElementById('dispDate').value,site:document.getElementById('dispSite').value.trim(),desc:document.getElementById('dispDesc').value.trim(),amount:Number(document.getElementById('dispAmount').value)||0,remark:document.getElementById('dispRemark').value.trim()}; if(id)await db.ref('disposable_logs/'+id).update(p);else await db.ref('disposable_logs').push(p); document.getElementById('dispEditId').value=''; });
+    function resetDispForm(){ document.getElementById('dispEditId').value=''; document.getElementById('dispDate').value=getLocalDateStr(); document.getElementById('dispSite').value=''; document.getElementById('dispDesc').value=''; document.getElementById('dispAmount').value=''; document.getElementById('dispRemark').value=''; document.getElementById('saveDispBtn').textContent='Save'; }
+    function editDisp(id){ const x=dispCache[id]; if(!x)return; document.getElementById('dispEditId').value=id; document.getElementById('dispDate').value=x.date||getLocalDateStr(); document.getElementById('dispSite').value=x.site||''; document.getElementById('dispDesc').value=x.desc||''; document.getElementById('dispAmount').value=x.amount??0; document.getElementById('dispRemark').value=x.remark||''; document.getElementById('saveDispBtn').textContent='Update'; document.getElementById('dispForm').scrollIntoView({behavior:'smooth'}); }
+    document.getElementById('dispForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('dispEditId').value; const p={date:document.getElementById('dispDate').value,site:document.getElementById('dispSite').value.trim(),desc:document.getElementById('dispDesc').value.trim(),amount:Number(document.getElementById('dispAmount').value)||0,remark:document.getElementById('dispRemark').value.trim()}; if(id)await db.ref('disposable_logs/'+id).update(p);else await db.ref('disposable_logs').push(p); resetDispForm(); });
     db.ref('disposable_logs').on('value', s=>{ dispCache=s.val()||{}; renderDispTable(); updateDashboardKPIs(); });
-    function renderDispTable(){ const ym=getSelectedMonth(),tb=document.getElementById('dispTbody'); tb.innerHTML=''; let tot=0; Object.entries(dispCache).map(([id,v])=>({id,...v})).reverse().filter(x=>isSameMonth(x.date,ym)).forEach(x=>{ tot+=Number(x.amount||0); tb.innerHTML+=`<tr><td class="p-2.5">${x.date||''}</td><td class="p-2.5">${x.site||''}</td><td class="p-2.5">${x.desc||''}</td><td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${x.remark||'-'}</td><td class="p-2.5 no-print"><button onclick="if(confirm('Delete?')) db.ref('disposable_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`; }); document.getElementById('dispTfoot').innerHTML=`<tr><td colspan="3" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`; }
+    function renderDispTable(){
+      const ym=getSelectedMonth(), tb=document.getElementById('dispTbody'); tb.innerHTML=''; let tot=0;
+      Object.entries(dispCache).map(([id,v])=>({id,...v})).reverse().filter(x=>isSameMonth(x.date,ym)).forEach(x=>{ tot+=Number(x.amount||0); tb.innerHTML+=`<tr><td class="p-2.5">${x.date||''}</td><td class="p-2.5">${escapeHtmlText(x.site||'')}</td><td class="p-2.5">${escapeHtmlText(x.desc||'')}</td><td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${escapeHtmlText(x.remark||'-')}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editDisp('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('disposable_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button></td></tr>`; });
+      document.getElementById('dispTfoot').innerHTML=`<tr><td colspan="3" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    }
 
-    document.getElementById('trnForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('trnEditId').value; const p={date:document.getElementById('trnDate').value,site:document.getElementById('trnSite').value.trim(),desc:document.getElementById('trnDesc').value.trim(),amount:Number(document.getElementById('trnAmount').value)||0,remark:document.getElementById('trnRemark').value.trim()}; if(id)await db.ref('transport_logs/'+id).update(p);else await db.ref('transport_logs').push(p); document.getElementById('trnEditId').value=''; });
+    function resetTrnForm(){ document.getElementById('trnEditId').value=''; document.getElementById('trnDate').value=getLocalDateStr(); document.getElementById('trnSite').value=''; document.getElementById('trnDesc').value=''; document.getElementById('trnAmount').value=''; document.getElementById('trnRemark').value=''; document.getElementById('saveTrnBtn').textContent='Save'; }
+    function editTrn(id){ const x=trnCache[id]; if(!x)return; document.getElementById('trnEditId').value=id; document.getElementById('trnDate').value=x.date||getLocalDateStr(); document.getElementById('trnSite').value=x.site||''; document.getElementById('trnDesc').value=x.desc||''; document.getElementById('trnAmount').value=x.amount??0; document.getElementById('trnRemark').value=x.remark||''; document.getElementById('saveTrnBtn').textContent='Update'; document.getElementById('trnForm').scrollIntoView({behavior:'smooth'}); }
+    document.getElementById('trnForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('trnEditId').value; const p={date:document.getElementById('trnDate').value,site:document.getElementById('trnSite').value.trim(),desc:document.getElementById('trnDesc').value.trim(),amount:Number(document.getElementById('trnAmount').value)||0,remark:document.getElementById('trnRemark').value.trim()}; if(id)await db.ref('transport_logs/'+id).update(p);else await db.ref('transport_logs').push(p); resetTrnForm(); });
     db.ref('transport_logs').on('value', s=>{ trnCache=s.val()||{}; renderTrnTable(); updateDashboardKPIs(); });
-    function renderTrnTable(){ const ym=getSelectedMonth(),tb=document.getElementById('trnTbody'); tb.innerHTML=''; let tot=0; Object.entries(trnCache).map(([id,v])=>({id,...v})).reverse().filter(x=>isSameMonth(x.date,ym)).forEach(x=>{ tot+=Number(x.amount||0); tb.innerHTML+=`<tr><td class="p-2.5">${x.date||''}</td><td class="p-2.5">${x.site||''}</td><td class="p-2.5">${x.desc||''}</td><td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${x.remark||'-'}</td><td class="p-2.5 no-print"><button onclick="if(confirm('Delete?')) db.ref('transport_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`; }); document.getElementById('trnTfoot').innerHTML=`<tr><td colspan="3" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`; }
+    function renderTrnTable(){
+      const ym=getSelectedMonth(), tb=document.getElementById('trnTbody'); tb.innerHTML=''; let tot=0;
+      Object.entries(trnCache).map(([id,v])=>({id,...v})).reverse().filter(x=>isSameMonth(x.date,ym)).forEach(x=>{ tot+=Number(x.amount||0); tb.innerHTML+=`<tr><td class="p-2.5">${x.date||''}</td><td class="p-2.5">${escapeHtmlText(x.site||'')}</td><td class="p-2.5">${escapeHtmlText(x.desc||'')}</td><td class="p-2.5 text-right font-bold">₹${Number(x.amount||0).toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${escapeHtmlText(x.remark||'-')}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editTrn('${x.id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('transport_logs/${x.id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button></td></tr>`; });
+      document.getElementById('trnTfoot').innerHTML=`<tr><td colspan="3" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    }
 
     function recalcValve(){ const q=Number(document.getElementById('valveQty').value||0),r=Number(document.getElementById('valveRate').value||0),t=Number(document.getElementById('valveTrn').value||0); if(q>0&&r>0)document.getElementById('valveAmount').value=Math.round((q*r)+t); }
-    document.getElementById('valveForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('valveEditId').value; const p={date:document.getElementById('valveDate').value,desc:document.getElementById('valveDesc').value.trim(),qty:Number(document.getElementById('valveQty').value)||1,rate:Number(document.getElementById('valveRate').value)||0,transport:Number(document.getElementById('valveTrn').value)||0,amount:Number(document.getElementById('valveAmount').value)||0,remark:document.getElementById('valveRemark').value.trim()}; if(id)await db.ref('valve_materials/'+id).update(p);else await db.ref('valve_materials').push(p); document.getElementById('valveEditId').value=''; });
+    function resetValveForm(){ document.getElementById('valveEditId').value=''; document.getElementById('valveDate').value=getLocalDateStr(); document.getElementById('valveDesc').value=''; document.getElementById('valveQty').value=1; document.getElementById('valveRate').value=0; document.getElementById('valveTrn').value=0; document.getElementById('valveAmount').value=0; document.getElementById('valveRemark').value=''; document.getElementById('saveValveBtn').textContent='Save Challan'; }
+    function editValve(id){ const x=valveCache[id]; if(!x)return; document.getElementById('valveEditId').value=id; document.getElementById('valveDate').value=x.date||getLocalDateStr(); document.getElementById('valveDesc').value=x.desc||''; document.getElementById('valveQty').value=x.qty??1; document.getElementById('valveRate').value=x.rate??0; document.getElementById('valveTrn').value=x.transport??0; document.getElementById('valveAmount').value=x.amount??0; document.getElementById('valveRemark').value=x.remark||''; document.getElementById('saveValveBtn').textContent='Update Challan'; document.getElementById('valveForm').scrollIntoView({behavior:'smooth'}); }
+    document.getElementById('valveForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('valveEditId').value; const p={date:document.getElementById('valveDate').value,desc:document.getElementById('valveDesc').value.trim(),qty:Number(document.getElementById('valveQty').value)||1,rate:Number(document.getElementById('valveRate').value)||0,transport:Number(document.getElementById('valveTrn').value)||0,amount:Number(document.getElementById('valveAmount').value)||0,remark:document.getElementById('valveRemark').value.trim()}; if(id)await db.ref('valve_materials/'+id).update(p);else await db.ref('valve_materials').push(p); resetValveForm(); });
     db.ref('valve_materials').on('value', s=>{ valveCache=s.val()||{}; renderValveTable(); });
-    function renderValveTable(){ const ym=getSelectedMonth(),tb=document.getElementById('valveTbody'); tb.innerHTML=''; let tot=0,tTrn=0; Object.values(valveCache).filter(x=>isSameMonth(x.date,ym)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach((x,i)=>{ const q=Number(x.qty||1),r=Number(x.rate||0),t=Number(x.transport||0),amt=(q>0&&r>0)?Math.round(q*r+t):Number(x.amount||0); tot+=amt; tTrn+=t; tb.innerHTML+=`<tr><td class="p-2.5">${i+1}</td><td class="p-2.5">${x.date||''}</td><td class="p-2.5 font-semibold">${x.desc||''}</td><td class="p-2.5 text-right">${q}</td><td class="p-2.5 text-right">₹${r.toLocaleString('en-IN')}</td><td class="p-2.5 text-right">₹${t.toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-bold">₹${amt.toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${x.remark||'-'}</td><td class="p-2.5 no-print">-</td></tr>`; }); document.getElementById('valveTfoot').innerHTML=`<tr><td colspan="5" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tTrn.toLocaleString('en-IN')}</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`; }
+    function renderValveTable(){
+      const ym=getSelectedMonth(), tb=document.getElementById('valveTbody'); tb.innerHTML=''; let tot=0, tTrn=0;
+      Object.entries(valveCache).filter(([_,x])=>isSameMonth(x.date,ym)).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||'')).forEach(([id,x],i)=>{
+        const q=Number(x.qty||1), r=Number(x.rate||0), t=Number(x.transport||0), amt=(q>0&&r>0)?Math.round(q*r+t):Number(x.amount||0);
+        tot+=amt; tTrn+=t;
+        tb.innerHTML+=`<tr><td class="p-2.5">${i+1}</td><td class="p-2.5">${x.date||''}</td><td class="p-2.5 font-semibold">${escapeHtmlText(x.desc||'')}</td><td class="p-2.5 text-right">${q}</td><td class="p-2.5 text-right">₹${r.toLocaleString('en-IN')}</td><td class="p-2.5 text-right">₹${t.toLocaleString('en-IN')}</td><td class="p-2.5 text-right font-bold">₹${amt.toLocaleString('en-IN')}</td><td class="p-2.5 text-xs">${escapeHtmlText(x.remark||'-')}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editValve('${id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('valve_materials/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button></td></tr>`;
+      });
+      document.getElementById('valveTfoot').innerHTML=`<tr><td colspan="5" class="p-3 text-right">Total (${ym}):</td><td class="p-3 text-right">₹${tTrn.toLocaleString('en-IN')}</td><td class="p-3 text-right">₹${tot.toLocaleString('en-IN')}</td><td colspan="2"></td></tr>`;
+    }
 
-    document.getElementById('planForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('planEditId').value; const p={zone:document.getElementById('planZone').value.trim(),scope:document.getElementById('planScope').value.trim(),status:document.getElementById('planStatus').value,remarks:document.getElementById('planRemarks').value.trim()}; if(id)await db.ref('master_plan/'+id).update(p);else await db.ref('master_plan').push(p); document.getElementById('planForm').reset(); });
+    function resetPlanForm(){ document.getElementById('planEditId').value=''; document.getElementById('planZone').value=''; document.getElementById('planScope').value=''; document.getElementById('planStatus').value='In Progress'; document.getElementById('planRemarks').value=''; document.getElementById('savePlanBtn').textContent='Save'; }
+    function editPlan(id){ const p=planCache[id]; if(!p)return; document.getElementById('planEditId').value=id; document.getElementById('planZone').value=p.zone||''; document.getElementById('planScope').value=p.scope||''; document.getElementById('planStatus').value=p.status||'In Progress'; document.getElementById('planRemarks').value=p.remarks||''; document.getElementById('savePlanBtn').textContent='Update'; document.getElementById('planForm').scrollIntoView({behavior:'smooth'}); }
+    document.getElementById('planForm').addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('planEditId').value; const p={zone:document.getElementById('planZone').value.trim(),scope:document.getElementById('planScope').value.trim(),status:document.getElementById('planStatus').value,remarks:document.getElementById('planRemarks').value.trim()}; if(id)await db.ref('master_plan/'+id).update(p);else await db.ref('master_plan').push(p); resetPlanForm(); });
     db.ref('master_plan').on('value', s=>{ planCache=s.val()||{}; renderPlanTable(); });
-    function renderPlanTable(){ const tb=document.getElementById('planTbody'); tb.innerHTML=''; Object.entries(planCache).forEach(([id,p])=>tb.innerHTML+=`<tr><td class="p-2.5 font-semibold">${p.zone||''}</td><td class="p-2.5">${p.scope||''}</td><td class="p-2.5">${p.status||''}</td><td class="p-2.5 text-xs">${p.remarks||'-'}</td><td class="p-2.5 no-print"><button onclick="if(confirm('Delete?')) db.ref('master_plan/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs">Del</button></td></tr>`); }
+    function renderPlanTable(){
+      const tb=document.getElementById('planTbody'); tb.innerHTML='';
+      Object.entries(planCache).forEach(([id,p])=>tb.innerHTML+=`<tr><td class="p-2.5 font-semibold">${escapeHtmlText(p.zone||'')}</td><td class="p-2.5">${escapeHtmlText(p.scope||'')}</td><td class="p-2.5">${p.status||''}</td><td class="p-2.5 text-xs">${escapeHtmlText(p.remarks||'-')}</td><td class="p-2.5 no-print space-x-1 whitespace-nowrap"><button onclick="editPlan('${id}')" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">Edit</button><button onclick="if(confirm('Delete?')) db.ref('master_plan/${id}').remove()" class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">Del</button></td></tr>`);
+    }
     function openModal(src){ document.getElementById('modalImg').src=src; document.getElementById('imgModal').classList.remove('hidden'); }
 
     async function downloadSimpleRegister(sheetTitle, subTitle, headers, rowsData, totalColIdx, filePrefix, colWidths) {
@@ -1351,48 +1157,39 @@
     }
 
     async function exportCleanMasterExcel(){
-      const ym=getSelectedMonth(); const [y,m]=ym.split('-').map(Number); const dim=new Date(y,m,0).getDate();
-      const advMap=getAdvanceTotalsMap();
+      const ym=getSelectedMonth(), [y,m]=ym.split('-').map(Number), dim=new Date(y,m,0).getDate(), advMap=getAdvanceTotalsMap();
       const sorted=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999));
-      const wb=new ExcelJS.Workbook(); const bt=makeBorderThin();
-      const ws1=wb.addWorksheet('Payroll & Bank Sheet',{views:[{state:'frozen',xSplit:2,ySplit:4}]});
+      const wb=new ExcelJS.Workbook(), bt=makeBorderThin(), ws1=wb.addWorksheet('Payroll & Bank Sheet',{views:[{state:'frozen',xSplit:2,ySplit:4}]});
       const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF: ${pfFromVal} to ${pfToVal})`;
-      const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','PF (12%)','Net Payable','Bank A/C','IFSC');
-      ws1.getRow(4).values=h1;
+      const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','PF (12%)','Net Payable','Bank A/C','IFSC'); ws1.getRow(4).values=h1;
       const fCol=colLetter(6),lCol=colLetter(5+dim),dCol=colLetter(6+dim),gCol=colLetter(7+dim),aCol=colLetter(8+dim),pCol=colLetter(9+dim),nCol=colLetter(10+dim);
       sorted.forEach(([wid,w],i)=>{
-        const rN=5+i; const wa=monthAttCache[wid]||{}; const pt=w.payType==='monthly'?'Monthly Fixed':'Daily Wages'; const lr=(monthLeavePolicyCache[wid]||'full')==='full'?'Full Salary':'Deduct Leaves';
-        const pfGross = getPfGrossForWorker(wid, w, 0, dim);
-        const pfVal = Math.round(pfGross * 0.12);
+        const rN=5+i, wa=monthAttCache[wid]||{}, pt=w.payType==='monthly'?'Monthly Fixed':'Daily Wages', lr=(monthLeavePolicyCache[wid]||'full')==='full'?'Full Salary':'Deduct Leaves';
+        const pfVal = Math.round(getPfGrossForWorker(wid, w, 0, dim) * 0.12);
         const vals=[w.sr||i+1,w.name,pt,Number(w.rate||600),pt==='Monthly Fixed'?lr:'Per-Day']; for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||''); vals.push(null,null,advMap[wid]||0,pfVal,null,w.account||'',w.ifsc||'');
         const row=ws1.getRow(rN); row.values=vals; const rng=`${fCol}${rN}:${lCol}${rN}`;
         row.getCell(6+dim).value={formula:`COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5`};
         row.getCell(7+dim).value={formula:`IF(C${rN}="Monthly Fixed",IF(E${rN}="Full Salary",D${rN},ROUND((D${rN}/${dim})*(${dim}-COUNTIF(${rng},"A")),0)),ROUND(${dCol}${rN}*D${rN},0))`};
         row.getCell(10+dim).value={formula:`${gCol}${rN}-${aCol}${rN}-${pCol}${rN}`};
         row.eachCell({includeEmpty:true},(c,cn)=>{c.border=bt;if(cn>=6&&cn<=5+dim)c.dataValidation={type:'list',allowBlank:true,formulae:['"P,P+1/2,P+P,P+P+1/2,1/2,A"']};});
-        row.getCell(7+dim).numFmt='₹#,##0'; row.getCell(8+dim).numFmt='₹#,##0'; row.getCell(9+dim).numFmt='₹#,##0'; row.getCell(10+dim).numFmt='₹#,##0';
+        [7,8,9,10].forEach(k=>row.getCell(k+dim).numFmt='₹#,##0');
       });
-      const end1=4+sorted.length; const tot1=ws1.getRow(end1+1); tot1.getCell(2).value='GRAND TOTAL';
-      tot1.getCell(6+dim).value={formula:`SUM(${dCol}5:${dCol}${end1})`};
-      tot1.getCell(7+dim).value={formula:`SUM(${gCol}5:${gCol}${end1})`}; tot1.getCell(7+dim).numFmt='₹#,##0';
-      tot1.getCell(8+dim).value={formula:`SUM(${aCol}5:${aCol}${end1})`}; tot1.getCell(8+dim).numFmt='₹#,##0';
-      tot1.getCell(9+dim).value={formula:`SUM(${pCol}5:${pCol}${end1})`}; tot1.getCell(9+dim).numFmt='₹#,##0';
-      tot1.getCell(10+dim).value={formula:`SUM(${nCol}5:${nCol}${end1})`}; tot1.getCell(10+dim).numFmt='₹#,##0';
+      const end1=4+sorted.length, tot1=ws1.getRow(end1+1); tot1.getCell(2).value='GRAND TOTAL';
+      [dCol,gCol,aCol,pCol,nCol].forEach((cLet,idx)=>{const colIdx=6+dim+idx; tot1.getCell(colIdx).value={formula:`SUM(${cLet}5:${cLet}${end1})`}; if(idx>0)tot1.getCell(colIdx).numFmt='₹#,##0';});
       ws1.columns=[{width:6},{width:24},...Array(3).fill({width:14}),...Array(dim).fill({width:7}),...Array(7).fill({width:15})];
 
-      const ws2=wb.addWorksheet('Attendance Days Only'); const h2=['Sr.','Worker Name','UAN']; for(let d=1;d<=dim;d++)h2.push(d); h2.push('P','OT','A','Total Days');
-      ws2.getRow(4).values=h2; const dS2=colLetter(4),dE2=colLetter(3+dim);
-      sorted.forEach(([wid,w],i)=>{const rN=5+i;const wa=monthAttCache[wid]||{};const vals=[w.sr||i+1,w.name,w.uan||''];for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||'');vals.push(null,null,null,null);const row=ws2.getRow(rN);row.values=vals;const rng=`${dS2}${rN}:${dE2}${rN}`;row.getCell(4+dim).value={formula:`COUNTIF(${rng},"P")`};row.getCell(5+dim).value={formula:`COUNTIF(${rng},"P+1/2")+COUNTIF(${rng},"P+P")+COUNTIF(${rng},"P+P+1/2")`};row.getCell(6+dim).value={formula:`COUNTIF(${rng},"A")`};row.getCell(7+dim).value={formula:`COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5`};row.eachCell({includeEmpty:true},c=>c.border=bt);});
+      const ws2=wb.addWorksheet('Attendance Days Only'); const h2=['Sr.','Worker Name','UAN']; for(let d=1;d<=dim;d++)h2.push(d); h2.push('P','OT','A','Total Days'); ws2.getRow(4).values=h2; const dS2=colLetter(4),dE2=colLetter(3+dim);
+      sorted.forEach(([wid,w],i)=>{const rN=5+i, wa=monthAttCache[wid]||{}, vals=[w.sr||i+1,w.name,w.uan||'']; for(let d=1;d<=dim;d++)vals.push(wa[String(d).padStart(2,'0')]||''); vals.push(null,null,null,null); const row=ws2.getRow(rN); row.values=vals; const rng=`${dS2}${rN}:${dE2}${rN}`; row.getCell(4+dim).value={formula:`COUNTIF(${rng},"P")`}; row.getCell(5+dim).value={formula:`COUNTIF(${rng},"P+1/2")+COUNTIF(${rng},"P+P")+COUNTIF(${rng},"P+P+1/2")`}; row.getCell(6+dim).value={formula:`COUNTIF(${rng},"A")`}; row.getCell(7+dim).value={formula:`COUNTIF(${rng},"P")+COUNTIF(${rng},"P+1/2")*1.5+COUNTIF(${rng},"P+P")*2+COUNTIF(${rng},"P+P+1/2")*2.5+COUNTIF(${rng},"1/2")*0.5`}; row.eachCell({includeEmpty:true},c=>c.border=bt);});
 
       const wsAdv=wb.addWorksheet('Advance Date-Wise'); wsAdv.getRow(3).values=['Sr.','Date','Worker Name','Note','Advance Amount (₹)'];
       const advList=Object.values(monthAdvCache).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
       advList.forEach((a,i)=>{const r=wsAdv.getRow(4+i);r.values=[i+1,a.date||'',a.workerName||'',a.note||'',Math.abs(Number(a.amount||0))];r.eachCell(c=>c.border=bt);r.getCell(5).numFmt='₹#,##0';});
-      const advEnd=3+Math.max(advList.length,1); const advTot=wsAdv.getRow(advEnd+1); advTot.getCell(3).value='TOTAL ADVANCE'; advTot.getCell(5).value={formula:`SUM(E4:E${advEnd})`}; advTot.getCell(5).numFmt='₹#,##0';
+      const advEnd=3+Math.max(advList.length,1), advTot=wsAdv.getRow(advEnd+1); advTot.getCell(3).value='TOTAL ADVANCE'; advTot.getCell(5).value={formula:`SUM(E4:E${advEnd})`}; advTot.getCell(5).numFmt='₹#,##0';
 
       const ws3=wb.addWorksheet('Workers KYC & Bank'); ws3.getRow(3).values=['Sr.','Worker Name','Role','Pay Type','Rate','UAN','PAN','Aadhaar','Bank A/C','IFSC'];
       sorted.forEach(([_,w],i)=>{const r=ws3.getRow(4+i);r.values=[w.sr||i+1,w.name,w.role||'Helper',w.payType||'daily',Number(w.rate||600),w.uan||'',w.pan||'',w.aadhaar||'',w.account||'',w.ifsc||''];r.eachCell({includeEmpty:true},c=>c.border=bt);});
 
-      const buf=await wb.xlsx.writeBuffer(); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf])); a.download=`Achyuth_Payroll_${ym}.xlsx`; a.click();
+      const buf=await wb.xlsx.writeBuffer(), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf])); a.download=`Achyuth_Payroll_${ym}.xlsx`; a.click();
     }
 
     syncHalfDateDefaults();

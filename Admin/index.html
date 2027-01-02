@@ -115,7 +115,7 @@
           <div>
             <h2 class="text-base font-bold text-blue-950">Master Payroll, Leave Authority & Bank Payment Sheet</h2>
             <p class="text-xs text-slate-600 mt-0.5">
-              <b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 | <b>1/2</b>=0.5 | <b>A</b>=0 • <b>PF (12%) = Day Work Only (No Night)</b>
+              <b>P</b>=1.0 | <b>P+1/2</b>=1.5 | <b>P+P</b>=2.0 | <b>P+P+1/2</b>=2.5 | <b>1/2</b>=0.5 | <b>A</b>=0 • <b>PF (12%) = Mon–Sat Day Only (No Sunday, No Night)</b>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
@@ -137,7 +137,7 @@
           <div class="bg-slate-50 p-3 rounded-lg border"><span class="text-slate-500 font-semibold">Total Man-Days:</span> <span id="sumTotalDays" class="text-base font-bold text-slate-900 ml-1">0</span></div>
           <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200"><span class="text-emerald-700 font-semibold">Gross Salary:</span> <span id="sumGrossSalary" class="text-base font-bold text-emerald-900 ml-1">₹0</span></div>
           <div class="bg-amber-50 p-3 rounded-lg border border-amber-200"><span class="text-amber-700 font-semibold">Advance (Range):</span> <span id="sumTotalAdvance" class="text-base font-bold text-amber-900 ml-1">₹0</span></div>
-          <div class="bg-rose-50 p-3 rounded-lg border border-rose-200"><span class="text-rose-700 font-semibold">PF (Day 12%):</span> <span id="sumTotalPf" class="text-base font-bold text-rose-900 ml-1">₹0</span></div>
+          <div class="bg-rose-50 p-3 rounded-lg border border-rose-200"><span class="text-rose-700 font-semibold">PF (12%):</span> <span id="sumTotalPf" class="text-base font-bold text-rose-900 ml-1">₹0</span></div>
           <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 col-span-2 md:col-span-1"><span class="text-blue-800 font-semibold">Net Bank/Cash Payable:</span> <span id="sumNetPayable" class="text-base font-bold text-blue-950 ml-1">₹0</span></div>
         </div>
         <div class="overflow-x-auto border rounded-lg max-h-[68vh]">
@@ -153,7 +153,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <h2 class="text-base font-bold text-blue-950">Payroll Summary — Days, Night, Total Days, Gross, Advance, PF & Net Pay (<span id="lblMonthPaySummary"></span>)</h2>
-            <p class="text-xs text-slate-600">PF फक्त दिवसाच्या कामावरून (नाईट वगळून) मोजला जातो</p>
+            <p class="text-xs text-slate-600">PF मध्ये रविवार व नाईट शिफ्ट वगळलेली आहे</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <label class="text-xs font-bold text-slate-700">Adv From:</label>
@@ -203,7 +203,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <h2 class="text-base font-bold text-blue-950">Monthly Payroll (महिनोवारी पेरोल — <span id="lblMonthPayMonthly"></span>)</h2>
-            <p class="text-xs text-slate-600">कोणत्याही कामगाराचा Group बदलता येतो • <b>PF = Day 12%</b></p>
+            <p class="text-xs text-slate-600">कोणत्याही कामगाराचा Group बदलता येतो • <b>PF = Mon–Sat Day 12%</b></p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <label class="text-xs font-bold text-slate-700">Adv From:</label>
@@ -687,19 +687,37 @@
     }
 
     function getPfGrossForWorker(wid, w, _ignoredGross, dim) {
-      const ym = getSelectedMonth(); const pt = w.payType || 'daily'; const rate = Number(w.rate || 600); const wa = monthAttCache[wid] || {};
+      const ym = getSelectedMonth();
+      const [y, m] = ym.split('-').map(Number);
+      const pt = w.payType || 'daily';
+      const rate = Number(w.rate || 600);
+      const wa = monthAttCache[wid] || {};
+
       const fromStr = (pfFromVal && pfFromVal.startsWith(ym)) ? pfFromVal : `${ym}-01`;
       const toStr = (pfToVal && pfToVal.startsWith(ym)) ? pfToVal : `${ym}-${String(dim).padStart(2, '0')}`;
+
       const sD = Math.max(1, Math.min(dim, Number(fromStr.slice(8, 10)) || 1));
       const eD = Math.max(sD, Math.min(dim, Number(toStr.slice(8, 10)) || dim));
-      let pfDays = 0, pfAbsent = 0;
-      for (let d = sD; d <= eD; d++) { const c = wa[String(d).padStart(2, '0')] || ''; pfDays += (PF_DAY_WEIGHTS[c] || 0); if (c === 'A') pfAbsent += 1; }
+
+      let pfDays = 0;
+      let pfAbsent = 0;
+      let pfWorkingSpan = 0;
+
+      for (let d = sD; d <= eD; d++) {
+        if (new Date(y, m - 1, d).getDay() === 0) continue; // रविवार PF मध्ये ॲड नाही
+        pfWorkingSpan += 1;
+        const c = wa[String(d).padStart(2, '0')] || '';
+        pfDays += (PF_DAY_WEIGHTS[c] || 0);
+        if (c === 'A') pfAbsent += 1;
+      }
+
       if (pt === 'monthly') {
         const lr = monthLeavePolicyCache[wid] || 'full';
-        if (lr === 'deduct') return Math.round((rate / dim) * Math.max(0, (eD - sD + 1) - pfAbsent));
+        if (lr === 'deduct') return Math.round((rate / dim) * Math.max(0, pfWorkingSpan - pfAbsent));
         if (sD === 1 && eD === dim) return Math.round(rate);
         return Math.round((rate / dim) * pfDays);
       }
+
       return Math.round(pfDays * rate);
     }
 
@@ -897,7 +915,7 @@
       const advMap = getAdvanceTotalsMap();
       const list = Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999)).filter(([wid,w])=>getWorkerPayrollGroup(wid, w.name) === mode);
       const wb = new ExcelJS.Workbook(), bt = makeBorderThin(), ws = wb.addWorksheet(mode === 'monthly' ? 'Monthly Payroll' : '15-Day Payroll');
-      ws.mergeCells('A1:H1'); ws.getCell('A1').value = mode === '15day' ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal} • PF Day: ${pfFromVal} to ${pfToVal})` : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF Day: ${pfFromVal} to ${pfToVal})`;
+      ws.mergeCells('A1:H1'); ws.getCell('A1').value = mode === '15day' ? `15-DAY PAYROLL (${fromVal} to ${toVal} • Adv: ${advFromVal} to ${advToVal} • PF Mon-Sat Day: ${pfFromVal} to ${pfToVal})` : `MONTHLY PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF Mon-Sat Day: ${pfFromVal} to ${pfToVal})`;
       const h = ['Sr.', 'Worker Name', 'Rate']; for (let d = startD; d <= endD; d++) h.push(d); h.push('Days', 'Gross', 'Advance', 'PF (12%)', 'Net Pay'); ws.getRow(2).values = h;
       const dayCount = endD - startD + 1, fC = colLetter(4), lC = colLetter(3+dayCount), dC = colLetter(4+dayCount), gC = colLetter(5+dayCount), aC = colLetter(6+dayCount), pC = colLetter(7+dayCount), nC = colLetter(8+dayCount);
       list.forEach(([wid,w],i)=>{
@@ -1175,7 +1193,7 @@
       const ym=getSelectedMonth(), [y,m]=ym.split('-').map(Number), dim=new Date(y,m,0).getDate(), advMap=getAdvanceTotalsMap();
       const sorted=Object.entries(workersCache).sort((a,b)=>(a[1].sr||999)-(b[1].sr||999));
       const wb=new ExcelJS.Workbook(), bt=makeBorderThin(), ws1=wb.addWorksheet('Payroll & Bank Sheet',{views:[{state:'frozen',xSplit:2,ySplit:4}]});
-      const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF Day: ${pfFromVal} to ${pfToVal})`;
+      const lastCol1=colLetter(5+dim+7); ws1.mergeCells(`A1:${lastCol1}1`); ws1.getCell('A1').value=`ACHYUTH ENTERPRISES — PAYROLL (${ym} • Adv: ${advFromVal} to ${advToVal} • PF Mon-Sat Day: ${pfFromVal} to ${pfToVal})`;
       const h1=['Sr.','Worker Name','Pay Type','Rate / Salary','Leave Rule']; for(let d=1;d<=dim;d++)h1.push(d); h1.push('Total Days','Gross Salary','Advance','PF (12%)','Net Payable','Bank A/C','IFSC'); ws1.getRow(4).values=h1;
       const fCol=colLetter(6),lCol=colLetter(5+dim),dCol=colLetter(6+dim),gCol=colLetter(7+dim),aCol=colLetter(8+dim),pCol=colLetter(9+dim),nCol=colLetter(10+dim);
       sorted.forEach(([wid,w],i)=>{
